@@ -96,6 +96,7 @@ enum SyncedSettingsKeys {
         WeatherTimelineSettings.shadesNightKey,
         WeatherTimelineSettings.showsHourlyForecastKey,
         WeatherTimelineSettings.showsRainAlertsKey,
+        ClothingAlertSettings.minutesKey,
         EnergyLevelSettings.bleedsUnderEventsKey
     ]
 }
