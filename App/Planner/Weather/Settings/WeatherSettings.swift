@@ -6,6 +6,7 @@ public struct WeatherSettings: @unchecked Sendable {
     public static let locationModeKey = "Weather.LocationMode"
     public static let chosenPlaceKey = "Weather.ChosenPlace"
     public static let lastLocationFixKey = "Weather.LastLocationFix"
+    public static let showsAirQualityKey = "Weather.ShowsAirQuality"
 
     private let defaults: UserDefaults
     private let isEnabledByDefault: Bool
@@ -23,6 +24,12 @@ public struct WeatherSettings: @unchecked Sendable {
     public var locationMode: WeatherLocationMode {
         get { defaults.string(forKey: Self.locationModeKey).flatMap(WeatherLocationMode.init) ?? .current }
         nonmutating set { defaults.set(newValue.rawValue, forKey: Self.locationModeKey) }
+    }
+
+    /// Air quality comes from Open-Meteo, so turning it off keeps the location with Apple Weather only.
+    public var showsAirQuality: Bool {
+        get { defaults.object(forKey: Self.showsAirQualityKey) as? Bool ?? true }
+        nonmutating set { defaults.set(newValue, forKey: Self.showsAirQualityKey) }
     }
 
     public var chosenPlace: WeatherPlace? {
