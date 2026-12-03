@@ -7,5 +7,6 @@ public protocol NotificationCenterClient: Sendable {
     @concurrent func add(_ notification: PlannedNotification) async throws
     func removePending(withIdentifiers identifiers: [String]) async
     func deliveredEndDates() async -> [String: Date]
+    func deliveredReminderReferences() async -> [String: CalendarItemReference]
     func removeDelivered(withIdentifiers identifiers: [String]) async
 }

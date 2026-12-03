@@ -58,6 +58,18 @@ public struct UserNotificationCenterClient: NotificationCenterClient {
         return endDates
     }
 
+    public func deliveredReminderReferences() async -> [String: CalendarItemReference] {
+        var references: [String: CalendarItemReference] = [:]
+        for notification in await center.deliveredNotifications() {
+            let userInfo = notification.request.content.userInfo
+            if NotificationUserInfo.kind(from: userInfo) == .reminder,
+               let reference = NotificationUserInfo.reference(from: userInfo) {
+                references[notification.request.identifier] = reference
+            }
+        }
+        return references
+    }
+
     public func removeDelivered(withIdentifiers identifiers: [String]) async {
         guard !identifiers.isEmpty else { return }
         center.removeDeliveredNotifications(withIdentifiers: identifiers)
