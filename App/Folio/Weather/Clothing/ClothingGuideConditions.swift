@@ -7,10 +7,9 @@ struct ClothingGuideConditions: View {
     var body: some View {
         HStack(spacing: 0) {
             metric(label: String(localized: "Metric.Daytime", table: "Clothing")) {
-                Text(guide.compactTemperatureRange)
+                Text(guide.averageTemperature)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(guide.temperatureRange)
+            .accessibilityElement(children: .combine)
 
             if let compactHumidity = guide.compactHumidityText, let humidityText = guide.humidityText {
                 separator

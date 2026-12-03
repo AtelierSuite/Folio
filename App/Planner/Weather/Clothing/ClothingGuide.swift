@@ -27,6 +27,10 @@ public struct ClothingGuide: Sendable, Hashable {
         self.peakAQI = peakAQI
     }
 
+    public var typicalCelsius: Double {
+        (coolestCelsius + warmestCelsius) / 2
+    }
+
     /// The day swings enough that a layer worn in the morning will come off later.
     public var swingsWidely: Bool {
         warmestCelsius - coolestCelsius >= ClothingAdvisor.wideSwingCelsius && level != .winterGear

@@ -41,11 +41,8 @@ extension ClothingGuide {
         )
     }
 
-    var compactTemperatureRange: String {
-        String(
-            format: String(localized: "Guide.CompactRange", table: "Clothing"),
-            WeatherFormatting.temperature(coolestCelsius), WeatherFormatting.temperature(warmestCelsius)
-        )
+    var averageTemperature: String {
+        WeatherFormatting.temperature(typicalCelsius)
     }
 
     var compactHumidityText: String? {
