@@ -17,7 +17,9 @@ struct ClothingGuideCard: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(14)
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 20)
         .frame(idealWidth: 280, maxWidth: 300, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ClothingGuideCard")
@@ -67,9 +69,9 @@ struct ClothingGuideCard: View {
     }
 
     private var footer: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 10) {
             Divider()
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 if let attribution {
                     WeatherAttributionView(
                         attribution: attribution,
