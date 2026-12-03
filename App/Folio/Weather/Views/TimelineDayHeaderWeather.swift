@@ -11,21 +11,19 @@ struct TimelineDayHeaderWeather: View {
 
     var body: some View {
         if let day = snapshot.day(startingAt: dayStart), let daily = day.daily {
-            let guide = ClothingAdvisor(calendar: calendar).guide(for: day)
+            let hasGuide = ClothingAdvisor(calendar: calendar).guide(for: day) != nil
             Button {
                 isShowingGuide = true
             } label: {
                 badge(daily)
             }
             .buttonStyle(.plain)
-            .disabled(guide == nil)
+            .disabled(!hasGuide)
             .accessibilityHint(String(localized: "Guide.Hint", table: "Clothing"))
             .accessibilityIdentifier("DayHeaderWeather")
             .popover(isPresented: $isShowingGuide) {
-                if let guide {
-                    ClothingGuideCard(guide: guide, attribution: snapshot.attribution)
-                        .presentationCompactAdaptation(.popover)
-                }
+                ClothingGuidePopover(weather: day, attribution: snapshot.attribution)
+                    .presentationCompactAdaptation(.popover)
             }
         }
     }

@@ -23,6 +23,7 @@ struct ClothingGuideCard: View {
                 .font(.subheadline)
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
+            ClothingGuideConditions(guide: guide)
             Text(guide.level.advice)
                 .font(.subheadline)
             if guide.swingsWidely {
@@ -31,8 +32,19 @@ struct ClothingGuideCard: View {
             if guide.needsUmbrella {
                 note(String(localized: "Guide.Umbrella", table: "Clothing"), systemImage: "umbrella.fill")
             }
+            if let mask = guide.mask {
+                note(mask.text, systemImage: "facemask.fill")
+            }
             if let attribution {
                 WeatherAttributionView(attribution: attribution, alignment: .leading)
+            }
+            if guide.peakAQI != nil {
+                Link(
+                    String(localized: "Attribution.AirQuality", table: "Clothing"),
+                    destination: OpenMeteoAirQualityProvider.attributionURL
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -54,7 +66,7 @@ struct ClothingGuideCard: View {
     }
 }
 
-private struct ClothingGuideLabelStyle: LabelStyle {
+struct ClothingGuideLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             configuration.icon

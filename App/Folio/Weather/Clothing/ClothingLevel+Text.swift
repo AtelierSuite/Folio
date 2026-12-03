@@ -39,7 +39,24 @@ extension ClothingGuide {
         if needsUmbrella {
             notes.append(String(localized: "Guide.Umbrella", table: "Clothing"))
         }
+        if let mask {
+            notes.append(mask.text)
+        }
         return notes
+    }
+
+    var humidityText: String? {
+        humidity.map {
+            String(format: String(localized: "Guide.Humidity", table: "Clothing"), WeatherFormatting.chance($0))
+        }
+    }
+
+    var airQualityText: String? {
+        guard let peakAQI, let airQuality else { return nil }
+        return String(
+            format: String(localized: "Guide.AirQuality", table: "Clothing"),
+            peakAQI.formatted(), airQuality.title
+        )
     }
 
     var summary: String {

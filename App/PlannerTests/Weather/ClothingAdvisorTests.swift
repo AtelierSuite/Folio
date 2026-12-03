@@ -6,11 +6,14 @@ struct ClothingAdvisorTests {
     private let advisor = ClothingAdvisor(calendar: Fixtures.calendar)
     private let dayStart = Fixtures.date(2026, 12, 3, hour: 0)
 
-    private func day(temperatures: [Int: Double], chance: Double = 0, daily: DailyWeather? = nil) -> WeatherDay {
+    private func day(
+        temperatures: [Int: Double], chance: Double = 0, humidity: Double? = nil, daily: DailyWeather? = nil
+    ) -> WeatherDay {
         let hourly = temperatures.keys.sorted().map { hour in
             HourlyWeather(
                 date: dayStart.addingTimeInterval(TimeInterval(hour) * 3600), symbolName: "sun.max",
-                temperatureCelsius: temperatures[hour] ?? 0, precipitationChance: chance, isDaylight: true
+                temperatureCelsius: temperatures[hour] ?? 0, precipitationChance: chance, isDaylight: true,
+                humidity: humidity
             )
         }
         return WeatherDay(dayStart: dayStart, daily: daily, hourly: hourly)
@@ -59,5 +62,31 @@ struct ClothingAdvisorTests {
 
     @Test func noWeatherGivesNoGuide() {
         #expect(advisor.guide(for: WeatherDay(dayStart: dayStart, daily: nil, hourly: [])) == nil)
+    }
+
+    private func airQuality(_ values: [Int: Int]) -> [AirQualityHour] {
+        values.map { hour, aqi in
+            AirQualityHour(date: dayStart.addingTimeInterval(TimeInterval(hour) * 3600), usAQI: aqi, fineParticles: nil)
+        }
+    }
+
+    @Test func peakAQIIgnoresNightHoursAndOtherDays() {
+        let hours = airQuality([2: 300, 10: 120, 15: 80, 30: 250])
+        let guide = advisor.guide(for: day(temperatures: [9: 15, 14: 18]), airQuality: hours)
+        #expect(guide?.peakAQI == 120)
+        #expect(guide?.mask == .sensitiveAir)
+    }
+
+    @Test func unhealthyAirNeedsAMaskBeforeDryAir() {
+        let guide = advisor.guide(
+            for: day(temperatures: [9: 5, 14: 8], humidity: 0.2), airQuality: airQuality([12: 170])
+        )
+        #expect(guide?.mask == .unhealthyAir)
+    }
+
+    @Test func dryAirSuggestsAMask() {
+        #expect(advisor.guide(for: day(temperatures: [9: 5, 14: 8], humidity: 0.25))?.mask == .dryAir)
+        #expect(advisor.guide(for: day(temperatures: [9: 5, 14: 8], humidity: 0.55))?.mask == nil)
+        #expect(advisor.guide(for: day(temperatures: [9: 5, 14: 8], humidity: 0.25))?.humidity == 0.25)
     }
 }
