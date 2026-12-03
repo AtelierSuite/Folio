@@ -33,4 +33,20 @@ extension MaskAdvice {
         case .dryAir: String(localized: "Mask.DryAir", table: "Clothing")
         }
     }
+
+    var shortText: String {
+        switch self {
+        case .unhealthyAir: String(localized: "Note.Mask.UnhealthyAir", table: "Clothing")
+        case .sensitiveAir: String(localized: "Note.Mask.SensitiveAir", table: "Clothing")
+        case .dryAir: String(localized: "Note.Mask.DryAir", table: "Clothing")
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .unhealthyAir: .red
+        case .sensitiveAir: .orange
+        case .dryAir: .secondary
+        }
+    }
 }

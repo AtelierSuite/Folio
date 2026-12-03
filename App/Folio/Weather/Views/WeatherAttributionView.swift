@@ -5,6 +5,8 @@ import SwiftUI
 struct WeatherAttributionView: View {
     let attribution: WeatherAttribution
     var alignment: Alignment = .center
+    var font: Font = .footnote
+    var verticalPadding: CGFloat = 4
 
     var body: some View {
         HStack(spacing: 8) {
@@ -19,9 +21,9 @@ struct WeatherAttributionView: View {
             Link(String(localized: "Attribution.Legal", table: "Weather"), destination: attribution.legalPageURL)
                 .accessibilityIdentifier("WeatherAttributionLink")
         }
-        .font(.footnote)
+        .font(font)
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: alignment)
-        .padding(.vertical, 4)
+        .padding(.vertical, verticalPadding)
     }
 }
