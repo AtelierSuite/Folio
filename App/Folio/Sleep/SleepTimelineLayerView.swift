@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SleepTimelineLayerView: View {
     @Environment(SleepStore.self) private var store
+    @Environment(CalendarStore.self) private var calendarStore
     let context: TimelineLayerContext
     @State private var sessions: [SleepSession] = []
     @State private var width: CGFloat = 0
@@ -25,7 +26,7 @@ struct SleepTimelineLayerView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityHidden(sessions.isEmpty)
-        .task(id: LoadKey(revision: store.revision, isActive: store.isActive, span: context.days.span)) {
+        .task(id: LoadKey(revision: store.revision, isActive: isActive, span: context.days.span)) {
             await load()
         }
     }
@@ -70,8 +71,12 @@ struct SleepTimelineLayerView: View {
         .joined(separator: ", ")
     }
 
+    private var isActive: Bool {
+        store.isActive && calendarStore.focusFilter.showsSleep
+    }
+
     private func load() async {
-        guard store.isActive, let span = context.days.span else {
+        guard isActive, let span = context.days.span else {
             sessions = []
             return
         }

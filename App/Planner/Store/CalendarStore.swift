@@ -18,12 +18,14 @@ public final class CalendarStore {
         DuplicateDetectionSettings.shared.excludedCalendarIdentifiers
     public internal(set) var markedBirthdayCalendarIdentifiers = BirthdaySettings.shared.markedCalendarIdentifiers
     public internal(set) var overdueReminderPolicy: OverdueReminderPolicy
+    public internal(set) var focusFilter: FocusFilter
     @ObservationIgnored var pendingRemovals: [UUID: PendingRemoval] = [:]
     @ObservationIgnored var pendingEventEdits: [UUID: PendingEventEdit] = [:]
 
     @ObservationIgnored let source: any CalendarDataSource
     @ObservationIgnored let repository: CalendarRepository
     @ObservationIgnored let visibilityStorage: CalendarVisibilityStorage
+    @ObservationIgnored let focusFilterStorage: FocusFilterStorage
     @ObservationIgnored let reminderSettings: ReminderSettings
     @ObservationIgnored let flexTimeStorage: FlexTimeStorage
     @ObservationIgnored let reminderNotifications: any ReminderNotificationDismissing
@@ -39,6 +41,7 @@ public final class CalendarStore {
         source: any CalendarDataSource = EventKitDataSource.shared,
         policy: CacheWindowPolicy = CacheWindowPolicy(),
         visibilityStorage: CalendarVisibilityStorage = CalendarVisibilityStorage(),
+        focusFilterStorage: FocusFilterStorage = FocusFilterStorage(),
         reminderSettings: ReminderSettings = ReminderSettings(),
         flexTimeStorage: FlexTimeStorage = FlexTimeStorage(),
         reminderNotifications: any ReminderNotificationDismissing = NoReminderNotificationDismisser(),
@@ -47,6 +50,7 @@ public final class CalendarStore {
         self.source = source
         self.repository = CalendarRepository(source: source, policy: policy)
         self.visibilityStorage = visibilityStorage
+        self.focusFilterStorage = focusFilterStorage
         self.reminderSettings = reminderSettings
         self.flexTimeStorage = flexTimeStorage
         self.reminderNotifications = reminderNotifications
@@ -59,6 +63,7 @@ public final class CalendarStore {
         hidesDeclinedEvents = visibilityStorage.hidesDeclinedEvents
         chosenEventCalendarIdentifier = visibilityStorage.defaultEventCalendarIdentifier
         chosenReminderListIdentifier = visibilityStorage.defaultReminderListIdentifier
+        focusFilter = focusFilterStorage.activeFilter
     }
 
     public func loadCalendarsIfNeeded() async {
@@ -85,7 +90,7 @@ public final class CalendarStore {
 
     public func events(in interval: DateInterval) async -> [CalendarEvent] {
         visibleInterval = interval
-        return await delayedEvents(in: interval).filter(isShown)
+        return await delayedEvents(in: interval).filter(isShownInFocus)
     }
 
     func handleExternalChange() async {

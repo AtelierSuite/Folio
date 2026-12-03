@@ -3,6 +3,7 @@ import SwiftUI
 
 struct WorkoutTimelineLayerView: View {
     @Environment(WorkoutStore.self) private var store
+    @Environment(CalendarStore.self) private var calendarStore
     let context: TimelineLayerContext
     @State private var workouts: [Workout] = []
     @State private var width: CGFloat = 0
@@ -25,7 +26,7 @@ struct WorkoutTimelineLayerView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityHidden(workouts.isEmpty)
-        .task(id: LoadKey(revision: store.revision, isActive: store.isActive, span: context.days.span)) {
+        .task(id: LoadKey(revision: store.revision, isActive: isActive, span: context.days.span)) {
             await load()
         }
     }
@@ -66,8 +67,12 @@ struct WorkoutTimelineLayerView: View {
         .joined(separator: ", ")
     }
 
+    private var isActive: Bool {
+        store.isActive && calendarStore.focusFilter.showsWorkouts
+    }
+
     private func load() async {
-        guard store.isActive, let span = context.days.span else {
+        guard isActive, let span = context.days.span else {
             workouts = []
             return
         }
