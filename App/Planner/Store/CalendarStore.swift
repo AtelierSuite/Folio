@@ -31,7 +31,9 @@ public final class CalendarStore {
     @ObservationIgnored var visibleInterval: DateInterval?
     @ObservationIgnored private var changeObservation: Task<Void, Never>?
     @ObservationIgnored var ownChangeNoticeDeadline: ContinuousClock.Instant?
+    @ObservationIgnored var ownReminderChangeNoticeDeadline: ContinuousClock.Instant?
     @ObservationIgnored var storeChangeReload: Task<Void, Never>?
+    @ObservationIgnored var storeChangeReloadsEverything = false
     @ObservationIgnored private var hasLoadedCalendars = false
     @ObservationIgnored private var calendarLoadGeneration = 0
 
@@ -81,6 +83,7 @@ public final class CalendarStore {
         changeObservation = nil
         storeChangeReload?.cancel()
         storeChangeReload = nil
+        storeChangeReloadsEverything = false
     }
 
     public func events(in interval: DateInterval) async -> [CalendarEvent] {

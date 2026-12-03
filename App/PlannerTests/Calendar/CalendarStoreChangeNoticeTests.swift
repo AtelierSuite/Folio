@@ -40,7 +40,7 @@ struct CalendarStoreChangeNoticeTests {
         #expect(source.eventFetchIntervals.count == 2)
     }
 
-    @Test func theStoreChangeFromFolioItsOwnWriteIsSkipped() async throws {
+    @Test func theStoreChangeFromFolioItsOwnReminderWriteReloadsOnlyReminders() async throws {
         let reminder = Fixtures.reminder(local: "milk", due: Fixtures.date(2026, 10, 29, hour: 12))
         let source = FakeCalendarDataSource(reminders: [reminder])
         let store = try makeStore(source: source)
@@ -49,10 +49,35 @@ struct CalendarStoreChangeNoticeTests {
         _ = await store.events(in: today)
         try await store.setCompleted(true, for: reminder)
         #expect(store.contentRevision == 1)
-        source.postChange()
-        try await Task.sleep(for: CalendarStore.storeChangeDebounce * 2)
-        #expect(store.contentRevision == 1)
+        let eventFetches = source.eventFetchIntervals.count
+        let reminderFetches = source.incompleteReminderFetchCount
+
         source.postChange()
         try await waitForRevision(2, of: store)
+        #expect(source.eventFetchIntervals.count == eventFetches)
+        #expect(source.incompleteReminderFetchCount == reminderFetches + 1)
+
+        source.postChange()
+        try await waitForRevision(3, of: store)
+        #expect(source.eventFetchIntervals.count == eventFetches + 1)
+    }
+
+    @Test func anOutsideChangeDuringAReminderReloadStillReloadsEverything() async throws {
+        let reminder = Fixtures.reminder(local: "milk", due: Fixtures.date(2026, 10, 29, hour: 12))
+        let source = FakeCalendarDataSource(reminders: [reminder])
+        let store = try makeStore(source: source)
+        store.startObservingChanges()
+        defer { store.stopObservingChanges() }
+        _ = await store.events(in: today)
+        try await store.setCompleted(true, for: reminder)
+        let eventFetches = source.eventFetchIntervals.count
+
+        source.postChange()
+        try await Task.sleep(for: .milliseconds(20))
+        source.postChange()
+        try await waitForRevision(2, of: store)
+        try await Task.sleep(for: CalendarStore.storeChangeDebounce * 2)
+        #expect(store.contentRevision == 2)
+        #expect(source.eventFetchIntervals.count == eventFetches + 1)
     }
 }
