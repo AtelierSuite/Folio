@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <clipPath id="sleeves">
+      <path d="M19 12 Q12 14 9.5 20 L5 49 L12.5 50.5 L18 30 Z M45 12 Q52 14 54.5 20 L59 49 L51.5 50.5 L46 30 Z"/>
+    </clipPath>
+    <clipPath id="torso">
+      <path d="M19 12 L24 9.5 Q32 15.5 40 9.5 L45 12 L46 55.5 Q46 57 44.5 57 L19.5 57 Q18 57 18 55.5 Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#sleeves)">
+    <rect width="64" height="64" fill="#E6DFD0"/>
+    <g fill="#30509A">
+      <rect y="19" width="64" height="3.2"/>
+      <rect y="26.5" width="64" height="3.2"/>
+      <rect y="34" width="64" height="3.2"/>
+      <rect y="41.5" width="64" height="5"/>
+    </g>
+  </g>
+  <g clip-path="url(#torso)">
+    <rect width="64" height="64" fill="#F6F2E9"/>
+    <g fill="#3A5BA8">
+      <rect y="19" width="64" height="3.2"/>
+      <rect y="26.5" width="64" height="3.2"/>
+      <rect y="34" width="64" height="3.2"/>
+      <rect y="41.5" width="64" height="3.2"/>
+      <rect y="53" width="64" height="4"/>
+    </g>
+  </g>
+  <path d="M4.6 46.2 L13.4 47.6 L12.5 50.6 L4.2 49.2 Z M59.4 46.2 L50.6 47.6 L51.5 50.6 L59.8 49.2 Z" fill="#24407D"/>
+  <path d="M24 9.5 Q32 15.5 40 9.5" fill="none" stroke="#24407D" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

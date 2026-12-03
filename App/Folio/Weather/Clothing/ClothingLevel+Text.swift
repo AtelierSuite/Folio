@@ -2,6 +2,16 @@ import Foundation
 import Planner
 
 extension ClothingLevel {
+    var imageName: String {
+        switch self {
+        case .tShirt: "ClothingTShirt"
+        case .longSleeves: "ClothingLongSleeves"
+        case .layers: "ClothingLayers"
+        case .jacket: "ClothingJacket"
+        case .winterGear: "ClothingWinterGear"
+        }
+    }
+
     var title: String {
         switch self {
         case .tShirt: String(localized: "Level.TShirt", table: "Clothing")

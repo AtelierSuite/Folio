@@ -25,11 +25,11 @@ struct ClothingGuideCard: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
-            Image(systemName: guide.level.symbolName)
-                .font(.title2.weight(.medium))
-                .foregroundStyle(.tint)
-                .frame(width: 42, height: 42)
-                .background(.tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            Image(guide.level.imageName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 48, height: 48)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(guide.level.title)
                     .font(.headline)
