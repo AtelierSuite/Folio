@@ -30,13 +30,26 @@ struct CalendarWeekView: View {
 
     private var allDays: some View {
         CalendarTimelineContainer(
-            unit: .week(workdays: isWorkWeek ? workWeek.workdays : nil),
+            unit: dayUnit,
+            columnsOnScreen: navigation.calendar.shownDates(
+                inWeekContaining: navigation.selectedDate, workdays: shownWorkdays
+            ).count,
             initialDate: navigation.selectedDate,
             calendar: navigation.calendar,
             pageStep: .week,
+            alignsToWeek: true,
             zoomScope: isWorkWeek ? .workWeek : .week,
             excludedCalendarIdentifiers: isWorkWeek ? workWeek.excludedCalendarIdentifiers : []
         )
+    }
+
+    private var shownWorkdays: Set<Int>? {
+        guard isWorkWeek, !workWeek.workdays.isEmpty else { return nil }
+        return workWeek.workdays
+    }
+
+    private var dayUnit: TimelineStrip.Unit {
+        shownWorkdays.map(TimelineStrip.Unit.workday) ?? .day
     }
 
     private var isCompact: Bool {
