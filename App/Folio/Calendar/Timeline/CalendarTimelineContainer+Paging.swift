@@ -45,15 +45,18 @@ extension CalendarTimelineContainer {
 
     private func followScroll() {
         guard let scrolledPage else { return }
-        let date = strip.date(navigation.selectedDate, movedToPage: scrolledPage)
+        let date = alignsToWeek
+            ? dateKeepingWeekday(navigation.selectedDate)
+            : strip.date(navigation.selectedDate, movedToPage: scrolledPage)
         if date != navigation.selectedDate {
             navigation.show(date)
         }
     }
 
     private func scrollToSelectedDate() {
-        let target = strip.pageStart(containing: navigation.selectedDate)
-        guard target != scrolledPage, scrollPhase != .interacting else { return }
+        guard scrollPhase != .interacting, !isSelectedDateShownInWeek else { return }
+        let target = pageToShow(navigation.selectedDate)
+        guard target != scrolledPage else { return }
         guard strip.index(ofPage: target) != nil else {
             strip = strip.recentered(on: target)
             relayout()
@@ -81,9 +84,30 @@ extension CalendarTimelineContainer {
             unit: unit, columnsOnScreen: requestedColumnsOnScreen, around: date, calendar: navigation.calendar
         )
         relayout()
-        let page = strip.pageStart(containing: date)
+        let page = pageToShow(date)
         position.scrollTo(id: page, anchor: .leading)
         settledPage = page
+    }
+
+    private func pageToShow(_ date: Date) -> Date {
+        alignsToWeek ? strip.weekStartPage(containing: date) : strip.pageStart(containing: date)
+    }
+
+    private var shownPages: ArraySlice<Date> {
+        guard let scrolledPage, let index = strip.index(ofPage: scrolledPage) else { return [] }
+        return strip.pages[index..<min(index + columnsOnScreen, strip.pages.count)]
+    }
+
+    /// A week scrolled part way stays put while the selected day is on screen.
+    private var isSelectedDateShownInWeek: Bool {
+        alignsToWeek && shownPages.contains(strip.pageStart(containing: navigation.selectedDate))
+    }
+
+    /// The day on screen with the selected day's weekday, so scrolling a week keeps the day of the week.
+    private func dateKeepingWeekday(_ date: Date) -> Date {
+        guard !isSelectedDateShownInWeek, let scrolledPage else { return date }
+        let weekday = strip.calendar.component(.weekday, from: date)
+        return shownPages.first { strip.calendar.component(.weekday, from: $0) == weekday } ?? scrolledPage
     }
 }
 

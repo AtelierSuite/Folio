@@ -31,6 +31,22 @@ struct TimelineStripTests {
         #expect(strip.days.intervals[1].duration == 25 * 3600)
     }
 
+    @Test func weekStartPageIsTheFirstDayOfTheWeek() {
+        let strip = TimelineStrip(
+            unit: .day, around: Support.date(2026, 10, 30), window: SlidingPageWindow(radius: 7),
+            calendar: mondayCalendar()
+        )
+        #expect(strip.weekStartPage(containing: Support.date(2026, 10, 30, 15)) == Support.date(2026, 10, 26))
+    }
+
+    @Test func weekStartPageSkipsDaysOffInAWorkWeek() {
+        let strip = TimelineStrip(
+            unit: .workday([2, 3, 4, 5, 6]), around: Support.date(2026, 11, 1), window: SlidingPageWindow(radius: 5),
+            calendar: Support.calendar()
+        )
+        #expect(strip.weekStartPage(containing: Support.date(2026, 11, 1)) == Support.date(2026, 11, 2))
+    }
+
     @Test func weekPagesStartOnTheFirstWeekday() {
         let strip = TimelineStrip(
             unit: .week(workdays: nil), around: Support.date(2026, 10, 30), window: SlidingPageWindow(radius: 1),

@@ -133,3 +133,21 @@ extension TimelineStrip {
         }
     }
 }
+
+extension TimelineStrip.Unit {
+    public var workdays: Set<Int>? {
+        switch self {
+        case .day: nil
+        case .workday(let workdays): workdays
+        case .week(let workdays): workdays
+        }
+    }
+}
+
+extension TimelineStrip {
+    /// The page holding the first shown day of `date`'s week, for day pages scrolled a week at a time.
+    public func weekStartPage(containing date: Date) -> Date {
+        let weekStart = calendar.shownDates(inWeekContaining: date, workdays: unit.workdays).first ?? date
+        return pageStart(containing: weekStart)
+    }
+}

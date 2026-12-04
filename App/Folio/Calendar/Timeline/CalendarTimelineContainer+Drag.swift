@@ -15,7 +15,7 @@ extension CalendarTimelineContainer {
     }
 
     private func pageAtEdge(toward direction: CalendarPageDirection) {
-        if case .workday = strip.unit {
+        if case .workday = strip.unit, !alignsToWeek {
             let page = strip.pageStart(containing: navigation.selectedDate)
             navigation.show(strip.page(page, movedBy: direction.sign))
         } else {

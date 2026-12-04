@@ -21,6 +21,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
     let unit: TimelineStrip.Unit
     let requestedColumnsOnScreen: Int?
     let pageStep: CalendarPageStep
+    let alignsToWeek: Bool
     let excludedCalendarIdentifiers: Set<String>
     let showsDayLabels: Bool
     let accessory: Accessory
@@ -50,6 +51,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         initialDate: Date,
         calendar: Calendar,
         pageStep: CalendarPageStep,
+        alignsToWeek: Bool = false,
         zoomScope: TimelineZoomScope,
         excludedCalendarIdentifiers: Set<String> = [],
         showsDayLabels: Bool = true,
@@ -58,11 +60,14 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         self.unit = unit
         requestedColumnsOnScreen = columnsOnScreen
         self.pageStep = pageStep
+        self.alignsToWeek = alignsToWeek
         self.excludedCalendarIdentifiers = excludedCalendarIdentifiers
         self.showsDayLabels = showsDayLabels
         self.accessory = accessory()
         let strip = Self.strip(unit: unit, columnsOnScreen: columnsOnScreen, around: initialDate, calendar: calendar)
-        let page = strip.pageStart(containing: initialDate)
+        let page = alignsToWeek
+            ? strip.weekStartPage(containing: initialDate)
+            : strip.pageStart(containing: initialDate)
         _strip = State(initialValue: strip)
         _position = State(initialValue: ScrollPosition(id: page, anchor: .leading))
         _settledPage = State(initialValue: page)
@@ -191,6 +196,7 @@ extension CalendarTimelineContainer where Accessory == EmptyView {
         initialDate: Date,
         calendar: Calendar,
         pageStep: CalendarPageStep,
+        alignsToWeek: Bool = false,
         zoomScope: TimelineZoomScope,
         excludedCalendarIdentifiers: Set<String> = []
     ) {
@@ -200,6 +206,7 @@ extension CalendarTimelineContainer where Accessory == EmptyView {
             initialDate: initialDate,
             calendar: calendar,
             pageStep: pageStep,
+            alignsToWeek: alignsToWeek,
             zoomScope: zoomScope,
             excludedCalendarIdentifiers: excludedCalendarIdentifiers
         ) { EmptyView() }
