@@ -128,6 +128,7 @@ public final class NotificationScheduler {
         let budget = planner.budget(pendingIdentifiers: pendingIdentifiers)
         let now = clock()
         await dismissEndedNotifications(at: now)
+        await dismissCompletedReminderNotifications()
         let plan = isEnabled && authorization.allowsScheduling
             ? await plan(after: now, budget: budget)
             : .empty

@@ -9,6 +9,7 @@ final class FakeNotificationCenter: NotificationCenterClient {
         var authorizationRequestCount = 0
         var pending: [String: PlannedNotification?] = [:]
         var delivered: [String: Date?] = [:]
+        var deliveredReminders: [String: CalendarItemReference] = [:]
         var addCount = 0
         var removeCount = 0
         var maximumPendingCount = 0
@@ -44,11 +45,15 @@ final class FakeNotificationCenter: NotificationCenterClient {
     }
 
     var deliveredIdentifiers: Set<String> {
-        state.withLock { Set($0.delivered.keys) }
+        state.withLock { Set($0.delivered.keys).union($0.deliveredReminders.keys) }
     }
 
     func deliver(_ identifier: String, endDate: Date?) {
         state.withLock { $0.delivered[identifier] = .some(endDate) }
+    }
+
+    func deliverReminder(_ identifier: String, reference: CalendarItemReference) {
+        state.withLock { $0.deliveredReminders[identifier] = reference }
     }
 
     var maximumPendingCount: Int {
@@ -107,10 +112,15 @@ extension FakeNotificationCenter {
         state.withLock { $0.delivered.compactMapValues { $0 } }
     }
 
+    func deliveredReminderReferences() async -> [String: CalendarItemReference] {
+        state.withLock { $0.deliveredReminders }
+    }
+
     func removeDelivered(withIdentifiers identifiers: [String]) async {
         state.withLock { state in
             for identifier in identifiers {
                 state.delivered.removeValue(forKey: identifier)
+                state.deliveredReminders.removeValue(forKey: identifier)
             }
         }
     }
