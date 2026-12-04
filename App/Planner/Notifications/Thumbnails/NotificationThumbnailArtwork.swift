@@ -13,6 +13,7 @@ enum NotificationThumbnailArtwork {
     }
 
     private static let cache = Mutex<[Key: Data]>([:])
+    private static let medicationCache = Mutex<Data?>(nil)
 
     static func pngData(for kind: CalendarItemKind, color: PlannerColor? = nil) -> Data? {
         let key = Key(kind: kind, color: color.map(\.opaque))
@@ -21,6 +22,15 @@ enum NotificationThumbnailArtwork {
         }
         guard let data = pngData(symbol: symbolName(for: kind), color: uiColor(for: key)) else { return nil }
         cache.withLock { $0[key] = data }
+        return data
+    }
+
+    static func medicationPNGData() -> Data? {
+        if let cached = medicationCache.withLock({ $0 }) {
+            return cached
+        }
+        guard let data = pngData(symbol: "pills.fill", color: .systemTeal) else { return nil }
+        medicationCache.withLock { $0 = data }
         return data
     }
 
