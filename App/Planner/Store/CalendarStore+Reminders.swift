@@ -32,6 +32,9 @@ extension CalendarStore {
     }
 
     private func visibleReminders(_ reminders: [ReminderItem]) -> [ReminderItem] {
-        applyingPendingChanges(to: reminders).filter { !hiddenCalendarIdentifiers.contains($0.listIdentifier) }
+        applyingPendingChanges(to: reminders).filter {
+            !hiddenCalendarIdentifiers.contains($0.listIdentifier)
+                && focusFilter.showsReminder(inList: $0.listIdentifier)
+        }
     }
 }

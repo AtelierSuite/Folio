@@ -106,7 +106,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         .task(id: LoadKey(
             revision: store.contentRevision,
             medicationRevision: medicationStore.revision,
-            showsMedications: medicationStore.isShownOnTimeline,
+            showsMedications: medicationStore.isShownOnTimeline && store.focusFilter.showsMedications,
             span: strip.days.span,
             excluded: excludedCalendarIdentifiers
         )) {
@@ -145,7 +145,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         let revision = store.contentRevision
         async let events = store.events(in: span)
         async let reminders = store.reminders(in: span, calendar: calendar)
-        async let doses = medicationStore.doses(in: span)
+        async let doses = shownDoses(in: span)
         let shownEvents = await events.filter { !excludedCalendarIdentifiers.contains($0.calendarIdentifier) }
         let shownReminders = await reminders.filter { !excludedCalendarIdentifiers.contains($0.listIdentifier) }
         let medicationMarkers = await MedicationDoseMarker.markers(for: doses)
@@ -164,6 +164,11 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         entries = contents.entries
         stripLayout = contents.layout
         loadedRevision = revision
+    }
+
+    private func shownDoses(in span: DateInterval) async -> [MedicationDose] {
+        guard store.focusFilter.showsMedications else { return [] }
+        return await medicationStore.doses(in: span)
     }
 
     func relayout() {
