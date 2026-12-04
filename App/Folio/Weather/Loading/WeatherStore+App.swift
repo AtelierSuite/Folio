@@ -13,6 +13,7 @@ extension WeatherStore {
             defaults.removePersistentDomain(forName: suiteName)
             return WeatherStore(
                 repository: WeatherRepository(provider: SampleWeatherProvider(), cache: cache),
+                airQuality: AirQualityRepository(provider: SampleAirQualityProvider()),
                 settings: WeatherSettings(defaults: defaults, isEnabledByDefault: true),
                 fallbackPlace: SampleWeatherProvider.samplePlace
             )
@@ -22,6 +23,9 @@ extension WeatherStore {
         Task.detached(priority: .background) {
             cache.removeLocations(unusedSince: .now.addingTimeInterval(-WeatherCache.unusedLocationLifetime))
         }
-        return WeatherStore(repository: WeatherRepository(provider: WeatherKitProvider(), cache: cache))
+        return WeatherStore(
+            repository: WeatherRepository(provider: WeatherKitProvider(), cache: cache),
+            airQuality: AirQualityRepository(provider: OpenMeteoAirQualityProvider())
+        )
     }
 }

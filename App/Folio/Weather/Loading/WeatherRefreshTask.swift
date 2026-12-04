@@ -25,6 +25,7 @@ extension Scene {
             if await store.refreshWidgetForecast(calendar: .current) {
                 WidgetCenter.shared.reloadAllTimelines()
             }
+            await ClothingAlertScheduler.reschedule(store)
         }
     }
 }

@@ -66,7 +66,8 @@ public struct SampleWeatherProvider: WeatherProvider {
                 symbolName: isDaylight ? day.symbolName : "moon.stars.fill",
                 temperatureCelsius: day.lowCelsius + (day.highCelsius - day.lowCelsius) * warmth,
                 precipitationChance: min(1, day.precipitationChance * afternoonPeak),
-                isDaylight: isDaylight
+                isDaylight: isDaylight,
+                humidity: min(0.95, 0.25 + day.precipitationChance * 0.6 + (1 - warmth) * 0.2)
             )
         }
     }

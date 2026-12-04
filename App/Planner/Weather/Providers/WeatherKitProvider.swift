@@ -64,7 +64,8 @@ extension HourlyWeather {
             symbolName: hour.symbolName,
             temperatureCelsius: hour.temperature.converted(to: .celsius).value,
             precipitationChance: hour.precipitationChance,
-            isDaylight: hour.isDaylight
+            isDaylight: hour.isDaylight,
+            humidity: hour.humidity
         )
     }
 }

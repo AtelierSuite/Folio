@@ -46,6 +46,8 @@ struct WeatherSettingsSection: View {
                 Toggle(String(localized: "Settings.ShadeNight", table: "Weather"), isOn: $shadesNight)
                     .accessibilityIdentifier("WeatherShadeNightToggle")
             }
+            ClothingAlertSettingsSection()
+            AirQualitySettingsSection()
             Section {
                 Toggle(String(localized: "Settings.ShowHourlyForecast", table: "Weather"), isOn: $showsHourlyForecast)
                     .accessibilityIdentifier("WeatherHourlyForecastToggle")

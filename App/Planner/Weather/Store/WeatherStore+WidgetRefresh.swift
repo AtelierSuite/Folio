@@ -15,7 +15,7 @@ extension WeatherStore {
         return fetched[today]?.hourly.isEmpty == false
     }
 
-    private var widgetHomeCoordinate: PlannerCoordinate? {
+    var widgetHomeCoordinate: PlannerCoordinate? {
         switch locationMode {
         case .chosen: chosenPlace?.coordinate
         case .current: settings.lastLocationFix?.coordinate

@@ -145,6 +145,7 @@ struct FolioApp: App {
                 .environment(undoToastHosts)
                 .reloadsWidgets(on: calendarStore)
                 .schedulesWeatherRefresh(weatherStore)
+                .schedulesClothingAlerts(weatherStore)
                 .publishesEventNoteDigests(from: notesLibrary, events: calendarStore)
                 .environment(countdowns)
                 .reconcilesCountdowns(countdowns, with: calendarStore)

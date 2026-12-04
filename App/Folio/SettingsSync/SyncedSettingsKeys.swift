@@ -24,7 +24,8 @@ enum SyncedSettingsKeys {
     private static let weatherKeys = [
         WeatherSettings.isEnabledKey,
         WeatherSettings.locationModeKey,
-        WeatherSettings.chosenPlaceKey
+        WeatherSettings.chosenPlaceKey,
+        WeatherSettings.showsAirQualityKey
     ]
 
     private static var flexTimeKeys: [String] {
@@ -96,6 +97,7 @@ enum SyncedSettingsKeys {
         WeatherTimelineSettings.shadesNightKey,
         WeatherTimelineSettings.showsHourlyForecastKey,
         WeatherTimelineSettings.showsRainAlertsKey,
+        ClothingAlertSettings.minutesKey,
         EnergyLevelSettings.bleedsUnderEventsKey
     ]
 }
