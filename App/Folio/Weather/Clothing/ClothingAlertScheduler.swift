@@ -44,6 +44,9 @@ enum ClothingAlertScheduler {
         content.body = guide.summary
         content.sound = .default
         content.threadIdentifier = identifierPrefix
+        if let attachment = ClothingNotificationAttachment.attachment(for: guide.level) {
+            content.attachments = [attachment]
+        }
         return content
     }
 }
