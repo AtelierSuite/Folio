@@ -17,22 +17,33 @@ struct NotificationAttachmentFactory: Sendable {
         let picture = notification.imageURL.flatMap(NotificationThumbnailImage.jpegData(from:))
             .map { (data: $0, type: UTType.jpeg) }
             ?? artwork(for: notification, color: color).map { (data: $0, type: UTType.png) }
-        guard let picture, let fileExtension = picture.type.preferredFilenameExtension else {
-            return []
-        }
+        guard let picture else { return [] }
+        return attachment(data: picture.data, type: picture.type).map { [$0] } ?? []
+    }
+
+    func medicationAttachments() -> [UNNotificationAttachment] {
+        #if canImport(UIKit) && !os(watchOS)
+        guard let data = NotificationThumbnailArtwork.medicationPNGData() else { return [] }
+        return attachment(data: data, type: .png).map { [$0] } ?? []
+        #else
+        []
+        #endif
+    }
+
+    private func attachment(data: Data, type: UTType) -> UNNotificationAttachment? {
+        guard let fileExtension = type.preferredFilenameExtension else { return nil }
         let url = directory.appending(path: "\(UUID().uuidString).\(fileExtension)")
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            try picture.data.write(to: url)
-            let attachment = try UNNotificationAttachment(
+            try data.write(to: url)
+            return try UNNotificationAttachment(
                 identifier: Self.thumbnailIdentifier,
                 url: url,
-                options: [UNNotificationAttachmentOptionsTypeHintKey: picture.type.identifier]
+                options: [UNNotificationAttachmentOptionsTypeHintKey: type.identifier]
             )
-            return [attachment]
         } catch {
             try? FileManager.default.removeItem(at: url)
-            return []
+            return nil
         }
     }
 

@@ -18,6 +18,7 @@ public struct UserNotificationMedicationReminders: MedicationReminderScheduling 
         content.categoryIdentifier = MedicationReminder.categoryIdentifier
         content.threadIdentifier = "folio.medication"
         content.userInfo = NotificationUserInfo.make(for: reminder)
+        content.attachments = NotificationAttachmentFactory().medicationAttachments()
         let components = Calendar.current.dateComponents(
             [.year, .month, .day, .hour, .minute, .second],
             from: reminder.date

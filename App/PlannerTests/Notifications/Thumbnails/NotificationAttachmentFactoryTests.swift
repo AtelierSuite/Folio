@@ -29,6 +29,13 @@ struct NotificationAttachmentFactoryTests {
         #expect(cake != NotificationThumbnailArtwork.pngData(for: .event))
     }
 
+    @Test func medicationAlertsHavePillArtwork() throws {
+        let medication = try #require(NotificationThumbnailArtwork.medicationPNGData())
+        #expect(medication != NotificationThumbnailArtwork.pngData(for: .reminder))
+        let attachment = try #require(factory.medicationAttachments().first)
+        #expect(attachment.identifier == NotificationAttachmentFactory.thumbnailIdentifier)
+    }
+
     @Test func artworkIsTintedWithTheCalendarColor() {
         let blue = PlannerColor(red: 0, green: 0.4, blue: 1)
         let tinted = NotificationThumbnailArtwork.pngData(for: .event, color: blue)
