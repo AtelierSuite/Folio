@@ -39,6 +39,7 @@ struct ClothingGuideCard: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -98,6 +99,7 @@ struct ClothingGuideCard: View {
                 .foregroundStyle(color)
                 .frame(width: 18)
             Text(text)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .font(.subheadline)
     }
