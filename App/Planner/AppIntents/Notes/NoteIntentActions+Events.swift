@@ -30,6 +30,7 @@ extension NoteIntentActions {
         let url = try await url(for: note)
         guard library.eventLink(forNote: url, to: event) == nil else { return }
         library.link(url, to: event)
+        guard library.eventLink(forNote: url, to: event) != nil else { throw PlannerIntentError.notesUnavailable }
         await writeLink(to: url, into: event, calendarStore: calendarStore)
     }
 
