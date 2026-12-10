@@ -10,6 +10,7 @@ struct GetDailyNoteIntent: AppIntent {
             LocalizedStringResource("DailyNote.Keyword.Log", table: "AppIntents")
         ]
     )
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(
         title: LocalizedStringResource("DailyNote.Day", table: "AppIntents"),

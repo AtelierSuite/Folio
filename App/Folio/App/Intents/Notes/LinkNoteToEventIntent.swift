@@ -6,6 +6,7 @@ struct LinkNoteToEventIntent: AppIntent {
     static let description = IntentDescription(
         LocalizedStringResource("LinkNoteToEventIntent.Description", table: "AppIntents")
     )
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(
         title: LocalizedStringResource("LinkNoteToEventIntent.Note", table: "AppIntents"),

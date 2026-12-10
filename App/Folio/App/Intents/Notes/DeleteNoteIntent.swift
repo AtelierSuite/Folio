@@ -7,6 +7,7 @@ struct DeleteNoteIntent: AppIntent {
     static let description = IntentDescription(
         LocalizedStringResource("DeleteNoteIntent.Description", table: "AppIntents")
     )
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
 
     @Parameter(
         title: LocalizedStringResource("DeleteNoteIntent.Note", table: "AppIntents"),

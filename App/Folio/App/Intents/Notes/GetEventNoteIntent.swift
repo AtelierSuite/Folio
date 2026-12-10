@@ -10,6 +10,7 @@ struct GetEventNoteIntent: AppIntent {
             LocalizedStringResource("EventNote.Keyword.Minutes", table: "AppIntents")
         ]
     )
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(
         title: LocalizedStringResource("EventNote.Event", table: "AppIntents"),
