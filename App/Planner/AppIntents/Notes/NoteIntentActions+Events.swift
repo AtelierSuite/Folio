@@ -1,0 +1,32 @@
+import Foundation
+
+extension NoteIntentActions {
+    /// The note linked to `event`, created from the event note template when there isn't one;
+    /// the link goes into the event too when the person turned that on.
+    public func eventNote(for event: CalendarEvent, calendarStore: CalendarStore) async throws -> NoteEntity {
+        try await requireStore()
+        let isNew = library.linkedNote(for: event) == nil
+        let url = try await Self.rewording { try await library.createNote(for: event) }
+        if isNew {
+            await writeLink(to: url, into: event, calendarStore: calendarStore)
+        }
+        return try entity(for: try await Self.rewording { try await library.read(url) })
+    }
+
+    public func link(_ note: NoteEntity, to event: CalendarEvent, calendarStore: CalendarStore) async throws {
+        let url = try await url(for: note)
+        guard library.eventLink(forNote: url, to: event) == nil else { return }
+        library.link(url, to: event)
+        await writeLink(to: url, into: event, calendarStore: calendarStore)
+    }
+
+    private func requireStore() async throws {
+        await library.start()
+        guard library.store != nil else { throw PlannerIntentError.notesUnavailable }
+    }
+
+    private func writeLink(to url: URL, into event: CalendarEvent, calendarStore: CalendarStore) async {
+        guard LinkedNoteSettings.writesLinkToEvent(), let deepLink = library.deepLink(for: url) else { return }
+        _ = try? await calendarStore.addNoteLink(deepLink, to: event)
+    }
+}

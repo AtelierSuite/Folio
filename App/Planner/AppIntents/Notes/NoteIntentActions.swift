@@ -3,7 +3,7 @@ import Foundation
 /// What the note intents do, against the app's `NotesLibrary`.
 @MainActor
 public struct NoteIntentActions {
-    private let library: NotesLibrary
+    let library: NotesLibrary
 
     public init(library: NotesLibrary) {
         self.library = library
@@ -83,14 +83,14 @@ public struct NoteIntentActions {
         }
     }
 
-    private func entity(for note: Note) throws -> NoteEntity {
+    func entity(for note: Note) throws -> NoteEntity {
         guard let relativePath = library.store?.relativePath(of: note.url) else {
             throw PlannerIntentError.notesUnavailable
         }
         return NoteEntity(note: note, relativePath: relativePath)
     }
 
-    private static func rewording<Value>(_ operation: () async throws -> Value) async throws -> Value {
+    static func rewording<Value>(_ operation: () async throws -> Value) async throws -> Value {
         do {
             return try await operation()
         } catch let error as NotesStorageError {
