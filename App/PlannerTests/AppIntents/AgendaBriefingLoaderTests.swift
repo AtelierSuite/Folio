@@ -5,10 +5,19 @@ import Testing
 struct AgendaBriefingLoaderTests {
     private let now = IntentTestSupport.now
 
-    private func loader(events: [CalendarEvent] = [], reminders: [ReminderItem] = []) throws -> AgendaBriefingLoader {
-        AgendaBriefingLoader(
+    private func loader(
+        events: [CalendarEvent] = [],
+        reminders: [ReminderItem] = [],
+        focus: FocusFilter = .unfiltered
+    ) throws -> AgendaBriefingLoader {
+        let focusStorage = FocusFilterStorage(
+            defaults: try #require(UserDefaults(suiteName: "AgendaBriefingLoaderTests.\(UUID().uuidString)"))
+        )
+        focusStorage.activeFilter = focus
+        return AgendaBriefingLoader(
             source: FakeCalendarDataSource(events: events, reminders: reminders),
             visibilityStorage: try IntentTestSupport.visibilityStorage(),
+            focusFilterStorage: focusStorage,
             calendar: Fixtures.calendar
         )
     }
@@ -82,6 +91,23 @@ struct AgendaBriefingLoaderTests {
         #expect(briefing.dialog != AgendaDialogText.today(
             events: [flight], reminders: [dueTomorrow], now: now, calendar: Fixtures.calendar
         ))
+    }
+
+    @Test func aDayFollowsTheActiveFocusFilter() async throws {
+        let standup = IntentTestSupport.event("Standup", start: Fixtures.date(2026, 10, 29, hour: 9))
+        let gym = IntentTestSupport.event(
+            "Gym", start: Fixtures.date(2026, 10, 29, hour: 18), calendarIdentifier: "personal"
+        )
+        let report = Fixtures.reminder(local: "Send report", listIdentifier: "work-list", due: Fixtures.date(2026, 10, 29))
+        let groceries = Fixtures.reminder(local: "Groceries", due: Fixtures.date(2026, 10, 29))
+        let workFocus = FocusFilter(calendarIdentifiers: ["work"], reminderListIdentifiers: ["work-list"])
+
+        let briefing = try await loader(events: [standup, gym], reminders: [report, groceries], focus: workFocus)
+            .day(now, now: now)
+
+        #expect(briefing.events == [standup])
+        #expect(briefing.reminders == [report])
+        #expect(!briefing.dialog.contains("Gym"))
     }
 
     @Test func anotherClearDaySaysWhichDay() async throws {
