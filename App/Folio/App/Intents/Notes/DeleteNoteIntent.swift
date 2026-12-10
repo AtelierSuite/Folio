@@ -8,7 +8,10 @@ struct DeleteNoteIntent: AppIntent {
         LocalizedStringResource("DeleteNoteIntent.Description", table: "AppIntents")
     )
 
-    @Parameter(title: LocalizedStringResource("DeleteNoteIntent.Note", table: "AppIntents"))
+    @Parameter(
+        title: LocalizedStringResource("DeleteNoteIntent.Note", table: "AppIntents"),
+        description: LocalizedStringResource("DeleteNoteIntent.Note.Description", table: "AppIntents")
+    )
     var note: NoteEntity
 
     @Dependency private var library: NotesLibrary

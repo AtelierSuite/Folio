@@ -11,12 +11,18 @@ public struct SetReminderCompletedIntent: AppIntent {
     )
 
     @Parameter(
-        title: LocalizedStringResource("SetReminderCompletedIntent.Reminder", table: "AppIntents", bundle: #bundle)
+        title: LocalizedStringResource("SetReminderCompletedIntent.Reminder", table: "AppIntents", bundle: #bundle),
+        description: LocalizedStringResource(
+            "SetReminderCompletedIntent.Reminder.Description", table: "AppIntents", bundle: #bundle
+        )
     )
     public var reminder: ReminderEntity
 
     @Parameter(
         title: LocalizedStringResource("SetReminderCompletedIntent.IsCompleted", table: "AppIntents", bundle: #bundle),
+        description: LocalizedStringResource(
+            "SetReminderCompletedIntent.IsCompleted.Description", table: "AppIntents", bundle: #bundle
+        ),
         default: true
     )
     public var isCompleted: Bool
