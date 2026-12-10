@@ -2536,6 +2536,71 @@
         }
       }
     },
+    "Dialog.DailyNoteFound %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier ist die Tagesnotiz für %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here's the daily note for %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici la note du jour du %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecco la nota del giorno per %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@付けのメモです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 데일리 노트입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier is de dagnotitie voor %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đây là ghi chú hằng ngày cho %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是%@的每日笔记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是%@的每日筆記。"
+          }
+        }
+      }
+    },
     "Dialog.EventNoteAppended %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2597,6 +2662,201 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已加入%@的筆記。"
+          }
+        }
+      }
+    },
+    "Dialog.EventNoteFound %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier ist die Notiz für „%@“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here's the note for %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici la note de « %@ »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecco la nota di «%@»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」のメモです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'%@'의 노트입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier is de notitie voor ‘%@’."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đây là ghi chú cho “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是“%@”的笔记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是「%@」的筆記。"
+          }
+        }
+      }
+    },
+    "Dialog.NoDailyNote %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für %@ gibt es noch keine Tagesnotiz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's no daily note for %@ yet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n'y a pas encore de note du jour pour le %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c'è ancora una nota del giorno per %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@付けのメモはまだありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 데일리 노트가 아직 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is nog geen dagnotitie voor %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có ghi chú hằng ngày cho %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@还没有每日笔记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@還沒有每日筆記。"
+          }
+        }
+      }
+    },
+    "Dialog.NoEventNote %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ hat noch keine Notiz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ doesn't have a note yet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n'a pas encore de note."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» non ha ancora una nota."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」にはまだメモがありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'%@'에는 아직 노트가 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ heeft nog geen notitie."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” chưa có ghi chú."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”还没有笔记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」還沒有筆記。"
           }
         }
       }
@@ -3777,61 +4037,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gibt die Tagesnotiz eines Tages in Folio zurück und erstellt sie aus der Vorlage, falls sie noch nicht existiert. Ohne Angabe wird heute verwendet."
+            "value" : "Gibt die Tagesnotiz eines Tages in Folio zurück oder nichts, wenn es für diesen Tag noch keine gibt. Erstellt nie eine Notiz. Ohne Angabe wird heute verwendet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Returns a day's daily note in Folio, creating it from the daily note template if it doesn't exist yet. Uses today when no day is given."
+            "value" : "Returns a day's daily note in Folio, or nothing if that day has no daily note yet. Never creates a note. Uses today when no day is given."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renvoie la note du jour d'une date dans Folio, en la créant à partir du modèle si elle n'existe pas encore. Utilise aujourd'hui si aucun jour n'est indiqué."
+            "value" : "Renvoie la note du jour d'une date dans Folio, ou rien si ce jour n'a pas encore de note du jour. Ne crée jamais de note. Utilise aujourd'hui si aucun jour n'est indiqué."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restituisce la nota del giorno di una data in Folio, creandola dal modello se non esiste ancora. Usa oggi se non viene indicato un giorno."
+            "value" : "Restituisce la nota del giorno di una data in Folio, o niente se quel giorno non ha ancora una nota del giorno. Non crea mai una nota. Usa oggi se non viene indicato un giorno."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folioで指定した日の本日メモを返します。まだなければテンプレートから作成します。日付を指定しない場合は今日を使います。"
+            "value" : "Folioで指定した日の本日メモを返します。その日のメモがまだない場合は何も返さず、メモは作成しません。日付を指定しない場合は今日を使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio에서 특정 날짜의 데일리 노트를 반환하며, 아직 없으면 데일리 노트 템플릿으로 만듭니다. 날짜를 지정하지 않으면 오늘을 사용합니다."
+            "value" : "Folio에서 특정 날짜의 데일리 노트를 반환하며, 그날의 데일리 노트가 아직 없으면 아무것도 반환하지 않습니다. 노트를 만들지 않습니다. 날짜를 지정하지 않으면 오늘을 사용합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geeft de dagnotitie van een dag in Folio en maakt die aan vanuit het sjabloon als die nog niet bestaat. Gebruikt vandaag als er geen dag is opgegeven."
+            "value" : "Geeft de dagnotitie van een dag in Folio, of niets als die dag nog geen dagnotitie heeft. Maakt nooit een notitie aan. Gebruikt vandaag als er geen dag is opgegeven."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trả về ghi chú hằng ngày của một ngày trong Folio, tạo từ mẫu nếu chưa có. Dùng hôm nay nếu không chỉ định ngày."
+            "value" : "Trả về ghi chú hằng ngày của một ngày trong Folio, hoặc không trả về gì nếu ngày đó chưa có ghi chú hằng ngày. Không bao giờ tạo ghi chú. Dùng hôm nay nếu không chỉ định ngày."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "返回 Folio 中某一天的每日笔记，如果尚不存在则用每日笔记模板创建。未指定日期时使用今天。"
+            "value" : "返回 Folio 中某一天的每日笔记；如果那天还没有每日笔记，则不返回任何内容。不会创建笔记。未指定日期时使用今天。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "傳回 Folio 中某一天的每日筆記，如果尚不存在則用每日筆記範本建立。未指定日期時使用今天。"
+            "value" : "傳回 Folio 中某一天的每日筆記；如果那天還沒有每日筆記，則不傳回任何內容。不會建立筆記。未指定日期時使用今天。"
           }
         }
       }
@@ -3907,61 +4167,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gibt die mit einem Kalenderereignis in Folio verknüpfte Markdown-Notiz zurück, etwa Besprechungsnotizen, und erstellt sie aus der Vorlage für Ereignisnotizen, falls das Ereignis noch keine hat."
+            "value" : "Gibt die mit einem Kalenderereignis in Folio verknüpfte Markdown-Notiz zurück, etwa Besprechungsnotizen, oder nichts, wenn das Ereignis noch keine hat. Erstellt nie eine Notiz und ändert das Ereignis nicht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Returns the Markdown note linked to a calendar event in Folio, such as meeting notes, creating it from the event note template if the event has no note yet."
+            "value" : "Returns the Markdown note linked to a calendar event in Folio, such as meeting notes, or nothing if the event has no note yet. Never creates a note or changes the event."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renvoie la note Markdown liée à un événement du calendrier dans Folio, comme des notes de réunion, en la créant à partir du modèle de note d'événement si l'événement n'en a pas encore."
+            "value" : "Renvoie la note Markdown liée à un événement du calendrier dans Folio, comme des notes de réunion, ou rien si l'événement n'a pas encore de note. Ne crée jamais de note et ne modifie pas l'événement."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restituisce la nota Markdown collegata a un evento del calendario in Folio, come gli appunti di una riunione, creandola dal modello delle note evento se l'evento non ne ha ancora una."
+            "value" : "Restituisce la nota Markdown collegata a un evento del calendario in Folio, come gli appunti di una riunione, o niente se l'evento non ne ha ancora una. Non crea mai una nota né modifica l'evento."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folioでカレンダーのイベントにリンクされた会議メモなどのMarkdownメモを返します。まだメモがなければイベントメモのテンプレートから作成します。"
+            "value" : "Folioでカレンダーのイベントにリンクされた会議メモなどのMarkdownメモを返します。イベントにまだメモがない場合は何も返さず、メモの作成やイベントの変更はしません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio에서 캘린더 이벤트에 연결된 회의록 등의 Markdown 노트를 반환하며, 이벤트에 아직 노트가 없으면 이벤트 노트 템플릿으로 만듭니다."
+            "value" : "Folio에서 캘린더 이벤트에 연결된 회의록 등의 Markdown 노트를 반환하며, 이벤트에 아직 노트가 없으면 아무것도 반환하지 않습니다. 노트를 만들거나 이벤트를 변경하지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geeft de Markdown-notitie die aan een agenda-activiteit in Folio is gekoppeld, zoals vergadernotities, en maakt die aan vanuit het sjabloon als de activiteit nog geen notitie heeft."
+            "value" : "Geeft de Markdown-notitie die aan een agenda-activiteit in Folio is gekoppeld, zoals vergadernotities, of niets als de activiteit nog geen notitie heeft. Maakt nooit een notitie aan en wijzigt de activiteit niet."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trả về ghi chú Markdown được liên kết với một sự kiện lịch trong Folio, chẳng hạn ghi chú cuộc họp, tạo từ mẫu ghi chú sự kiện nếu sự kiện chưa có ghi chú."
+            "value" : "Trả về ghi chú Markdown được liên kết với một sự kiện lịch trong Folio, chẳng hạn ghi chú cuộc họp, hoặc không trả về gì nếu sự kiện chưa có ghi chú. Không bao giờ tạo ghi chú hay thay đổi sự kiện."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "返回 Folio 中与日历日程关联的 Markdown 笔记（例如会议笔记），如果该日程还没有笔记，则用日程笔记模板创建。"
+            "value" : "返回 Folio 中与日历日程关联的 Markdown 笔记（例如会议笔记）；如果该日程还没有笔记，则不返回任何内容。不会创建笔记，也不会更改日程。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "傳回 Folio 中與行事曆行程連結的 Markdown 筆記（例如會議筆記），如果該行程還沒有筆記，則用行程筆記範本建立。"
+            "value" : "傳回 Folio 中與行事曆行程連結的 Markdown 筆記（例如會議筆記）；如果該行程還沒有筆記，則不傳回任何內容。不會建立筆記，也不會更改行程。"
           }
         }
       }

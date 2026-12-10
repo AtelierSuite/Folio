@@ -35,11 +35,12 @@ public struct NoteIntentActions {
         return try await update(url) { NoteTextAppending.appending(links.joined(separator: "\n"), to: $0) }
     }
 
-    /// Creates the day's note from the daily note template if there isn't one yet.
-    public func dailyNote(on date: Date) async throws -> NoteEntity {
+    /// The day's note, or nil when there isn't one; never creates it.
+    public func existingDailyNote(on date: Date) async throws -> NoteEntity? {
         await library.start()
-        let url = try await Self.rewording { try await library.createDailyNote(on: date) }
-        return try entity(for: try await Self.rewording { try await library.read(url) })
+        guard library.store != nil else { throw PlannerIntentError.notesUnavailable }
+        guard let linked = library.dailyNote(on: date) else { return nil }
+        return try entity(for: try await Self.rewording { try await library.read(linked.url) })
     }
 
     /// Creates the day's note first if there isn't one yet.

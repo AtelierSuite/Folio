@@ -33,6 +33,14 @@ struct NoteIntentActionsEventTests {
         #expect(library.linkedNote(for: event)?.url.lastPathComponent == first.url.lastPathComponent)
     }
 
+    @Test func gettingAnEventNoteNeverCreatesIt() async throws {
+        #expect(try await actions.existingEventNote(for: event) == nil)
+        #expect(library.linkedNote(for: event) == nil)
+
+        let created = try await actions.eventNote(for: event, calendarStore: store)
+        #expect(try await actions.existingEventNote(for: event)?.id == created.id)
+    }
+
     @Test func appendingToAnEventNoteCreatesItFirst() async throws {
         let note = try await actions.appendToEventNote("- Ask about budget", for: event, calendarStore: store)
 

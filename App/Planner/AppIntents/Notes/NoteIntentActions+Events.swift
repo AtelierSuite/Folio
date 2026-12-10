@@ -13,6 +13,13 @@ extension NoteIntentActions {
         return try entity(for: try await Self.rewording { try await library.read(url) })
     }
 
+    /// The note linked to `event`, or nil when there isn't one; never creates it or touches the event.
+    public func existingEventNote(for event: CalendarEvent) async throws -> NoteEntity? {
+        try await requireStore()
+        guard let linked = library.linkedNote(for: event) else { return nil }
+        return try entity(for: try await Self.rewording { try await library.read(linked.url) })
+    }
+
     public func appendToEventNote(
         _ text: String, for event: CalendarEvent, calendarStore: CalendarStore
     ) async throws -> NoteEntity {

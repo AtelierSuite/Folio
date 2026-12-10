@@ -31,10 +31,13 @@ struct GetEventNoteIntent: AppIntent {
     }
 
     @MainActor
-    func perform() async throws -> some ReturnsValue<NoteEntity> {
-        let calendarStore = CalendarStore()
-        let calendarEvent = try await EventIntentActions(store: calendarStore).event(for: event)
-        let actions = NoteIntentActions(library: library)
-        return .result(value: try await actions.eventNote(for: calendarEvent, calendarStore: calendarStore))
+    func perform() async throws -> some ReturnsValue<NoteEntity?> & ProvidesDialog {
+        let calendarEvent = try await EventIntentActions().event(for: event)
+        guard let note = try await NoteIntentActions(library: library).existingEventNote(for: calendarEvent) else {
+            let dialog = String(localized: "Dialog.NoEventNote \(calendarEvent.title)", table: "AppIntents")
+            return .result(value: nil, dialog: IntentDialog(stringLiteral: dialog))
+        }
+        let dialog = String(localized: "Dialog.EventNoteFound \(calendarEvent.title)", table: "AppIntents")
+        return .result(value: note, dialog: IntentDialog(stringLiteral: dialog))
     }
 }

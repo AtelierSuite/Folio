@@ -25,7 +25,14 @@ struct GetDailyNoteIntent: AppIntent {
     }
 
     @MainActor
-    func perform() async throws -> some ReturnsValue<NoteEntity> {
-        .result(value: try await NoteIntentActions(library: library).dailyNote(on: day ?? .now))
+    func perform() async throws -> some ReturnsValue<NoteEntity?> & ProvidesDialog {
+        let date = day ?? .now
+        let dayText = IntentDateText.day(date)
+        guard let note = try await NoteIntentActions(library: library).existingDailyNote(on: date) else {
+            let dialog = String(localized: "Dialog.NoDailyNote \(dayText)", table: "AppIntents")
+            return .result(value: nil, dialog: IntentDialog(stringLiteral: dialog))
+        }
+        let dialog = String(localized: "Dialog.DailyNoteFound \(dayText)", table: "AppIntents")
+        return .result(value: note, dialog: IntentDialog(stringLiteral: dialog))
     }
 }
