@@ -36,7 +36,8 @@ public struct AgendaBriefingLoader: Sendable {
         await day(now, now: now)
     }
 
-    /// Everything on the calendar on the day containing `date`, with the open reminders due that day.
+    /// Everything on the calendar on the day containing `date`, with the open reminders due that day;
+    /// for today, overdue open reminders too, as they still need doing.
     public func day(_ date: Date, now: Date = .now) async -> AgendaBriefing {
         let isToday = calendar.isDate(date, inSameDayAs: now)
         guard let day = calendar.dateInterval(of: .day, for: date) else {
@@ -45,7 +46,7 @@ public struct AgendaBriefingLoader: Sendable {
         }
         let dayEvents = await events.visibleEvents(in: day)
         let dueReminders = await reminders.visibleReminders(now: now)
-            .filter { !$0.isCompleted && $0.isDue(in: day) }
+            .filter { !$0.isCompleted && (isToday ? $0.isDue(before: day.end) : $0.isDue(in: day)) }
         let dialog = isToday
             ? AgendaDialogText.today(events: dayEvents, reminders: dueReminders, now: now, calendar: calendar)
             : AgendaDialogText.day(day.start, events: dayEvents, reminders: dueReminders, calendar: calendar)

@@ -332,61 +332,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listet die Ereignisse eines Tages und die an diesem Tag fälligen offenen Erinnerungen aus den in Folio angezeigten Kalendern und Listen auf. Ohne Angabe wird heute verwendet."
+            "value" : "Listet die Ereignisse eines Tages und die an diesem Tag fälligen offenen Erinnerungen aus den in Folio angezeigten Kalendern und Listen auf. Für heute sind auch überfällige offene Erinnerungen dabei. Ohne Angabe wird heute verwendet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lists a day's events and the open reminders due that day, from the calendars and lists shown in Folio. Uses today when no day is given."
+            "value" : "Lists a day's events and the open reminders due that day, from the calendars and lists shown in Folio. For today, overdue open reminders are included too. Uses today when no day is given."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liste les événements d'un jour et les rappels en cours à faire ce jour-là, depuis les calendriers et listes affichés dans Folio. Utilise aujourd'hui si aucun jour n'est indiqué."
+            "value" : "Liste les événements d'un jour et les rappels en cours à faire ce jour-là, depuis les calendriers et listes affichés dans Folio. Pour aujourd'hui, les rappels en retard sont inclus aussi. Utilise aujourd'hui si aucun jour n'est indiqué."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elenca gli eventi di un giorno e i promemoria aperti in scadenza quel giorno, dai calendari e dagli elenchi mostrati in Folio. Usa oggi se non viene indicato un giorno."
+            "value" : "Elenca gli eventi di un giorno e i promemoria aperti in scadenza quel giorno, dai calendari e dagli elenchi mostrati in Folio. Per oggi include anche i promemoria aperti scaduti. Usa oggi se non viene indicato un giorno."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folioに表示しているカレンダーとリストから、指定した日のイベントと、その日が期限の未完了のリマインダーを一覧にします。日付を指定しない場合は今日を使います。"
+            "value" : "Folioに表示しているカレンダーとリストから、指定した日のイベントと、その日が期限の未完了のリマインダーを一覧にします。今日の場合は期限を過ぎた未完了のリマインダーも含めます。日付を指定しない場合は今日を使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio에 표시된 캘린더와 목록에서 특정 날짜의 이벤트와 그날 마감인 미완료 미리 알림을 나열합니다. 날짜를 지정하지 않으면 오늘을 사용합니다."
+            "value" : "Folio에 표시된 캘린더와 목록에서 특정 날짜의 이벤트와 그날 마감인 미완료 미리 알림을 나열합니다. 오늘인 경우 기한이 지난 미완료 미리 알림도 포함합니다. 날짜를 지정하지 않으면 오늘을 사용합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toont de activiteiten van een dag en de openstaande herinneringen die die dag verlopen, uit de agenda's en lijsten die in Folio worden getoond. Gebruikt vandaag als er geen dag is opgegeven."
+            "value" : "Toont de activiteiten van een dag en de openstaande herinneringen die die dag verlopen, uit de agenda's en lijsten die in Folio worden getoond. Voor vandaag komen ook achterstallige herinneringen erbij. Gebruikt vandaag als er geen dag is opgegeven."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liệt kê các sự kiện trong một ngày và các lời nhắc chưa hoàn tất đến hạn vào ngày đó, từ các lịch và danh sách hiển thị trong Folio. Dùng hôm nay nếu không chỉ định ngày."
+            "value" : "Liệt kê các sự kiện trong một ngày và các lời nhắc chưa hoàn tất đến hạn vào ngày đó, từ các lịch và danh sách hiển thị trong Folio. Với hôm nay, các lời nhắc chưa hoàn tất đã quá hạn cũng được đưa vào. Dùng hôm nay nếu không chỉ định ngày."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从 Folio 中显示的日历和列表里，列出某一天的日程以及当天到期的未完成提醒事项。未指定日期时使用今天。"
+            "value" : "从 Folio 中显示的日历和列表里，列出某一天的日程以及当天到期的未完成提醒事项。如果是今天，也会包括已过期的未完成提醒事项。未指定日期时使用今天。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從 Folio 中顯示的行事曆和列表裡，列出某一天的行程以及當天到期的未完成提醒事項。未指定日期時使用今天。"
+            "value" : "從 Folio 中顯示的行事曆和列表裡，列出某一天的行程以及當天到期的未完成提醒事項。如果是今天，也會包括已逾期的未完成提醒事項。未指定日期時使用今天。"
           }
         }
       }

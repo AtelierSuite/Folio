@@ -47,12 +47,14 @@ struct AgendaBriefingLoaderTests {
         let tomorrow = IntentTestSupport.event("Flight", start: Fixtures.date(2026, 10, 30, hour: 8))
         let dueToday = Fixtures.reminder(local: "Pay rent", due: Fixtures.date(2026, 10, 29, hour: 17))
         let dueLater = Fixtures.reminder(local: "Renew passport", due: Fixtures.date(2026, 11, 20))
+        let overdue = Fixtures.reminder(local: "Call plumber", due: Fixtures.date(2026, 10, 27, hour: 9))
 
-        let briefing = try await loader(events: [dinner, tomorrow, breakfast], reminders: [dueLater, dueToday])
-            .today(at: now)
+        let briefing = try await loader(
+            events: [dinner, tomorrow, breakfast], reminders: [dueLater, dueToday, overdue]
+        ).today(at: now)
 
         #expect(briefing.events == [breakfast, dinner])
-        #expect(briefing.reminders == [dueToday])
+        #expect(briefing.reminders == [overdue, dueToday])
         #expect(briefing.dialog.contains("Breakfast"))
         #expect(briefing.dialog.contains("Pay rent"))
         #expect(!briefing.dialog.contains("Flight"))
@@ -68,8 +70,9 @@ struct AgendaBriefingLoaderTests {
         let today = IntentTestSupport.event("Breakfast", start: Fixtures.date(2026, 10, 29, hour: 7))
         let flight = IntentTestSupport.event("Flight", start: Fixtures.date(2026, 10, 30, hour: 8))
         let dueTomorrow = Fixtures.reminder(local: "Pack bags", due: Fixtures.date(2026, 10, 30, hour: 6))
+        let overdue = Fixtures.reminder(local: "Call plumber", due: Fixtures.date(2026, 10, 27, hour: 9))
 
-        let briefing = try await loader(events: [today, flight], reminders: [dueTomorrow])
+        let briefing = try await loader(events: [today, flight], reminders: [dueTomorrow, overdue])
             .day(Fixtures.date(2026, 10, 30, hour: 12), now: now)
 
         #expect(briefing.events == [flight])
