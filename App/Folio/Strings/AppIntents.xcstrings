@@ -66,67 +66,67 @@
         }
       }
     },
-    "Add ${text} to today's note" : {
+    "Add ${text} to the daily note for ${day}" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${text} zur heutigen Notiz hinzufügen"
+            "value" : "${text} zur Tagesnotiz für ${day} hinzufügen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add ${text} to today's note"
+            "value" : "Add ${text} to the daily note for ${day}"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter ${text} à la note du jour"
+            "value" : "Ajouter ${text} à la note du jour du ${day}"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi ${text} alla nota di oggi"
+            "value" : "Aggiungi ${text} alla nota del giorno per ${day}"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日のメモに${text}を追加"
+            "value" : "${day}の本日メモに${text}を追加"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘의 메모에 ${text} 추가"
+            "value" : "${day} 데일리 노트에 ${text} 추가"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voeg ${text} toe aan de notitie van vandaag"
+            "value" : "Voeg ${text} toe aan de dagnotitie voor ${day}"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thêm ${text} vào ghi chú hôm nay"
+            "value" : "Thêm ${text} vào ghi chú hằng ngày của ${day}"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将${text}添加到今日笔记"
+            "value" : "将${text}添加到${day}的每日笔记"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將${text}加入今日筆記"
+            "value" : "將${text}加入${day}的每日筆記"
           }
         }
       }
@@ -527,61 +527,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fügt der heutigen Tagesnotiz Text hinzu und erstellt sie bei Bedarf."
+            "value" : "Fügt Text am Ende der Tagesnotiz eines Tages in Folio hinzu und erstellt die Notiz, falls sie noch nicht existiert. Ohne Angabe wird heute verwendet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adds text to today's daily note, creating the note if needed."
+            "value" : "Adds text at the end of a day's daily note in Folio, creating the note if it doesn't exist yet. Uses today when no day is given."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoute du texte à la note quotidienne du jour, en la créant si nécessaire."
+            "value" : "Ajoute du texte à la fin de la note du jour d'une date dans Folio, en la créant si elle n'existe pas encore. Utilise aujourd'hui si aucun jour n'est indiqué."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiunge testo alla nota giornaliera di oggi, creandola se necessario."
+            "value" : "Aggiunge testo alla fine della nota del giorno di una data in Folio, creandola se non esiste ancora. Usa oggi se non viene indicato un giorno."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "本日メモにテキストを追加します。メモがなければ作成します。"
+            "value" : "Folioで指定した日の本日メモの末尾にテキストを追加します。メモがなければ作成します。日付を指定しない場合は今日を使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘의 데일리 메모에 텍스트를 추가하고, 필요하면 메모를 만듭니다."
+            "value" : "Folio에서 특정 날짜의 데일리 노트 끝에 텍스트를 추가하며, 노트가 없으면 새로 만듭니다. 날짜를 지정하지 않으면 오늘을 사용합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voegt tekst toe aan de dagnotitie van vandaag en maakt die zo nodig aan."
+            "value" : "Voegt tekst toe aan het einde van de dagnotitie van een dag in Folio en maakt de notitie aan als die nog niet bestaat. Gebruikt vandaag als er geen dag is opgegeven."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thêm văn bản vào ghi chú hằng ngày hôm nay, tạo ghi chú nếu cần."
+            "value" : "Thêm văn bản vào cuối ghi chú hằng ngày của một ngày trong Folio, tạo ghi chú nếu chưa có. Dùng hôm nay nếu không chỉ định ngày."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将文本添加到今日的每日笔记，如有需要会先创建笔记。"
+            "value" : "在 Folio 中某一天的每日笔记末尾添加文本，如果笔记不存在则先创建。未指定日期时使用今天。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將文字加入今日的每日筆記，如有需要會先建立筆記。"
+            "value" : "在 Folio 中某一天的每日筆記末尾加入文字，如果筆記不存在則先建立。未指定日期時使用今天。"
           }
         }
       }
@@ -651,19 +651,84 @@
         }
       }
     },
+    "AppendToDailyNoteIntent.Text.Description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markdown-Text, der in einer neuen Zeile hinzugefügt wird. Beginnen Sie eine Zeile mit „- [ ] “ für eine Aufgabe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markdown text to add on a new line. Start a line with \"- [ ] \" for a to-do item."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte Markdown à ajouter sur une nouvelle ligne. Commencez une ligne par « - [ ] » pour une tâche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testo Markdown da aggiungere su una nuova riga. Inizia una riga con \"- [ ] \" per una cosa da fare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい行に追加するMarkdownテキスト。ToDo項目にするには行頭に「- [ ] 」を付けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 줄에 추가할 Markdown 텍스트입니다. 할 일 항목은 줄 앞에 \"- [ ] \"를 붙입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markdowntekst die op een nieuwe regel wordt toegevoegd. Begin een regel met \"- [ ] \" voor een taak."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Văn bản Markdown để thêm vào một dòng mới. Bắt đầu dòng bằng \"- [ ] \" để tạo việc cần làm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要另起一行添加的 Markdown 文本。在行首加上“- [ ] ”可作为待办事项。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要另起一行加入的 Markdown 文字。在行首加上「- [ ] 」可作為待辦事項。"
+          }
+        }
+      }
+    },
     "AppendToDailyNoteIntent.Title" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zur heutigen Notiz hinzufügen"
+            "value" : "Zur Tagesnotiz hinzufügen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add to Today's Note"
+            "value" : "Add to Daily Note"
           }
         },
         "fr" : {
@@ -675,43 +740,43 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi alla nota di oggi"
+            "value" : "Aggiungi alla nota del giorno"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日のメモに追加"
+            "value" : "本日メモに追加"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘의 메모에 추가"
+            "value" : "데일리 노트에 추가"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voeg toe aan notitie van vandaag"
+            "value" : "Toevoegen aan dagnotitie"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thêm vào ghi chú hôm nay"
+            "value" : "Thêm vào ghi chú hằng ngày"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加到今日笔记"
+            "value" : "添加到每日笔记"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "加入今日筆記"
+            "value" : "加入每日筆記"
           }
         }
       }
@@ -1431,6 +1496,266 @@
         }
       }
     },
+    "DailyNote.Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dag"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngày"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期"
+          }
+        }
+      }
+    },
+    "DailyNote.Day.Description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Tag der Tagesnotiz in der Zeitzone der Person. Leer lassen für heute."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day the daily note is for, in the person's time zone. Leave empty for today."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le jour concerné par la note du jour, dans le fuseau horaire de la personne. Laisser vide pour aujourd'hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il giorno a cui si riferisce la nota del giorno, nel fuso orario della persona. Lascia vuoto per oggi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本日メモの対象となる日（利用者のタイムゾーン）。空欄の場合は今日。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데일리 노트의 날짜(사용자 시간대 기준). 비워 두면 오늘입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dag waarvoor de dagnotitie is, in de tijdzone van de persoon. Laat leeg voor vandaag."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngày của ghi chú hằng ngày, theo múi giờ của người dùng. Để trống để dùng hôm nay."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日笔记对应的日期（按用户所在时区）。留空表示今天。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日筆記對應的日期（依使用者所在時區）。留空表示今天。"
+          }
+        }
+      }
+    },
+    "DailyNote.Keyword.Journal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "journal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "journal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日記"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dagboek"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nhật ký"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日志"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日誌"
+          }
+        }
+      }
+    },
+    "DailyNote.Keyword.Log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagebuch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diary"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carnet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "registro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日誌"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다이어리"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "logboek"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sổ ghi chép"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日記"
+          }
+        }
+      }
+    },
     "Delete ${note}" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1756,67 +2081,67 @@
         }
       }
     },
-    "Dialog.DailyNoteAppended" : {
+    "Dialog.DailyNoteAppended %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zur heutigen Notiz hinzugefügt."
+            "value" : "Zur Tagesnotiz für %@ hinzugefügt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Added to today's note."
+            "value" : "Added to the daily note for %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouté à la note du jour."
+            "value" : "Ajouté à la note du jour du %@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiunto alla nota di oggi."
+            "value" : "Aggiunto alla nota del giorno per %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日のメモに追加しました。"
+            "value" : "%@の本日メモに追加しました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘의 메모에 추가했습니다."
+            "value" : "%@ 데일리 노트에 추가했습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toegevoegd aan de notitie van vandaag."
+            "value" : "Toegevoegd aan de dagnotitie voor %@."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã thêm vào ghi chú hôm nay."
+            "value" : "Đã thêm vào ghi chú hằng ngày của %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已添加到今日笔记。"
+            "value" : "已添加到%@的每日笔记。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已加入今日筆記。"
+            "value" : "已加入%@的每日筆記。"
           }
         }
       }
@@ -2532,6 +2857,201 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取得${day}的行程"
+          }
+        }
+      }
+    },
+    "Get the daily note for ${day}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesnotiz für ${day} abrufen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get the daily note for ${day}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir la note du jour du ${day}"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ottieni la nota del giorno per ${day}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${day}の本日メモを取得"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${day} 데일리 노트 가져오기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagnotitie ophalen voor ${day}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lấy ghi chú hằng ngày của ${day}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取${day}的每日笔记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得${day}的每日筆記"
+          }
+        }
+      }
+    },
+    "GetDailyNoteIntent.Description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt die Tagesnotiz eines Tages in Folio zurück und erstellt sie aus der Vorlage, falls sie noch nicht existiert. Ohne Angabe wird heute verwendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returns a day's daily note in Folio, creating it from the daily note template if it doesn't exist yet. Uses today when no day is given."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renvoie la note du jour d'une date dans Folio, en la créant à partir du modèle si elle n'existe pas encore. Utilise aujourd'hui si aucun jour n'est indiqué."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restituisce la nota del giorno di una data in Folio, creandola dal modello se non esiste ancora. Usa oggi se non viene indicato un giorno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folioで指定した日の本日メモを返します。まだなければテンプレートから作成します。日付を指定しない場合は今日を使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio에서 특정 날짜의 데일리 노트를 반환하며, 아직 없으면 데일리 노트 템플릿으로 만듭니다. 날짜를 지정하지 않으면 오늘을 사용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geeft de dagnotitie van een dag in Folio en maakt die aan vanuit het sjabloon als die nog niet bestaat. Gebruikt vandaag als er geen dag is opgegeven."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trả về ghi chú hằng ngày của một ngày trong Folio, tạo từ mẫu nếu chưa có. Dùng hôm nay nếu không chỉ định ngày."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回 Folio 中某一天的每日笔记，如果尚不存在则用每日笔记模板创建。未指定日期时使用今天。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳回 Folio 中某一天的每日筆記，如果尚不存在則用每日筆記範本建立。未指定日期時使用今天。"
+          }
+        }
+      }
+    },
+    "GetDailyNoteIntent.Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesnotiz abrufen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Daily Note"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir la note du jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ottieni nota del giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本日メモを取得"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데일리 노트 가져오기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagnotitie ophalen"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lấy ghi chú hằng ngày"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取每日笔记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得每日筆記"
           }
         }
       }

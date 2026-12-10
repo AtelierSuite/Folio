@@ -55,6 +55,19 @@ struct NoteIntentActionsTests {
         #expect(text == "Called the bank\nBooked flights\n")
     }
 
+    @Test func gettingADaysNoteCreatesItOnceAndReturnsTheSameNote() async throws {
+        let day = Fixtures.date(2026, 11, 6)
+
+        let created = try await actions.dailyNote(on: day)
+        let appended = try await actions.appendToDailyNote("Dentist at 3", on: day)
+        let fetched = try await actions.dailyNote(on: day)
+
+        #expect(created.id == DailyNoteNaming.relativePath(for: day))
+        #expect(fetched.id == created.id)
+        #expect(appended.id == created.id)
+        #expect(try await library.read(fetched.url).text.contains("Dentist at 3"))
+    }
+
     @Test func editingReplacesTheBodyKeepsFrontMatterAndRenames() async throws {
         let entity = try await actions.createNote(titled: "Draft", text: "---\ntags: [work]\n---\nOld text\n")
 
