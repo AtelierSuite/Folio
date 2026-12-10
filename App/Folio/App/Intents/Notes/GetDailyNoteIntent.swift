@@ -16,7 +16,7 @@ struct GetDailyNoteIntent: AppIntent {
         title: LocalizedStringResource("DailyNote.Day", table: "AppIntents"),
         description: LocalizedStringResource("DailyNote.Day.Description", table: "AppIntents")
     )
-    var day: Date?
+    var day: DateComponents?
 
     @Dependency private var library: NotesLibrary
 
@@ -26,7 +26,7 @@ struct GetDailyNoteIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some ReturnsValue<NoteEntity?> & ProvidesDialog {
-        let date = day ?? .now
+        let date = IntentDay.date(from: day)
         let dayText = IntentDateText.day(date)
         guard let note = try await NoteIntentActions(library: library).existingDailyNote(on: date) else {
             let dialog = String(localized: "Dialog.NoDailyNote \(dayText)", table: "AppIntents")

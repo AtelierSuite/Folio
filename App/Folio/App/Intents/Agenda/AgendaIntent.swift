@@ -16,7 +16,7 @@ struct AgendaIntent: AppIntent {
         title: LocalizedStringResource("AgendaIntent.Day", table: "AppIntents"),
         description: LocalizedStringResource("AgendaIntent.Day.Description", table: "AppIntents")
     )
-    var day: Date?
+    var day: DateComponents?
 
     static var parameterSummary: some ParameterSummary {
         Summary("Get the agenda for \(\.$day)", table: "AppIntents")
@@ -28,7 +28,7 @@ struct AgendaIntent: AppIntent {
         guard EventKitDataSource.shared.authorizationStatus(for: .event).allowsReading else {
             throw PlannerIntentError.noCalendarAccess
         }
-        let date = day ?? .now
+        let date = IntentDay.date(from: day)
         let briefing = await AgendaBriefingLoader().day(date)
         return .result(
             value: AgendaEntity(day: date, briefing: briefing),

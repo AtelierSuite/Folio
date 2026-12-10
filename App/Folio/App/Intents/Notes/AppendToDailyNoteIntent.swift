@@ -23,7 +23,7 @@ struct AppendToDailyNoteIntent: AppIntent {
         title: LocalizedStringResource("DailyNote.Day", table: "AppIntents"),
         description: LocalizedStringResource("DailyNote.Day.Description", table: "AppIntents")
     )
-    var day: Date?
+    var day: DateComponents?
 
     @Dependency private var library: NotesLibrary
 
@@ -33,7 +33,7 @@ struct AppendToDailyNoteIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some ReturnsValue<NoteEntity> & ProvidesDialog {
-        let date = day ?? .now
+        let date = IntentDay.date(from: day)
         let note = try await NoteIntentActions(library: library).appendToDailyNote(text, on: date)
         let dialog = String(localized: "Dialog.DailyNoteAppended \(IntentDateText.day(date))", table: "AppIntents")
         return .result(value: note, dialog: IntentDialog(stringLiteral: dialog))
