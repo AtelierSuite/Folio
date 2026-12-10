@@ -8,10 +8,11 @@ extension AgendaEntity: Transferable {
     }
 
     var plainTextSummary: String {
+        let allDay = String(localized: "AllDay", table: "Notifications", bundle: #bundle)
         let eventLines = events.map { event in
-            let time = IntentDateText.timeRange(
-                from: event.startDate, to: event.endDate, isAllDay: event.isAllDay, now: day
-            )
+            let time = event.isAllDay
+                ? allDay
+                : IntentDateText.timeRange(from: event.startDate, to: event.endDate, isAllDay: false, now: day)
             return "- \(time) \(event.title)"
         }
         let reminderLines = reminders.map { "- [ ] \($0.title)" }
