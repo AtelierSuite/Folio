@@ -19,6 +19,9 @@ extension GetEventNoteIntent: ToolIntent {}
 extension LinkNoteToEventIntent: ToolIntent {}
 
 @available(iOS 27.3, macOS 27.3, visionOS 27.3, *)
+extension AppendToEventNoteIntent: ToolIntent {}
+
+@available(iOS 27.3, macOS 27.3, visionOS 27.3, *)
 extension OpenNoteIntent: ToolIntent {}
 
 @available(iOS 27.3, macOS 27.3, visionOS 27.3, *)

@@ -13,6 +13,12 @@ extension NoteIntentActions {
         return try entity(for: try await Self.rewording { try await library.read(url) })
     }
 
+    public func appendToEventNote(
+        _ text: String, for event: CalendarEvent, calendarStore: CalendarStore
+    ) async throws -> NoteEntity {
+        try await append(text, to: try await eventNote(for: event, calendarStore: calendarStore))
+    }
+
     public func link(_ note: NoteEntity, to event: CalendarEvent, calendarStore: CalendarStore) async throws {
         let url = try await url(for: note)
         guard library.eventLink(forNote: url, to: event) == nil else { return }
