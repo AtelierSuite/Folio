@@ -16,7 +16,7 @@ struct FolioShortcuts: AppShortcutsProvider {
             systemImageName: "clock"
         )
         AppShortcut(
-            intent: TodayAgendaIntent(),
+            intent: AgendaIntent(),
             phrases: [
                 "What's on my calendar today in \(.applicationName)",
                 "What's on today in \(.applicationName)",

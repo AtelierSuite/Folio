@@ -64,6 +64,31 @@ struct AgendaBriefingLoaderTests {
         #expect(briefing.dialog == AgendaDialogText.todayClear())
     }
 
+    @Test func anotherDayListsThatDaysEventsAndReminders() async throws {
+        let today = IntentTestSupport.event("Breakfast", start: Fixtures.date(2026, 10, 29, hour: 7))
+        let flight = IntentTestSupport.event("Flight", start: Fixtures.date(2026, 10, 30, hour: 8))
+        let dueTomorrow = Fixtures.reminder(local: "Pack bags", due: Fixtures.date(2026, 10, 30, hour: 6))
+
+        let briefing = try await loader(events: [today, flight], reminders: [dueTomorrow])
+            .day(Fixtures.date(2026, 10, 30, hour: 12), now: now)
+
+        #expect(briefing.events == [flight])
+        #expect(briefing.reminders == [dueTomorrow])
+        #expect(briefing.dialog.contains("Flight"))
+        #expect(!briefing.dialog.contains("Breakfast"))
+        #expect(briefing.dialog != AgendaDialogText.today(
+            events: [flight], reminders: [dueTomorrow], now: now, calendar: Fixtures.calendar
+        ))
+    }
+
+    @Test func anotherClearDaySaysWhichDay() async throws {
+        let day = Fixtures.date(2026, 10, 31)
+
+        let briefing = try await loader().day(day, now: now)
+
+        #expect(briefing.dialog == AgendaDialogText.clear(on: day, isToday: false, calendar: Fixtures.calendar))
+    }
+
     @Test func nextMeetingIsTheLinkedMeetingStartingClosestToNow() async throws {
         let startedLongAgo = IntentTestSupport.event(
             "Offsite", start: Fixtures.date(2026, 10, 29, hour: 8), hours: 4, notes: "https://zoom.us/j/1"
