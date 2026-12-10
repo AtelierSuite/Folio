@@ -2,7 +2,8 @@ import AppIntents
 import Planner
 import SwiftUI
 
-struct AgendaIntent: AppIntent {
+/// Keeps its original type name, which identifies the action in people's saved shortcuts.
+struct TodayAgendaIntent: AppIntent {
     static let title = LocalizedStringResource("AgendaIntent.Title", table: "AppIntents")
     static let description = IntentDescription(
         LocalizedStringResource("AgendaIntent.Description", table: "AppIntents"),

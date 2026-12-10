@@ -1,7 +1,7 @@
 import AppIntents
 
 @available(iOS 27.3, macOS 27.3, visionOS 27.3, *)
-extension AgendaIntent: ToolIntent {}
+extension TodayAgendaIntent: ToolIntent {}
 
 @available(iOS 27.3, macOS 27.3, visionOS 27.3, *)
 extension WhatsNextIntent: ToolIntent {}
