@@ -3,7 +3,7 @@ import Foundation
 /// What the note intents do, against the app's `NotesLibrary`.
 @MainActor
 public struct NoteIntentActions {
-    private let library: NotesLibrary
+    let library: NotesLibrary
 
     public init(library: NotesLibrary) {
         self.library = library
@@ -33,6 +33,14 @@ public struct NoteIntentActions {
             links.append(attachment.markdownLink(to: path))
         }
         return try await update(url) { NoteTextAppending.appending(links.joined(separator: "\n"), to: $0) }
+    }
+
+    /// The day's note, or nil when there isn't one; never creates it.
+    public func existingDailyNote(on date: Date) async throws -> NoteEntity? {
+        await library.start()
+        guard library.store != nil else { throw PlannerIntentError.notesUnavailable }
+        guard let linked = library.dailyNote(on: date) else { return nil }
+        return try entity(for: try await Self.rewording { try await library.read(linked.url) })
     }
 
     /// Creates the day's note first if there isn't one yet.
@@ -76,14 +84,14 @@ public struct NoteIntentActions {
         }
     }
 
-    private func entity(for note: Note) throws -> NoteEntity {
+    func entity(for note: Note) throws -> NoteEntity {
         guard let relativePath = library.store?.relativePath(of: note.url) else {
             throw PlannerIntentError.notesUnavailable
         }
         return NoteEntity(note: note, relativePath: relativePath)
     }
 
-    private static func rewording<Value>(_ operation: () async throws -> Value) async throws -> Value {
+    static func rewording<Value>(_ operation: () async throws -> Value) async throws -> Value {
         do {
             return try await operation()
         } catch let error as NotesStorageError {

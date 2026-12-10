@@ -55,6 +55,19 @@ struct NoteIntentActionsTests {
         #expect(text == "Called the bank\nBooked flights\n")
     }
 
+    @Test func gettingADaysNoteNeverCreatesIt() async throws {
+        let day = Fixtures.date(2026, 11, 6)
+
+        #expect(try await actions.existingDailyNote(on: day) == nil)
+        #expect(library.dailyNote(on: day) == nil)
+
+        let appended = try await actions.appendToDailyNote("Dentist at 3", on: day)
+        let fetched = try #require(try await actions.existingDailyNote(on: day))
+
+        #expect(fetched.id == appended.id)
+        #expect(try await library.read(fetched.url).text.contains("Dentist at 3"))
+    }
+
     @Test func editingReplacesTheBodyKeepsFrontMatterAndRenames() async throws {
         let entity = try await actions.createNote(titled: "Draft", text: "---\ntags: [work]\n---\nOld text\n")
 

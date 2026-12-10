@@ -72,4 +72,9 @@ public struct ReminderItem: Identifiable, Sendable, Hashable {
         guard let scheduledDate else { return false }
         return interval.start <= scheduledDate && scheduledDate < interval.end
     }
+
+    public func isDue(before date: Date) -> Bool {
+        guard let scheduledDate else { return false }
+        return scheduledDate < date
+    }
 }

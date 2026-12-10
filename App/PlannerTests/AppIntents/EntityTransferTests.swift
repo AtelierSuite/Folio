@@ -24,6 +24,32 @@ struct EntityTransferTests {
         #expect(ReminderEntity(reminder).plainTextSummary == "Pay rent")
         #expect(note.transferText == "Plan\n\nShip it")
     }
+
+    @Test func agendasShareTheirEventsAndRemindersAsText() {
+        let day = Fixtures.date(2026, 11, 2, hour: 12)
+        let briefing = AgendaBriefing(
+            events: [
+                CalendarEvent(
+                    reference: Fixtures.reference(external: "holiday", local: "holiday", title: "Holiday"),
+                    calendarIdentifier: "work",
+                    title: "Holiday",
+                    startDate: Fixtures.date(2026, 11, 2),
+                    endDate: Fixtures.date(2026, 11, 3),
+                    isAllDay: true
+                ),
+                IntentTestSupport.event("Dentist", start: Fixtures.date(2026, 11, 2, hour: 15))
+            ],
+            reminders: [Fixtures.reminder(local: "Pay rent", due: Fixtures.date(2026, 11, 2))],
+            dialog: ""
+        )
+
+        let lines = AgendaEntity(day: day, briefing: briefing).plainTextSummary.split(separator: "\n")
+
+        #expect(lines.count == 4)
+        #expect(lines[1].hasSuffix(" Holiday") && !lines[1].contains("2026"))
+        #expect(lines[2].hasPrefix("- ") && lines[2].hasSuffix(" Dentist"))
+        #expect(lines[3] == "- [ ] Pay rent")
+    }
 }
 
 struct IntentDateTextTests {
