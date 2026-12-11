@@ -12,19 +12,22 @@ struct SettingsCategoryGroup: Hashable {
     static var groups: [SettingsCategoryGroup] {
         var groups = [
             SettingsCategoryGroup(header: nil, categories: [.accounts, .general]),
+            SettingsCategoryGroup(header: nil, categories: [.calendars, .reminders, .locations, .notes]),
             SettingsCategoryGroup(
-                header: nil,
-                categories: [.calendars, .reminders, .alarms, .workWeek, .flexTime, .locations, .notes]
+                header: String(localized: "Group.StartingTheDay", table: "Settings"),
+                categories: [.wakeUpAlarm, .weather, .birthdays, .flexTime]
+            ),
+            SettingsCategoryGroup(
+                header: String(localized: "Group.DuringTheDay", table: "Settings"),
+                categories: [.workWeek, .travel, .countdowns, .energyLevel, .workouts, .medications]
+            ),
+            SettingsCategoryGroup(
+                header: String(localized: "Group.EndingTheDay", table: "Settings"),
+                categories: [.sleep]
             ),
             SettingsCategoryGroup(
                 header: String(localized: "Group.NotificationsAndAlarms", table: "Settings"),
-                categories: [
-                    .notifications, .eventNotifications, .reminderNotifications, .wakeUpAlarm, .travel, .countdowns
-                ]
-            ),
-            SettingsCategoryGroup(
-                header: String(localized: "Group.Integrations", table: "Settings"),
-                categories: [.weather, .birthdays, .energyLevel, .workouts, .sleep, .medications]
+                categories: [.notifications, .eventNotifications, .reminderNotifications, .alarms]
             ),
             SettingsCategoryGroup(
                 header: String(localized: "Group.System", table: "Settings"),
