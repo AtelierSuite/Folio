@@ -23,13 +23,12 @@ public struct RecapLoader: Sendable {
 
     public func day(_ date: Date) async -> RecapDay {
         let start = calendar.startOfDay(for: date)
-        guard let day = calendar.dateInterval(of: .day, for: start),
-              let nextDay = calendar.dateInterval(of: .day, for: day.end) else {
+        guard let day = calendar.dateInterval(of: .day, for: start) else {
             return RecapDay(day: DateInterval(start: start, duration: 86_400))
         }
         let focus = focusFilterStorage.activeFilter
         let hiddenLists = visibilityStorage.hiddenCalendarIdentifiers
-        async let fetchedEvents = events.visibleEvents(in: DateInterval(start: day.start, end: nextDay.end))
+        async let fetchedEvents = events.visibleEvents(in: day)
         async let incomplete = source.incompleteReminders()
         async let completed = source.completedReminders(in: day)
         let shownEvents = EventDuplicateDetector(calendar: calendar)
@@ -44,9 +43,7 @@ public struct RecapLoader: Sendable {
             events: shownEvents.filter { $0.overlaps(day) }.sorted(by: Self.isOrderedBefore),
             openReminders: open.filter { $0.isDue(before: day.end) }.sorted(by: Self.isDueBefore),
             completedReminders: await completed.filter { isShown($0) && $0.isCompleted }
-                .sorted { ($0.completionDate ?? .distantPast) < ($1.completionDate ?? .distantPast) },
-            nextDayEvents: shownEvents.filter { $0.overlaps(nextDay) }.sorted(by: Self.isOrderedBefore),
-            nextDayReminders: open.filter { $0.isDue(in: nextDay) }.sorted(by: Self.isDueBefore)
+                .sorted { ($0.completionDate ?? .distantPast) < ($1.completionDate ?? .distantPast) }
         )
     }
 

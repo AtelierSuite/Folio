@@ -31,7 +31,7 @@ struct RecapLoaderTests {
         )
     }
 
-    @Test func splitsTheDayFromTheNextOne() async throws {
+    @Test func leavesOutTheNextDay() async throws {
         let lunch = Fixtures.event(local: "Lunch", start: Fixtures.date(2026, 10, 29, hour: 12))
         let standup = Fixtures.event(local: "Standup", start: Fixtures.date(2026, 10, 29, hour: 9))
         let flight = Fixtures.event(local: "Flight", start: Fixtures.date(2026, 10, 30, hour: 8))
@@ -50,8 +50,6 @@ struct RecapLoaderTests {
         #expect(recap.events == [standup, lunch])
         #expect(recap.openReminders == [overdue, dueToday])
         #expect(recap.completedReminders == [doneToday])
-        #expect(recap.nextDayEvents == [flight])
-        #expect(recap.nextDayReminders == [dueTomorrow])
         #expect(!recap.isQuiet)
     }
 

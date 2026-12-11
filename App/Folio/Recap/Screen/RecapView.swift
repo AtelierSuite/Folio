@@ -47,7 +47,6 @@ struct RecapView: View {
                 RecapRemindersSection(recap: recap) { editingReminder = $0 }
                 RecapEventsSection(recap: recap) { path.append($0) }
                 RecapDailyNoteSection(date: recap.day.start) { path.append($0) }
-                RecapNextDaySection(recap: recap)
             }
             #if os(macOS)
             .listStyle(.inset)
