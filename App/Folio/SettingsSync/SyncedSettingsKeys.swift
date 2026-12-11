@@ -14,7 +14,16 @@ enum SyncedSettingsKeys {
 
     private static var appGroupKeys: [String] {
         weatherKeys + flexTimeKeys + notificationKeys + travelKeys + wakeUpAlarmKeys + calendarKeys + birthdayKeys
+            + recapKeys
     }
+
+    private static let recapKeys = [
+        RecapSettings.triggerKey,
+        RecapSettings.minutesKey,
+        RecapSettings.earliestMinutesKey,
+        RecapSettings.daysKey,
+        RecapSettings.placeKey
+    ]
 
     private static let birthdayKeys = [
         BirthdaySettings.alertsOnTheDayKey,

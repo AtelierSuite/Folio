@@ -23,7 +23,7 @@ struct SettingsCategoryGroup: Hashable {
             ),
             SettingsCategoryGroup(
                 header: String(localized: "Group.EndingTheDay", table: "Settings"),
-                categories: [.sleep]
+                categories: [.sleep, .recap]
             ),
             SettingsCategoryGroup(
                 header: String(localized: "Group.NotificationsAndAlarms", table: "Settings"),

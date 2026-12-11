@@ -11,6 +11,9 @@ public struct NotificationResponseRouter: Sendable {
     }
 
     public func outcome(actionIdentifier: String, userInfo: [AnyHashable: Any]) -> NotificationResponseOutcome? {
+        if let dayKey = RecapNotification.dayKey(from: userInfo) {
+            return recapOutcome(actionIdentifier: actionIdentifier, dayKey: dayKey)
+        }
         if NotificationUserInfo.medication(from: userInfo) != nil {
             return actionIdentifier == UNNotificationDefaultActionIdentifier ? .open(.url(HealthApp.browseURL)) : nil
         }
@@ -22,6 +25,17 @@ public struct NotificationResponseRouter: Sendable {
         }
         guard let action = NotificationAction(rawValue: actionIdentifier) else { return nil }
         return outcome(for: action, item: item, meeting: meeting, place: NotificationUserInfo.place(from: userInfo))
+    }
+
+    private func recapOutcome(actionIdentifier: String, dayKey: String) -> NotificationResponseOutcome? {
+        switch actionIdentifier {
+        case UNNotificationDefaultActionIdentifier:
+            DailyNoteNaming.date(forDayKey: dayKey).map { .open(.item(.recap($0), meetingURL: nil)) }
+        case RecapNotification.laterActionIdentifier:
+            .remindRecapLater(dayKey: dayKey)
+        default:
+            nil
+        }
     }
 
     private func outcome(

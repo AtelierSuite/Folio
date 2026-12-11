@@ -14,6 +14,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     case notifications
     case eventNotifications
     case reminderNotifications
+    case recap
     case wakeUpAlarm
     case travel
     case countdowns
@@ -45,6 +46,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .notifications: String(localized: "Category.AllNotifications", table: "Settings")
         case .eventNotifications: String(localized: "Section.Events", table: "NotificationSounds")
         case .reminderNotifications: String(localized: "Section.Reminders", table: "NotificationSounds")
+        case .recap: String(localized: "Title", table: "Recap")
         case .wakeUpAlarm: String(localized: "Section", table: "WakeUpAlarms")
         case .travel: String(localized: "Category.Travel", table: "Settings")
         case .countdowns: String(localized: "Category.Countdowns", table: "Settings")
@@ -76,6 +78,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .notifications: .settingsNotifications
         case .eventNotifications: .settingsEventNotifications
         case .reminderNotifications: .settingsReminderNotifications
+        case .recap: .settingsRecap
         case .wakeUpAlarm: .settingsWakeUpAlarm
         case .travel: .settingsTravel
         case .countdowns: .settingsCountdowns

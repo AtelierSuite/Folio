@@ -140,4 +140,16 @@ struct NotificationResponseRouterTests {
         #expect(router.outcome(actionIdentifier: UNNotificationDefaultActionIdentifier, userInfo: [:]) == nil)
         #expect(router.outcome(actionIdentifier: "folio.action.unknown", userInfo: userInfo) == nil)
     }
+
+    @Test func recapAlertsOpenTheRecapOrComeBackLater() throws {
+        let router = NotificationResponseRouter(now: NotificationFixtures.now)
+        let userInfo = RecapNotification.userInfo(forDayKey: "2026-10-29")
+        let day = try #require(DailyNoteNaming.date(forDayKey: "2026-10-29"))
+
+        #expect(router.outcome(actionIdentifier: UNNotificationDefaultActionIdentifier, userInfo: userInfo)
+            == .open(.item(.recap(day), meetingURL: nil)))
+        #expect(router.outcome(actionIdentifier: RecapNotification.laterActionIdentifier, userInfo: userInfo)
+            == .remindRecapLater(dayKey: "2026-10-29"))
+        #expect(router.outcome(actionIdentifier: UNNotificationDismissActionIdentifier, userInfo: userInfo) == nil)
+    }
 }

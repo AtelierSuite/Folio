@@ -15,6 +15,7 @@ struct SyncedSettingsReloader: ViewModifier {
     @Environment(WeatherStore.self) private var weatherStore
     @Environment(TravelTimeStore.self) private var travelTimeStore
     @Environment(FlexTimeCenter.self) private var flexTime
+    @Environment(RecapCenter.self) private var recap
 
     func body(content: Content) -> some View {
         content
@@ -35,6 +36,7 @@ struct SyncedSettingsReloader: ViewModifier {
         let weatherStore = weatherStore
         let travelTimeStore = travelTimeStore
         let flexTime = flexTime
+        let recap = recap
         return {
             NotificationCategoryRegistry.register()
             calendarStore.reloadDisplaySettings()
@@ -48,6 +50,7 @@ struct SyncedSettingsReloader: ViewModifier {
                 await wakeUpAlarms.reloadSettings()
                 await standaloneAlarms.replan()
                 await searchIndexer.reloadRange()
+                await recap.reloadSettings()
             }
         }
     }
