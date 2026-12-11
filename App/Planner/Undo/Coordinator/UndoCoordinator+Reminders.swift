@@ -30,6 +30,35 @@ extension UndoCoordinator {
         ))
     }
 
+    /// Moves several reminders to `day` as one undoable change, skipping read-only ones.
+    public func moveReminders(
+        _ reminders: [ReminderItem], toDay day: Date, calendar: Calendar = .current
+    ) async throws {
+        let moves = reminders.filter { !$0.isReadOnly }.map { reminder in
+            let original = ReminderDraft(reminder)
+            return (identifier: reminder.reference.localIdentifier, original: original,
+                    moved: original.moved(toDay: day, calendar: calendar))
+        }
+        guard !moves.isEmpty else { return }
+        await beginAction()
+        for move in moves {
+            try await store.saveReminder(identifier: move.identifier, with: move.moved)
+        }
+        record(.reversible(
+            .move(.reminder),
+            undo: { [store] in
+                for move in moves {
+                    try await store.saveReminder(identifier: move.identifier, with: move.original)
+                }
+            },
+            redo: { [store] in
+                for move in moves {
+                    try await store.saveReminder(identifier: move.identifier, with: move.moved)
+                }
+            }
+        ))
+    }
+
     public func setCompleted(_ isCompleted: Bool, for reminder: ReminderItem) async throws {
         await beginAction()
         try await store.setCompleted(isCompleted, for: reminder)

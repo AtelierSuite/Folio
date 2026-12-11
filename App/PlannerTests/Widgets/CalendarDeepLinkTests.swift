@@ -44,6 +44,19 @@ struct CalendarDeepLinkTests {
         #expect(CalendarDeepLink.destination(from: CalendarDeepLink.url(forNew: .note)) == .newNote)
     }
 
+    @Test func recapLinks() throws {
+        let day = Fixtures.date(2026, 10, 29)
+        let link = CalendarDeepLink.url(forRecapOn: day, calendar: Fixtures.calendar)
+
+        #expect(link.absoluteString == "folio://recap/2026-10-29")
+        #expect(CalendarDeepLink.destination(from: link, calendar: Fixtures.calendar) == .recap(day))
+        let today = try #require(URL(string: "folio://recap"))
+        guard case .recap = CalendarDeepLink.destination(from: today) else {
+            Issue.record("folio://recap should open today's recap")
+            return
+        }
+    }
+
     @Test func ignoresUnknownLinks() throws {
         let strings = [
             "folio://note/abc", "folio://day/tomorrow", "folio://event/abc",

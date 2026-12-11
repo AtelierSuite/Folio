@@ -9,4 +9,5 @@ public enum AppDestination: Hashable, Sendable {
     case newEventInInterval(DateInterval)
     case newReminder
     case newNote
+    case recap(Date)
 }

@@ -24,10 +24,12 @@ final class AppRouter {
 }
 
 extension AppDestination {
-    var tab: AppTab {
+    /// `nil` for destinations shown over whichever tab is open.
+    var tab: AppTab? {
         switch self {
         case .calendarDay, .newEvent, .newEventInInterval, .newReminder: .calendar
         case .note, .dailyNote, .newNote: .notes
+        case .recap: nil
         }
     }
 }

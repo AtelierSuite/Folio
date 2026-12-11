@@ -30,6 +30,7 @@ struct FolioApp: App {
     @State private var undoCoordinator: UndoCoordinator
     @State private var undoToastHosts = UndoToastHosts()
     @State private var countdowns: EventCountdownManager
+    @State private var recapCenter = RecapCenter.makeForApp()
     #if os(macOS)
     @NSApplicationDelegateAdaptor private var appDelegate: FolioAppDelegate
     @State private var menuBarAgenda = MenuBarAgenda()
@@ -149,6 +150,7 @@ struct FolioApp: App {
                 .schedulesClothingAlerts(weatherStore)
                 .publishesEventNoteDigests(from: notesLibrary, events: calendarStore)
                 .environment(countdowns)
+                .environment(recapCenter)
                 .reconcilesCountdowns(countdowns, with: calendarStore)
                 .task(id: calendarStore.contentRevision) {
                     await noteLinkMaintenance.checkLinkedEvents()
@@ -195,6 +197,7 @@ struct FolioApp: App {
             .environment(workoutStore)
             .environment(flexTime)
             .environment(medicationStore)
+            .environment(recapCenter)
             .followsSystemTime(systemTime)
         }
         FolioMenuBarExtra(

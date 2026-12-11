@@ -50,4 +50,31 @@ struct UndoReminderTests {
         await context.coordinator.settle()
         #expect(context.source.completedReminderIdentifiers["Groceries"] == false)
     }
+
+    @Test func movingSeveralRemindersIsOneUndoableChange() async throws {
+        let timed = Fixtures.reminder(local: "Call", due: Fixtures.date(2026, 10, 29, hour: 17))
+        var allDay = Fixtures.reminder(local: "Laundry", due: Fixtures.date(2026, 10, 27))
+        allDay = ReminderItem(
+            reference: allDay.reference, listIdentifier: allDay.listIdentifier, title: allDay.title,
+            dueDate: allDay.dueDate, hasDueTime: false
+        )
+        let timedWithTime = ReminderItem(
+            reference: timed.reference, listIdentifier: timed.listIdentifier, title: timed.title,
+            dueDate: timed.dueDate, hasDueTime: true
+        )
+        let context = try await UndoTestContext(reminders: [timedWithTime, allDay])
+
+        try await context.coordinator.moveReminders(
+            [timedWithTime, allDay], toDay: Fixtures.date(2026, 10, 30), calendar: Fixtures.calendar
+        )
+
+        #expect(Set(context.source.storedReminders.compactMap(\.dueDate)) == [
+            Fixtures.date(2026, 10, 30, hour: 17), Fixtures.date(2026, 10, 30)
+        ])
+        #expect(context.coordinator.toast?.action == .move(.reminder))
+        await context.undo()
+        #expect(Set(context.source.storedReminders.compactMap(\.dueDate)) == [
+            Fixtures.date(2026, 10, 29, hour: 17), Fixtures.date(2026, 10, 27)
+        ])
+    }
 }
