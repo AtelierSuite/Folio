@@ -19,7 +19,7 @@ struct RecapView: View {
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(String(localized: "Action.Done", table: "Recap"), role: .confirm, action: finish)
+                        Button(role: .confirm, action: finish)
                             .accessibilityIdentifier("Recap.Done")
                     }
                 }
