@@ -24,6 +24,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
     let alignsToWeek: Bool
     let excludedCalendarIdentifiers: Set<String>
     let showsDayLabels: Bool
+    let isPinned: Bool
     let accessory: Accessory
     @State var strip: TimelineStrip
     @State var position: ScrollPosition
@@ -55,6 +56,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         zoomScope: TimelineZoomScope,
         excludedCalendarIdentifiers: Set<String> = [],
         showsDayLabels: Bool = true,
+        isPinned: Bool = false,
         @ViewBuilder accessory: () -> Accessory
     ) {
         self.unit = unit
@@ -63,8 +65,11 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         self.alignsToWeek = alignsToWeek
         self.excludedCalendarIdentifiers = excludedCalendarIdentifiers
         self.showsDayLabels = showsDayLabels
+        self.isPinned = isPinned
         self.accessory = accessory()
-        let strip = Self.strip(unit: unit, columnsOnScreen: columnsOnScreen, around: initialDate, calendar: calendar)
+        let strip = Self.strip(
+            unit: unit, columnsOnScreen: columnsOnScreen, around: initialDate, calendar: calendar, isPinned: isPinned
+        )
         let page = alignsToWeek
             ? strip.weekStartPage(containing: initialDate)
             : strip.pageStart(containing: initialDate)
