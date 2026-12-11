@@ -12,6 +12,7 @@ struct CalendarView: View {
     @State var itemRequest: CalendarItemRequest?
     @State var isShowingInbox = false
     @State private var pendingInvitationCount = 0
+    @State private var isRecapDue = false
 
     var body: some View {
         NavigationStack {
@@ -29,7 +30,8 @@ struct CalendarView: View {
                         composer: $composer,
                         isShowingInbox: $isShowingInbox,
                         navigation: navigation,
-                        pendingInvitationCount: pendingInvitationCount
+                        pendingInvitationCount: pendingInvitationCount,
+                        isRecapDue: isRecapDue
                     )
                 }
                 .sheet(item: $intervalComposer) { composer in
@@ -56,6 +58,7 @@ struct CalendarView: View {
         .providesDayHighlights()
         .environment(navigation)
         .loadsPendingInvitationCount(into: $pendingInvitationCount, from: store)
+        .tracksRecapDue(into: $isRecapDue)
         .handlesAppDestinations(show)
         .onChange(of: router.todayRequestCount) {
             navigation.goToToday()

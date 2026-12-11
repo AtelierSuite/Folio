@@ -7,6 +7,7 @@ struct CalendarToolbar: ToolbarContent {
     @Binding var isShowingInbox: Bool
     let navigation: CalendarNavigation
     var pendingInvitationCount = 0
+    var isRecapDue = false
     @Environment(\.platformCapabilities) private var capabilities
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -46,6 +47,12 @@ struct CalendarToolbar: ToolbarContent {
 
     @ToolbarContentBuilder
     private var compactActions: some ToolbarContent {
+        if isRecapDue {
+            ToolbarItem(placement: .primaryAction) {
+                RecapTodayButton()
+            }
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
         ToolbarItem(placement: .primaryAction) {
             CalendarMoreMenu(
                 mode: $mode, isShowingInbox: $isShowingInbox, pendingInvitationCount: pendingInvitationCount
@@ -61,6 +68,9 @@ struct CalendarToolbar: ToolbarContent {
     @ToolbarContentBuilder
     private var regularActions: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
+            if isRecapDue {
+                RecapTodayButton()
+            }
             FlexTimeButton()
             ReminderInboxButton(isShowingInbox: $isShowingInbox)
             CalendarAddMenu(composer: $composer)
