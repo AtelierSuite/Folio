@@ -3,6 +3,7 @@ import SwiftUI
 
 struct MenuBarTodayHeader: View {
     let day: Date
+    let onRecap: () -> Void
     let onOpenDay: () -> Void
 
     var body: some View {
@@ -16,6 +17,10 @@ struct MenuBarTodayHeader: View {
                     .font(.title3.bold())
             }
             Spacer()
+            Button(String(localized: "Toolbar.Recap", table: "Recap"), systemImage: "sun.horizon", action: onRecap)
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .help(String(localized: "Toolbar.Recap", table: "Recap"))
             Button(String(localized: "Header.OpenFolio", table: "MenuBar"), systemImage: "macwindow", action: onOpenDay)
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)

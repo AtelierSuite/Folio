@@ -11,7 +11,11 @@ struct MenuBarTodayView: View {
     var body: some View {
         let opener = MenuBarAppOpener(openWindow: openWindow, requests: requests)
         VStack(spacing: 0) {
-            MenuBarTodayHeader(day: agenda.today) { opener.open(.calendarDay(agenda.today)) }
+            MenuBarTodayHeader(day: agenda.today) {
+                opener.open(.recap(agenda.today))
+            } onOpenDay: {
+                opener.open(.calendarDay(agenda.today))
+            }
             Divider()
             if store.eventAuthorization.allowsReading || store.reminderAuthorization.allowsReading {
                 MenuBarTodayTimeline(day: agenda.today, onOpen: opener.open)
