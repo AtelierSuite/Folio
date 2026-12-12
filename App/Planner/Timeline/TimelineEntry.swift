@@ -20,6 +20,7 @@ public struct TimelineEntry: Sendable, Hashable, Identifiable {
     public var invitationStyle: InvitationCardStyle
     public var duplicateCount: Int
     public var isBirthday: Bool
+    public var isTentativeHold: Bool
 
     public init(
         id: String,
@@ -38,7 +39,8 @@ public struct TimelineEntry: Sendable, Hashable, Identifiable {
         isOverdue: Bool = false,
         invitationStyle: InvitationCardStyle = .standard,
         duplicateCount: Int = 1,
-        isBirthday: Bool = false
+        isBirthday: Bool = false,
+        isTentativeHold: Bool = false
     ) {
         self.id = id
         self.title = title
@@ -57,6 +59,7 @@ public struct TimelineEntry: Sendable, Hashable, Identifiable {
         self.invitationStyle = invitationStyle
         self.duplicateCount = duplicateCount
         self.isBirthday = isBirthday
+        self.isTentativeHold = isTentativeHold
     }
 
     public var hasDuplicates: Bool {
