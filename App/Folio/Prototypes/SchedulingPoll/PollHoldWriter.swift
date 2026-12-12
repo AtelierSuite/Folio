@@ -30,14 +30,14 @@ enum PollHoldWriter {
 
         let pollURL = remoteLink.map(PollDeepLink.url(for:))
         var holds: [PollHold] = []
-        for (index, start) in starts.enumerated() {
+        for start in starts {
             var holdDraft = draft
             holdDraft.isAllDay = false
             holdDraft.recurrence = nil
             holdDraft.alerts = []
             holdDraft.startDate = start
             holdDraft.endDate = start.addingTimeInterval(poll.duration)
-            holdDraft.title = holdTitle(draft.title, index: index, count: starts.count)
+            holdDraft.title = holdTitle(draft.title)
             if holdDraft.url == nil, let pollURL {
                 holdDraft.url = pollURL
             }
@@ -81,7 +81,11 @@ enum PollHoldWriter {
         return confirmed
     }
 
-    private static func holdTitle(_ title: String, index: Int, count: Int) -> String {
-        "\(title) (Hold \(index + 1)/\(count))"
+    private static func holdTitle(_ title: String) -> String {
+        String(
+            localized: "Hold.TitleFormat",
+            defaultValue: "[Hold] \(title)",
+            table: "SchedulingPoll"
+        )
     }
 }
