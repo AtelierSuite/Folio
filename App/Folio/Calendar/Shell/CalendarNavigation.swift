@@ -5,12 +5,21 @@ import Planner
 @MainActor
 @Observable
 final class CalendarNavigation {
-    var selectedDate: Date
+    var selectedDate: Date {
+        didSet { untrackedSelectedDate = selectedDate }
+    }
     var calendar: Calendar
+    @ObservationIgnored private var untrackedSelectedDate: Date
+
+    var initialSelectedDate: Date {
+        untrackedSelectedDate
+    }
 
     init(selectedDate: Date = .now, calendar: Calendar = .current) {
         self.calendar = calendar
-        self.selectedDate = calendar.startOfDay(for: selectedDate)
+        let startOfDay = calendar.startOfDay(for: selectedDate)
+        self.selectedDate = startOfDay
+        self.untrackedSelectedDate = startOfDay
     }
 
     var isShowingToday: Bool {

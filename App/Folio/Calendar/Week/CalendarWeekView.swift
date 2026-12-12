@@ -31,10 +31,8 @@ struct CalendarWeekView: View {
     private var allDays: some View {
         CalendarTimelineContainer(
             unit: dayUnit,
-            columnsOnScreen: navigation.calendar.shownDates(
-                inWeekContaining: navigation.selectedDate, workdays: shownWorkdays
-            ).count,
-            initialDate: navigation.selectedDate,
+            columnsOnScreen: shownWorkdays?.count ?? 7,
+            initialDate: navigation.initialSelectedDate,
             calendar: navigation.calendar,
             pageStep: .week,
             alignsToWeek: true,

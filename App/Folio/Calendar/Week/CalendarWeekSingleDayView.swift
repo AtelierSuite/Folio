@@ -14,7 +14,7 @@ struct CalendarWeekSingleDayView: View {
         CalendarTimelineContainer(
             unit: workdays.map(TimelineStrip.Unit.workday) ?? .day,
             columnsOnScreen: 1,
-            initialDate: navigation.selectedDate,
+            initialDate: navigation.initialSelectedDate,
             calendar: navigation.calendar,
             pageStep: .day,
             zoomScope: isWorkWeek ? .workWeekSingleDay : .weekSingleDay,
@@ -22,12 +22,22 @@ struct CalendarWeekSingleDayView: View {
             showsDayLabels: false
         ) {
             CalendarWeekDayRow(
-                workdays: workdays, initialDate: navigation.selectedDate, calendar: navigation.calendar
+                workdays: workdays, initialDate: navigation.initialSelectedDate, calendar: navigation.calendar
             )
-            CalendarDayLinkedNoteSlot(date: navigation.selectedDate, showsDivider: false)
+            CalendarDayLinkedNoteSlot(showsDivider: false)
         }
-        .onChange(of: navigation.selectedDate, initial: true) { moveOntoShownDay() }
-        .onChange(of: workdays) { moveOntoShownDay() }
+        .modifier(WorkWeekDateSnapModifier(workdays: workdays))
+    }
+}
+
+private struct WorkWeekDateSnapModifier: ViewModifier {
+    @Environment(CalendarNavigation.self) private var navigation
+    let workdays: Set<Int>?
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: navigation.selectedDate, initial: true) { moveOntoShownDay() }
+            .onChange(of: workdays) { moveOntoShownDay() }
     }
 
     private func moveOntoShownDay() {
