@@ -15,6 +15,24 @@ extension NSTextLayoutManager {
               let textRange = NSTextRange(location: start, end: end) else {
             return nil
         }
+        return firstSegmentFrame(in: textRange)
+    }
+
+    func frame(
+        ofCharacterRange range: NSRange,
+        relativeTo anchorLocation: any NSTextLocation,
+        atOffset anchorOffset: Int
+    ) -> CGRect? {
+        guard let contentManager = textContentManager,
+              let start = contentManager.location(anchorLocation, offsetBy: range.location - anchorOffset),
+              let end = contentManager.location(start, offsetBy: range.length),
+              let textRange = NSTextRange(location: start, end: end) else {
+            return nil
+        }
+        return firstSegmentFrame(in: textRange)
+    }
+
+    private func firstSegmentFrame(in textRange: NSTextRange) -> CGRect? {
         var frame: CGRect?
         enumerateTextSegments(in: textRange, type: .standard, options: .rangeNotRequired) { _, segmentFrame, _, _ in
             frame = segmentFrame

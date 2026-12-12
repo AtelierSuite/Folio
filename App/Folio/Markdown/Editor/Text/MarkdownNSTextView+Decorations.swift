@@ -26,13 +26,32 @@ extension MarkdownNSTextView {
             NSIntersectionRange($0.range, characterRange).length > 0
         }
         guard force || visibleDecorations != displayedDecorations else { return }
-        displayedDecorations = visibleDecorations
-        decorationViews.forEach { $0.removeFromSuperview() }
         textLayoutManager.ensureLayout(for: viewportRange)
         let origin = textContainerOrigin
         let lineWidth = bounds.width - (textContainerInset.width * 2)
+        let anchorLocation = viewportRange.location
+        let anchorOffset = characterRange.location
+
+        if visibleDecorations == displayedDecorations, decorationViews.count == visibleDecorations.count {
+            for (index, decoration) in visibleDecorations.enumerated() {
+                guard let lineFrame = textLayoutManager.frame(
+                    ofCharacterRange: decoration.range,
+                    relativeTo: anchorLocation,
+                    atOffset: anchorOffset
+                ) else { continue }
+                decorationViews[index].frame = decoration.frame(inLine: lineFrame, origin: origin, lineWidth: lineWidth)
+            }
+            return
+        }
+
+        displayedDecorations = visibleDecorations
+        decorationViews.forEach { $0.removeFromSuperview() }
         decorationViews = visibleDecorations.compactMap { decoration in
-            guard let lineFrame = textLayoutManager.frame(ofCharacterRange: decoration.range) else { return nil }
+            guard let lineFrame = textLayoutManager.frame(
+                ofCharacterRange: decoration.range,
+                relativeTo: anchorLocation,
+                atOffset: anchorOffset
+            ) else { return nil }
             let view = decorationView(for: decoration)
             view.frame = decoration.frame(inLine: lineFrame, origin: origin, lineWidth: lineWidth)
             addSubview(view)

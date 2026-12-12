@@ -7,8 +7,18 @@ final class MarkdownTextCoordinator: NSObject {
     let controller: MarkdownEditorController
     weak var host: MarkdownTextHost?
     private var lastMarkdown: String?
-    private var revealedLines: NSRange?
+    var revealedLines: NSRange?
+    var cachedHighlights: [MarkdownHighlight]?
+    var lastStyledLength = 0
+    var lastExpandedRevealed: NSRange?
+    var pendingEdit: PendingEdit?
+    private var publishTask: Task<Void, Never>?
     var imageLoads: [ObjectIdentifier: Task<Void, Never>] = [:]
+
+    struct PendingEdit {
+        let range: NSRange
+        let replacementLength: Int
+    }
 
     init(text: Binding<String>, baseURL: URL?, controller: MarkdownEditorController) {
         self.text = text
@@ -30,40 +40,60 @@ final class MarkdownTextCoordinator: NSObject {
     }
 
     func textDidChange() {
-        guard let host else { return }
-        restyle()
-        publish()
+        guard host != nil else { return }
+        restyleAfterEdit()
+        schedulePublish()
+    }
+
+    func recordEdit(range: NSRange, replacementLength: Int) {
+        pendingEdit = PendingEdit(range: range, replacementLength: replacementLength)
     }
 
     /// Restyling while the text view is still placing the caret for the tap that began editing moves the
     /// caret to the end, so the symbols on the tapped line are revealed once that tap is handled.
     func setEditing(_ isEditing: Bool) {
         controller.isEditing = isEditing
+        if !isEditing, publishTask != nil {
+            publish()
+        }
         Task { @MainActor [weak self] in
-            self?.restyle()
+            self?.restyleSelection()
         }
     }
 
     func selectionDidChange() {
         guard currentRevealedLines() != revealedLines else { return }
-        restyle()
+        restyleSelection()
     }
 
     func restyle() {
         guard let host else { return }
+        pendingEdit = nil
         revealedLines = currentRevealedLines()
         let selection = host.markdownSelection
+        let storage = host.markdownStorage
+        let highlights = MarkdownHighlighter.highlights(in: storage.string)
+        let revealedSelection = controller.isEditing ? selection : nil
+        let string = storage.string as NSString
+        let fullRange = NSRange(location: 0, length: storage.length)
         let decorations = MarkdownTextStyler.style(
-            host.markdownStorage,
-            revealing: controller.isEditing ? selection : nil
+            storage,
+            in: [fullRange],
+            highlights: highlights,
+            revealing: revealedSelection
         )
+        cachedHighlights = highlights
+        lastStyledLength = storage.length
+        lastExpandedRevealed = revealedSelection.map {
+            MarkdownTextStyler.expanded($0, toBlocksIn: highlights, of: string)
+        }
         if host.markdownSelection != selection {
             host.markdownSelection = selection
         }
         host.showListDecorations(decorations)
     }
 
-    private func currentRevealedLines() -> NSRange? {
+    func currentRevealedLines() -> NSRange? {
         guard let host, controller.isEditing else { return nil }
         let string = host.markdownStorage.string as NSString
         return string.paragraphRange(for: Self.clamped(host.markdownSelection, to: string.length))
@@ -71,6 +101,8 @@ final class MarkdownTextCoordinator: NSObject {
 
     private func load(_ markdown: String) {
         guard let host else { return }
+        publishTask?.cancel()
+        publishTask = nil
         let selection = host.markdownSelection
         let storage = host.markdownStorage
         let loaded = attributedString(fromMarkdown: markdown)
@@ -83,7 +115,18 @@ final class MarkdownTextCoordinator: NSObject {
         loadImages()
     }
 
+    private func schedulePublish() {
+        publishTask?.cancel()
+        publishTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            self?.publish()
+        }
+    }
+
     func publish() {
+        publishTask?.cancel()
+        publishTask = nil
         guard let host else { return }
         let markdown = MarkdownAttributedText.markdown(from: host.markdownStorage)
         lastMarkdown = markdown
@@ -93,6 +136,7 @@ final class MarkdownTextCoordinator: NSObject {
     }
 
     isolated deinit {
+        publishTask?.cancel()
         cancelImageLoads()
     }
 

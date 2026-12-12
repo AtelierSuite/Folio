@@ -122,8 +122,13 @@ final class MarkdownUITextView: UITextView, MarkdownTextHost {
 
 extension MarkdownTextCoordinator: UITextViewDelegate {
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
-        guard text == "\n", textView.markedTextRange == nil else { return true }
-        return !continueList()
+        if text == "\n", textView.markedTextRange == nil, continueList() {
+            return false
+        }
+        if textView.markedTextRange == nil {
+            recordEdit(range: range, replacementLength: (text as NSString).length)
+        }
+        return true
     }
 
     func textViewDidChange(_ textView: UITextView) {

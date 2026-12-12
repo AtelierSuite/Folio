@@ -20,27 +20,65 @@ enum MarkdownTextStyler {
 
     @discardableResult
     static func style(_ storage: NSTextStorage, revealing revealedRange: NSRange?) -> [MarkdownListDecoration] {
-        let fullRange = NSRange(location: 0, length: storage.length)
-        let attachments = MarkdownAttributedText.attachments(in: storage, range: fullRange)
         let highlights = MarkdownHighlighter.highlights(in: storage.string)
-        let revealed = revealedRange.map { expanded($0, toBlocksIn: highlights, of: storage.string as NSString) }
-        storage.beginEditing()
-        storage.setAttributes(baseAttributes, range: fullRange)
-        for highlight in highlights {
-            apply(highlight, to: storage)
-        }
-        for highlight in highlights where isHidden(highlight, outside: revealed) {
-            hide(highlight.range, in: storage)
-        }
+        let fullRange = NSRange(location: 0, length: storage.length)
+        return style(storage, in: [fullRange], highlights: highlights, revealing: revealedRange)
+    }
+
+    @discardableResult
+    static func style(
+        _ storage: NSTextStorage,
+        in dirtyRanges: [NSRange],
+        highlights: [MarkdownHighlight],
+        revealing revealedRange: NSRange?
+    ) -> [MarkdownListDecoration] {
+        let string = storage.string as NSString
+        let revealed = revealedRange.map { expanded($0, toBlocksIn: highlights, of: string) }
         let decorations = highlights.compactMap { decoration(for: $0, outside: revealed) }
-        for decoration in decorations {
-            conceal(decoration, in: storage)
-        }
-        for (location, attachment) in attachments {
-            storage.addAttribute(.attachment, value: attachment, range: NSRange(location: location, length: 1))
+        let normalizedRanges = normalizeRanges(dirtyRanges, maxLength: storage.length)
+        guard !normalizedRanges.isEmpty else { return decorations }
+
+        storage.beginEditing()
+        for targetRange in normalizedRanges {
+            let attachments = MarkdownAttributedText.attachments(in: storage, range: targetRange)
+            storage.setAttributes(baseAttributes, range: targetRange)
+            for highlight in highlights where NSIntersectionRange(highlight.range, targetRange).length > 0 {
+                let clipped = NSIntersectionRange(highlight.range, targetRange)
+                apply(MarkdownHighlight(highlight.kind, clipped), to: storage)
+            }
+            for highlight in highlights where isHidden(highlight, outside: revealed) {
+                let clipped = NSIntersectionRange(highlight.range, targetRange)
+                if clipped.length > 0 {
+                    hide(clipped, in: storage)
+                }
+            }
+            for decoration in decorations where NSIntersectionRange(decoration.range, targetRange).length > 0 {
+                conceal(decoration, in: storage)
+            }
+            for (location, attachment) in attachments {
+                storage.addAttribute(.attachment, value: attachment, range: NSRange(location: location, length: 1))
+            }
         }
         storage.endEditing()
         return decorations
+    }
+
+    private static func normalizeRanges(_ ranges: [NSRange], maxLength: Int) -> [NSRange] {
+        let clamped = ranges.compactMap { range -> NSRange? in
+            let location = min(max(range.location, 0), maxLength)
+            let length = min(max(range.length, 0), maxLength - location)
+            return length > 0 ? NSRange(location: location, length: length) : nil
+        }.sorted { $0.location < $1.location }
+
+        var merged: [NSRange] = []
+        for range in clamped {
+            if let last = merged.last, range.location <= NSMaxRange(last) {
+                merged[merged.count - 1] = NSUnionRange(last, range)
+            } else {
+                merged.append(range)
+            }
+        }
+        return merged
     }
 
     private static func apply(_ highlight: MarkdownHighlight, to storage: NSTextStorage) {
