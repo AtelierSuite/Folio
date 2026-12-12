@@ -252,6 +252,7 @@ html, body {
   box-shadow: 0 0 0 2px var(--field-hover);
 }
 input[type="datetime-local"].input {
+  position: relative;
   display: flex;
   align-items: center;
   line-height: normal;
@@ -264,6 +265,13 @@ input[type="datetime-local"].input::-webkit-datetime-edit {
   display: inline-flex;
   align-items: center;
   padding: 0;
+}
+input[type="datetime-local"].input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
 }
 input[type="datetime-local"].input::-webkit-date-and-time-value {
   text-align: left;
