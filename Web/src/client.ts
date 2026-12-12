@@ -9,7 +9,7 @@ export const CLIENT_SCRIPT = `
         createBtn: "作成",
         creating: "作成中...",
         titleLabel: "タイトル",
-        titlePlaceholder: "Keiの誕生日パーティー",
+        titlePlaceholder: "ケイちゃんの誕生日パーティー",
         locationLabel: "場所",
         optional: "任意",
         locationPlaceholder: "渋谷",
