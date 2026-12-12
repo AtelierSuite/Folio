@@ -113,7 +113,7 @@ struct EventEditorView: View {
                     .navigationBarBackButtonHidden()
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
-                            Button(role: .close) { dismiss() }
+                            Button(role: .confirm) { dismiss() }
                         }
                     }
             }

@@ -50,7 +50,7 @@ struct RemotePollSheet: View {
             #endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .close) { dismiss() }
+                    Button(role: .confirm) { dismiss() }
                 }
             }
             .alert(
