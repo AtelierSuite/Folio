@@ -23,4 +23,4 @@ enabled = true
 invocation_logs = false
 
 [vars]
-APP_STORE_URL = "https://apps.apple.com/search?term=Atelier+Folio"
+APP_STORE_URL = "https://apps.apple.com/app/id6828665465"

@@ -13,4 +13,4 @@ export const LIMITS = {
   pollIdLength: 12,
 } as const;
 
-export const DEFAULT_APP_STORE_URL = "https://apps.apple.com/search?term=Atelier+Folio";
+export const DEFAULT_APP_STORE_URL = "https://apps.apple.com/app/id6828665465";
