@@ -70,19 +70,33 @@ enum PollWebClientError: LocalizedError {
 enum PollWebClient {
     static let baseURLDefaultsKey = "SchedulingPoll.BaseURL"
     static let baseURLLaunchArgument = "-FolioPollBaseURL"
+    static let defaultLocalBaseURL = URL(string: "http://127.0.0.1:8787")!
 
-    static var baseURL: URL? {
+    static var baseURL: URL {
         let arguments = ProcessInfo.processInfo.arguments
         if let flagIndex = arguments.firstIndex(of: baseURLLaunchArgument),
            arguments.indices.contains(flagIndex + 1),
-           let url = URL(string: arguments[flagIndex + 1]) {
+           let url = normalizedURL(from: arguments[flagIndex + 1]) {
             return url
         }
         if let stored = UserDefaults.standard.string(forKey: baseURLDefaultsKey),
-           let url = URL(string: stored) {
+           let url = normalizedURL(from: stored) {
             return url
         }
-        return nil
+        if let infoValue = Bundle.main.object(forInfoDictionaryKey: "FolioPollBaseURL") as? String,
+           let url = normalizedURL(from: infoValue) {
+            return url
+        }
+        return defaultLocalBaseURL
+    }
+
+    private static func normalizedURL(from rawValue: String) -> URL? {
+        let trimmed = rawValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !trimmed.hasPrefix("$(") else { return nil }
+        if trimmed.contains("://") {
+            return URL(string: trimmed)
+        }
+        return URL(string: "https://\(trimmed)")
     }
 
     static func createPoll(
@@ -92,7 +106,7 @@ enum PollWebClient {
         startDates: [Date],
         expiryDaysAfterLast: Int = 7
     ) async throws -> (link: PollLink, hostToken: String) {
-        guard let baseURL else { throw PollWebClientError.notConfigured }
+        let baseURL = Self.baseURL
         let key = PollCrypto.generateKey()
         let hostToken = PollCrypto.generateToken()
         let options = startDates.sorted().enumerated().map { index, date in
@@ -130,7 +144,7 @@ enum PollWebClient {
     }
 
     static func fetchPoll(link: PollLink) async throws -> DecryptedRemotePoll {
-        guard let baseURL else { throw PollWebClientError.notConfigured }
+        let baseURL = Self.baseURL
         let url = baseURL.appending(path: "api/polls/\(link.id)")
         let (data, response) = try await URLSession.shared.data(from: url)
         guard let http = response as? HTTPURLResponse else { throw PollWebClientError.serverError(0) }

@@ -2,6 +2,10 @@ name = "folio-poll"
 main = "src/index.ts"
 compatibility_date = "2025-04-01"
 
+routes = [
+  { pattern = "folio.ktgk.app", custom_domain = true }
+]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "folio-polls"

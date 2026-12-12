@@ -14,8 +14,7 @@ enum PollHoldWriter {
         var hostToken: String?
 
         if remoteLink == nil {
-            if PollWebClient.baseURL != nil,
-               let published = try? await PollWebClient.createPoll(
+            if let published = try? await PollWebClient.createPoll(
                    title: draft.title,
                    location: draft.location?.title,
                    duration: poll.duration,

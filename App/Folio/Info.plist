@@ -18,6 +18,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>FolioPollBaseURL</key>
+	<string>$(FOLIO_POLL_BASE_URL)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationQueriesSchemes</key>

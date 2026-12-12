@@ -13,8 +13,8 @@ enum PollShareText {
         }
         let header = isJapanese ? "【\(poll.title)】候補日" : "\(poll.title): which times work for you?"
         let footer: String
-        if let baseURL = PollWebClient.baseURL, let link = poll.remoteLink {
-            let webURL = PollDeepLink.webURL(baseURL: baseURL, link: link).absoluteString
+        if let link = poll.remoteLink {
+            let webURL = PollDeepLink.webURL(baseURL: PollWebClient.baseURL, link: link).absoluteString
             footer = isJapanese ? "こちらから回答してください:\n\(webURL)" : "Respond here:\n\(webURL)"
         } else {
             footer = isJapanese ? "◯△× で返信してください" : "Reply with Yes, Maybe, or No for each."
