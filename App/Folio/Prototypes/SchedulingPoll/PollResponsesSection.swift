@@ -148,9 +148,9 @@ struct PollResponsesMatrixCard: View {
                         Button {
                             onConfirmOption(index)
                         } label: {
-                            Image(systemName: isBest ? "checkmark.circle.fill" : "checkmark.circle")
+                            Image(systemName: isBest ? "checkmark.circle.fill" : "circle")
                                 .font(.title3)
-                                .foregroundStyle(isBest ? Color.accentColor : .secondary)
+                                .foregroundStyle(isBest ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
                                 .frame(width: columnWidth, height: actionRowHeight)
                                 .contentShape(.rect)
                         }
