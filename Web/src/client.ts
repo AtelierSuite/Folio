@@ -36,7 +36,6 @@ export const CLIENT_SCRIPT = `
         metaDuration: "所要時間",
         metaLocation: "場所",
         metaExpires: "有効期限",
-        metaEncrypted: "エンドツーエンド暗号化",
         copyLink: "リンクをコピー",
         copied: "コピーしました",
         openInFolio: "Atelier Folio で開く",
@@ -87,7 +86,6 @@ export const CLIENT_SCRIPT = `
         metaDuration: "Duration",
         metaLocation: "Location",
         metaExpires: "Expires",
-        metaEncrypted: "End-to-end encrypted",
         copyLink: "Copy Link",
         copied: "Copied",
         openInFolio: "Open in Atelier Folio",
@@ -486,7 +484,7 @@ export const CLIENT_SCRIPT = `
           : null,
         [T.metaDuration, T.duration(pollData.duration)],
         pollData.location ? [T.metaLocation, pollData.location] : null,
-        [T.metaExpires, \`\${formatExpiryDate(expiresAt)}\${isJa ? "まで・" : " · "}\${T.metaEncrypted}\`]
+        [T.metaExpires, \`\${formatExpiryDate(expiresAt)}\${isJa ? "まで" : ""}\`]
       ].filter(Boolean);
 
       root.innerHTML = \`
