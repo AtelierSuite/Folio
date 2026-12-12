@@ -66,7 +66,7 @@ export const CLIENT_SCRIPT = `
         locationPlaceholder: "Shibuya",
         durationLabel: "Duration",
         expiryLabel: "Expires",
-        expiryAfterDays: d => \`\${d} days after last option\`,
+        expiryAfterDays: d => d === 1 ? "1 day after last option" : \`\${d} days after last option\`,
         optionsLabel: "Options",
         addOption: "+ Add Option",
         removeOption: "Remove",
@@ -285,7 +285,7 @@ export const CLIENT_SCRIPT = `
               <div class="field">
                 <label class="field-label" for="expiry-select">\${esc(T.expiryLabel)}</label>
                 <select id="expiry-select" class="select">
-                  \${[7, 14, 30].map(d => \`<option value="\${d}" \${expiryDays === d ? "selected" : ""}>\${esc(T.expiryAfterDays(d))}</option>\`).join("")}
+                  \${[1, 7, 14, 30].map(d => \`<option value="\${d}" \${expiryDays === d ? "selected" : ""}>\${esc(T.expiryAfterDays(d))}</option>\`).join("")}
                 </select>
               </div>
             </div>
