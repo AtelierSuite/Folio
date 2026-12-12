@@ -18,10 +18,10 @@ private struct SearchIndexUpdates: ViewModifier {
             .task(id: store.contentRevision) {
                 await indexer.reindexCalendar()
             }
-            .onChange(of: library.notes) { _, notes in
-                Task {
-                    await indexer.updateNotes(notes)
-                }
+            .task(id: library.notes) {
+                try? await Task.sleep(for: .milliseconds(200))
+                guard !Task.isCancelled else { return }
+                await indexer.updateNotes(library.notes)
             }
     }
 }

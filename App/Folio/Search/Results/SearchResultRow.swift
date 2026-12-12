@@ -3,7 +3,7 @@ import SwiftUI
 
 struct SearchResultRow: View {
     let document: SearchDocument
-    let queryText: String
+    let snippet: String?
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -22,7 +22,7 @@ struct SearchResultRow: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
-                if let snippet = document.snippet(matching: queryText) {
+                if let snippet {
                     Text(snippet)
                         .font(.caption)
                         .foregroundStyle(.secondary)

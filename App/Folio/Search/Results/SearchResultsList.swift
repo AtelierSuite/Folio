@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SearchResultsList: View {
     let groups: [SearchResultGroup]
+    let snippets: [String: String]
     let filters: SearchFilters?
     let onOpen: (SearchDocument) -> Void
 
@@ -14,7 +15,7 @@ struct SearchResultsList: View {
                         Button {
                             onOpen(document)
                         } label: {
-                            SearchResultRow(document: document, queryText: filters?.text ?? "")
+                            SearchResultRow(document: document, snippet: snippets[document.id])
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("Search.Result")

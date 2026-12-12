@@ -8,6 +8,7 @@ struct SearchView: View {
     @Environment(AppRouter.self) private var router
     @State private var filters = SearchFilters()
     @State private var groups: [SearchResultGroup] = []
+    @State private var snippets: [String: String] = [:]
     @State private var searchedFilters: SearchFilters?
     @State private var isSearchPresented = false
 
@@ -17,6 +18,7 @@ struct SearchView: View {
                 filters: filters,
                 searchedFilters: searchedFilters,
                 groups: groups,
+                snippets: snippets,
                 isIndexing: indexer.isIndexing,
                 onOpen: { router.open($0.destination) }
             )
@@ -68,14 +70,47 @@ struct SearchView: View {
     }
 
     private func search() async {
-        if searchedFilters?.text != filters.text {
+        let currentFilters = filters
+        if searchedFilters?.text != currentFilters.text {
             try? await Task.sleep(for: .milliseconds(150))
             guard !Task.isCancelled else { return }
         }
-        let documents = await indexer.search(filters.query(hiding: store.hiddenCalendarIdentifiers))
+        let documents = await indexer.search(currentFilters.query(hiding: store.hiddenCalendarIdentifiers))
         guard !Task.isCancelled else { return }
-        groups = SearchResultGroup.grouped(documents.filter { !store.isPendingRemoval($0) })
-        searchedFilters = filters
+        let visibleDocuments = documents.filter { !store.isPendingRemoval($0) }
+        let prepared = await Self.prepareResults(
+            documents: visibleDocuments,
+            queryText: currentFilters.text,
+            calendar: .current
+        )
+        guard !Task.isCancelled else { return }
+        groups = prepared.groups
+        snippets = prepared.snippets
+        searchedFilters = currentFilters
+    }
+
+    @concurrent
+    private nonisolated static func prepareResults(
+        documents: [SearchDocument],
+        queryText: String,
+        calendar: Calendar
+    ) async -> PreparedSearchResults {
+        let groups = SearchResultGroup.grouped(documents, calendar: calendar)
+        var snippets: [String: String] = [:]
+        if !queryText.isEmpty {
+            snippets.reserveCapacity(documents.count)
+            for document in documents {
+                if let snippet = document.snippet(matching: queryText) {
+                    snippets[document.id] = snippet
+                }
+            }
+        }
+        return PreparedSearchResults(groups: groups, snippets: snippets)
+    }
+
+    private nonisolated struct PreparedSearchResults: Sendable {
+        let groups: [SearchResultGroup]
+        let snippets: [String: String]
     }
 }
 

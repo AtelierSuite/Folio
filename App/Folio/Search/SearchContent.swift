@@ -5,6 +5,7 @@ struct SearchContent: View {
     let filters: SearchFilters
     let searchedFilters: SearchFilters?
     let groups: [SearchResultGroup]
+    let snippets: [String: String]
     let isIndexing: Bool
     let onOpen: (SearchDocument) -> Void
 
@@ -27,7 +28,7 @@ struct SearchContent: View {
                 ContentUnavailableView.search(text: filters.text)
             }
         } else {
-            SearchResultsList(groups: groups, filters: searchedFilters, onOpen: onOpen)
+            SearchResultsList(groups: groups, snippets: snippets, filters: searchedFilters, onOpen: onOpen)
         }
     }
 }

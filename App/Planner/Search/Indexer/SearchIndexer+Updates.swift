@@ -6,12 +6,20 @@ extension SearchIndexer {
     public func reindexCalendar() async {
         guard isActive else { return }
         await perform { [source, catalog, indexedInterval] in
-            async let events = source.events(in: indexedInterval)
-            async let reminders = source.reminders(completedIn: indexedInterval)
-            let documents = await events.map(SearchDocument.init(event:))
-                + reminders.map(SearchDocument.init(reminder:))
+            let documents = await Self.buildCalendarDocuments(source: source, interval: indexedInterval)
             await catalog.replaceCalendarItems(with: documents)
         }
+    }
+
+    @concurrent
+    private static func buildCalendarDocuments(
+        source: any CalendarDataSource,
+        interval: DateInterval
+    ) async -> [SearchDocument] {
+        async let events = source.events(in: interval)
+        async let reminders = source.reminders(completedIn: interval)
+        return await events.map(SearchDocument.init(event:))
+            + reminders.map(SearchDocument.init(reminder:))
     }
 
     /// Only notes that are new or modified since they were last indexed are read again.
