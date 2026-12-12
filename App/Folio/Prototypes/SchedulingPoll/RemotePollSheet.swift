@@ -162,29 +162,22 @@ struct RemotePollSheet: View {
     }
 
     private func holdOptionsSection(for poll: DecryptedRemotePoll) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button {
-                Task { await holdAllOptions(poll: poll) }
-            } label: {
-                Label {
-                    Text(verbatim: "Hold Options on Calendar")
-                } icon: {
-                    Image(systemName: "calendar.badge.plus")
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 13)
-                .contentShape(.rect)
+        Button {
+            Task { await holdAllOptions(poll: poll) }
+        } label: {
+            Label {
+                Text(verbatim: "Reserve On Calendar")
+            } icon: {
+                Image(systemName: "calendar.badge.plus")
             }
-            .disabled(isWritingCalendar)
-            .background(cardBackground, in: .rect(cornerRadius: 22))
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)
-
-            Text(verbatim: "Creates tentative holds linked back to this poll via its folio:// URL.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 32)
+            .padding(.vertical, 13)
+            .contentShape(.rect)
         }
+        .disabled(isWritingCalendar)
+        .background(cardBackground, in: .rect(cornerRadius: 22))
+        .padding(.horizontal, 16)
     }
 
     private func load() async {
