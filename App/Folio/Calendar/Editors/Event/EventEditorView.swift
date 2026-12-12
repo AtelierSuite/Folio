@@ -19,6 +19,12 @@ struct EventEditorView: View {
     @State private var isSaving = false
     @State private var isChoosingSpan = false
     @State private var errorMessage: String?
+    @State private var poll = PollDraft()
+    @State private var createdPoll: SchedulingPoll?
+
+    private var pollBinding: Binding<PollDraft>? {
+        SchedulingPollPrototype.isEnabled && editedEvent == nil ? $poll : nil
+    }
 
     init(initialDate: Date, onSave: @escaping (CalendarItemReference, EventDraft) -> Void = { _, _ in }) {
         editedEvent = nil
@@ -64,7 +70,8 @@ struct EventEditorView: View {
     }
 
     private var canSave: Bool {
-        !finalDraft.title.isEmpty && draft.hasValidDates && !draft.calendarIdentifier.isEmpty && hasChanges && !isSaving
+        !finalDraft.title.isEmpty && draft.hasValidDates && poll.canSave
+            && !draft.calendarIdentifier.isEmpty && hasChanges && !isSaving
     }
 
     private var spans: [EventEditSpan] {
@@ -89,7 +96,8 @@ struct EventEditorView: View {
                         leaveAlert: $leaveAlert,
                         reference: editedEvent?.reference,
                         calendars: store.writableEventCalendars,
-                        focusesTitle: editedEvent == nil
+                        focusesTitle: editedEvent == nil,
+                        poll: pollBinding
                     )
                 }
             }
@@ -100,6 +108,15 @@ struct EventEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar { toolbar }
+            .navigationDestination(item: $createdPoll) { created in
+                PollSummaryView(poll: created)
+                    .navigationBarBackButtonHidden()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(role: .close) { dismiss() }
+                        }
+                    }
+            }
             .alert(
                 String(localized: "Editor.SaveFailed", table: "EventEditor"),
                 isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
@@ -150,6 +167,14 @@ struct EventEditorView: View {
         isSaving = true
         defer { isSaving = false }
         let savedDraft = finalDraft
+        if poll.isPolling {
+            do {
+                createdPoll = try await PollHoldWriter.createHolds(for: savedDraft, poll: poll, in: store)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            return
+        }
         do {
             let reference = if let editedEvent {
                 try await undoCoordinator.updateEvent(editedEvent, with: savedDraft, span: span)

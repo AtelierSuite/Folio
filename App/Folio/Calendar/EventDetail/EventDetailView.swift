@@ -39,6 +39,7 @@ struct EventDetailView: View {
                     EventDetailLocationSection(location: location)
                 }
                 EventDetailInfoSection(event: event, draft: draft, calendar: eventCalendar)
+                EventDetailPollSection(event: event)
                 EventDetailDuplicatesSection(duplicates: duplicates, onSelect: show)
                 EventDetailAttendeesSection(event: event)
                 Section {
