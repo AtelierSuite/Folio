@@ -251,6 +251,19 @@ html, body {
   background: var(--field-hover);
   box-shadow: 0 0 0 2px var(--field-hover);
 }
+input[type="datetime-local"].input {
+  display: inline-flex;
+  align-items: center;
+}
+input[type="datetime-local"].input::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+}
+input[type="datetime-local"].input::-webkit-datetime-edit {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+}
 @media (max-width: 640px) {
   .input, .select { font-size: 16px; height: 40px; }
 }
