@@ -47,7 +47,7 @@ export const CLIENT_SCRIPT = `
         appStoreAria: "App Storeからダウンロード",
         saved: "回答を保存しました。後から変更できます。",
         notFound: "イベントが見つかりませんでした。",
-        confirmedNotice: "日程が確定しました",
+        confirmedLabel: "確定日時",
         hostSection: "主催者操作",
         confirmBtn: "確定",
         deletePoll: "日程調整を削除",
@@ -98,7 +98,7 @@ export const CLIENT_SCRIPT = `
         appStoreAria: "Download on the App Store",
         saved: "Saved. You can update your response anytime.",
         notFound: "Event not found.",
-        confirmedNotice: "Confirmed time",
+        confirmedLabel: "Confirmed",
         hostSection: "Host",
         confirmBtn: "Confirm",
         deletePoll: "Delete Poll",
@@ -457,6 +457,9 @@ export const CLIENT_SCRIPT = `
       const bestId = bestOptionId();
 
       const metaRows = [
+        confirmedOpt
+          ? [T.confirmedLabel, \`\${formatOptionDate(confirmedOpt.start)} \${formatTimeRange(confirmedOpt.start, pollData.duration)}\`]
+          : null,
         [T.metaDuration, T.duration(pollData.duration)],
         pollData.location ? [T.metaLocation, pollData.location] : null,
         [T.metaExpires, \`\${formatExpiryDate(expiresAt)}\${isJa ? "まで・" : " · "}\${T.metaEncrypted}\`]
@@ -470,15 +473,8 @@ export const CLIENT_SCRIPT = `
             \${!confirmedOpt ? \`<button type="button" class="button button-small" id="send-btn" \${saving ? "disabled" : ""}>\${esc(saving ? T.sending : T.sendBtn)}</button>\` : ""}
           </div>
           <div class="sheet-body">
-            \${confirmedOpt ? \`
-              <div class="notice">
-                <strong>\${esc(T.confirmedNotice)}:</strong>
-                \${esc(formatOptionDate(confirmedOpt.start))} \${esc(formatTimeRange(confirmedOpt.start, pollData.duration))}
-              </div>
-            \` : ""}
-
             <dl class="meta">
-              \${metaRows.map(([k, v]) => \`<dt>\${esc(k)}</dt><dd>\${esc(v)}</dd>\`).join("")}
+              \${metaRows.map(([k, v], i) => \`<dt>\${esc(k)}</dt><dd\${confirmedOpt && i === 0 ? ' style="font-weight:600"' : ""}>\${esc(v)}</dd>\`).join("")}
             </dl>
 
             <div class="actions">
