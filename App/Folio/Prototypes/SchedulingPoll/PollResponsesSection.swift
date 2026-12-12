@@ -68,7 +68,7 @@ struct PollResponsesMatrixCard: View {
                     .frame(height: headerHeight)
 
                 if rows.isEmpty {
-                    Text(verbatim: "No replies")
+                    Text(String(localized: "Responses.Empty", table: "SchedulingPoll"))
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .frame(height: rowHeight, alignment: .leading)
@@ -84,13 +84,13 @@ struct PollResponsesMatrixCard: View {
                 Divider()
                     .padding(.vertical, 4)
 
-                Text(verbatim: Locale.current.language.languageCode == .japanese ? "合計" : "Yes")
+                Text(String(localized: "Responses.Total", table: "SchedulingPoll"))
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .frame(height: rowHeight, alignment: .leading)
 
                 if onConfirmOption != nil {
-                    Text(verbatim: Locale.current.language.languageCode == .japanese ? "確定" : "Pick")
+                    Text(String(localized: "Responses.Pick", table: "SchedulingPoll"))
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .frame(height: actionRowHeight, alignment: .leading)
@@ -231,7 +231,7 @@ struct AddPollResponseSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(text: $name) { Text(verbatim: "Name") }
+                    TextField(String(localized: "AddResponse.Name", table: "SchedulingPoll"), text: $name)
                 }
                 Section {
                     ForEach(holds) { hold in
@@ -243,7 +243,7 @@ struct AddPollResponseSheet: View {
                             Spacer()
                             Picker(selection: answerBinding(for: hold.id)) {
                                 ForEach(PollAnswer.allCases, id: \.self) { answer in
-                                    Text(verbatim: answer.localizedLabel).tag(answer)
+                                    Text(answer.localizedLabel).tag(answer)
                                 }
                             } label: {
                                 EmptyView()
@@ -253,11 +253,11 @@ struct AddPollResponseSheet: View {
                         }
                     }
                 } header: {
-                    Text(verbatim: "Availability")
+                    Text(String(localized: "AddResponse.Availability", table: "SchedulingPoll"))
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle(Text(verbatim: "Add Response"))
+            .navigationTitle(String(localized: "AddResponse.Title", table: "SchedulingPoll"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

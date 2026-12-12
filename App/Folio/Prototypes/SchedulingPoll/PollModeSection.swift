@@ -21,8 +21,8 @@ struct PollModeSection: View {
     var body: some View {
         Section {
             Picker(selection: isPolling) {
-                Text(verbatim: "One Time").tag(false)
-                Text(verbatim: "Propose Times").tag(true)
+                Text(String(localized: "Mode.OneTime", table: "SchedulingPoll")).tag(false)
+                Text(String(localized: "Mode.ProposeTimes", table: "SchedulingPoll")).tag(true)
             } label: {
                 EmptyView()
             }
@@ -32,8 +32,11 @@ struct PollModeSection: View {
             .listRowBackground(Color.clear)
         } footer: {
             if poll.isPolling {
-                Text(verbatim: "Each option is held on your calendar until you confirm one.")
+                Text(String(localized: "Mode.Footer", table: "SchedulingPoll"))
             }
         }
+        #if os(iOS)
+        .listSectionMargins(.top, 0)
+        #endif
     }
 }

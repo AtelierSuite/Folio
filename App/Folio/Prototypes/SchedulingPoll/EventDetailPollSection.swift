@@ -32,7 +32,7 @@ struct EventDetailPollSection: View {
                 Section {
                     ProgressView()
                 } header: {
-                    Text(verbatim: "Responses")
+                    Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
                 }
             }
         }
@@ -50,24 +50,24 @@ struct EventDetailPollSection: View {
             }
         }
         .alert(
-            Text(verbatim: "Confirm this time?"),
+            String(localized: "Alert.Confirm.Title", table: "SchedulingPoll"),
             isPresented: Binding(get: { holdToConfirm != nil }, set: { if !$0 { holdToConfirm = nil } }),
             presenting: holdToConfirm
         ) { hold in
             Button(role: .cancel) {}
-            Button {
+            Button(String(localized: "Action.Confirm", table: "SchedulingPoll")) {
                 Task { await confirm(hold) }
-            } label: {
-                Text(verbatim: "Confirm")
             }
         } message: { hold in
-            Text(
-                "\(hold.startDate.formatted(date: .complete, time: .shortened))\n"
-                    + "The other tentative holds will be removed from your calendar."
-            )
+            let formatted = hold.startDate.formatted(date: .complete, time: .shortened)
+            Text(String(
+                localized: "Alert.Confirm.Message",
+                defaultValue: "\(formatted)\nThe other tentative holds will be removed from your calendar.",
+                table: "SchedulingPoll"
+            ))
         }
         .alert(
-            Text(verbatim: "Couldn't Confirm"),
+            String(localized: "Alert.ConfirmFailed", table: "SchedulingPoll"),
             isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
         ) {
             Button(role: .cancel) {}
@@ -79,24 +79,7 @@ struct EventDetailPollSection: View {
     @ViewBuilder
     private func localPollSections(_ poll: SchedulingPoll) -> some View {
         if let confirmed = poll.holds.first(where: { $0.id == poll.confirmedHoldID }) {
-            Section {
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "Confirmed")
-                            .font(.headline)
-                        Text(confirmed.startDate.formatted(date: .complete, time: .shortened))
-                            .foregroundStyle(.secondary)
-                    }
-                } icon: {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                }
-                ShareLink(item: PollShareText.confirmation(for: poll, hold: confirmed)) {
-                    Label { Text(verbatim: "Share") } icon: { Image(systemName: "square.and.arrow.up") }
-                }
-            } header: {
-                Text(verbatim: "Responses")
-            }
+            confirmedLocalSection(poll, confirmed: confirmed)
         } else {
             Section {
                 PollResponsesMatrixCard(
@@ -120,15 +103,42 @@ struct EventDetailPollSection: View {
                 Button {
                     isAddingResponse = true
                 } label: {
-                    Label { Text(verbatim: "Add Response") } icon: { Image(systemName: "plus") }
+                    Label(String(localized: "Action.AddResponse", table: "SchedulingPoll"), systemImage: "plus")
                 }
 
                 ShareLink(item: PollShareText.options(for: poll)) {
-                    Label { Text(verbatim: "Share") } icon: { Image(systemName: "square.and.arrow.up") }
+                    Label(
+                        String(localized: "Action.Share", table: "SchedulingPoll"),
+                        systemImage: "square.and.arrow.up"
+                    )
                 }
             } header: {
-                Text(verbatim: "Responses")
+                Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
             }
+        }
+    }
+
+    private func confirmedLocalSection(_ poll: SchedulingPoll, confirmed: PollHold) -> some View {
+        Section {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(localized: "Confirmed.Title", table: "SchedulingPoll"))
+                        .font(.headline)
+                    Text(confirmed.startDate.formatted(date: .complete, time: .shortened))
+                        .foregroundStyle(.secondary)
+                }
+            } icon: {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            }
+            ShareLink(item: PollShareText.confirmation(for: poll, hold: confirmed)) {
+                Label(
+                    String(localized: "Action.Share", table: "SchedulingPoll"),
+                    systemImage: "square.and.arrow.up"
+                )
+            }
+        } header: {
+            Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
         }
     }
 
@@ -152,10 +162,10 @@ struct EventDetailPollSection: View {
             .listRowInsets(EdgeInsets())
 
             ShareLink(item: PollDeepLink.webURL(baseURL: PollWebClient.baseURL, link: poll.link)) {
-                Label { Text(verbatim: "Share") } icon: { Image(systemName: "square.and.arrow.up") }
+                Label(String(localized: "Action.Share", table: "SchedulingPoll"), systemImage: "square.and.arrow.up")
             }
         } header: {
-            Text(verbatim: "Responses")
+            Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
         }
     }
 

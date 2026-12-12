@@ -32,13 +32,10 @@ enum PollAnswer: String, Codable, CaseIterable {
     }
 
     var localizedLabel: String {
-        if Locale.current.language.languageCode == .japanese {
-            return symbol
-        }
-        return switch self {
-        case .available: "Yes"
-        case .maybe: "Maybe"
-        case .unavailable: "No"
+        switch self {
+        case .available: String(localized: "Answer.Yes", table: "SchedulingPoll")
+        case .maybe: String(localized: "Answer.Maybe", table: "SchedulingPoll")
+        case .unavailable: String(localized: "Answer.No", table: "SchedulingPoll")
         }
     }
 

@@ -65,24 +65,24 @@ struct PollSummaryView: View {
             }
         }
         .alert(
-            Text(verbatim: "Confirm this time?"),
+            String(localized: "Alert.Confirm.Title", table: "SchedulingPoll"),
             isPresented: Binding(get: { holdToConfirm != nil }, set: { if !$0 { holdToConfirm = nil } }),
             presenting: holdToConfirm
         ) { hold in
             Button(role: .cancel) {}
-            Button {
+            Button(String(localized: "Action.Confirm", table: "SchedulingPoll")) {
                 Task { await confirm(hold) }
-            } label: {
-                Text(verbatim: "Confirm")
             }
         } message: { hold in
-            Text(
-                "\(hold.startDate.formatted(date: .complete, time: .shortened))\n"
-                    + "The other tentative holds will be removed from your calendar."
-            )
+            let formatted = hold.startDate.formatted(date: .complete, time: .shortened)
+            Text(String(
+                localized: "Alert.Confirm.Message",
+                defaultValue: "\(formatted)\nThe other tentative holds will be removed from your calendar.",
+                table: "SchedulingPoll"
+            ))
         }
         .alert(
-            Text(verbatim: "Couldn't Confirm"),
+            String(localized: "Alert.ConfirmFailed", table: "SchedulingPoll"),
             isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
         ) {
             Button(role: .cancel) {}
@@ -93,7 +93,7 @@ struct PollSummaryView: View {
 
     private var responsesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: "Responses")
+            Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 32)
@@ -114,7 +114,7 @@ struct PollSummaryView: View {
                 holdToConfirm = poll.holds[index]
             }
 
-            Text(verbatim: "Tap a checkmark to confirm that time.")
+            Text(String(localized: "Responses.Footer", table: "SchedulingPoll"))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 32)
@@ -126,7 +126,7 @@ struct PollSummaryView: View {
             Button {
                 isAddingResponse = true
             } label: {
-                Label { Text(verbatim: "Add Response") } icon: { Image(systemName: "plus") }
+                Label(String(localized: "Action.AddResponse", table: "SchedulingPoll"), systemImage: "plus")
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 13)
@@ -134,7 +134,7 @@ struct PollSummaryView: View {
             }
             Divider().padding(.leading, 16)
             ShareLink(item: PollShareText.options(for: poll)) {
-                Label { Text(verbatim: "Share") } icon: { Image(systemName: "square.and.arrow.up") }
+                Label(String(localized: "Action.Share", table: "SchedulingPoll"), systemImage: "square.and.arrow.up")
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 13)
@@ -150,7 +150,7 @@ struct PollSummaryView: View {
             VStack(spacing: 0) {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "Confirmed")
+                        Text(String(localized: "Confirmed.Title", table: "SchedulingPoll"))
                             .font(.headline)
                         Text(hold.startDate.formatted(date: .complete, time: .shortened))
                             .foregroundStyle(.secondary)
@@ -165,7 +165,10 @@ struct PollSummaryView: View {
                 Divider().padding(.leading, 16)
 
                 ShareLink(item: PollShareText.confirmation(for: poll, hold: hold)) {
-                    Label { Text(verbatim: "Share") } icon: { Image(systemName: "square.and.arrow.up") }
+                    Label(
+                        String(localized: "Action.Share", table: "SchedulingPoll"),
+                        systemImage: "square.and.arrow.up"
+                    )
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 13)
@@ -175,7 +178,7 @@ struct PollSummaryView: View {
             .background(cardBackground, in: .rect(cornerRadius: 22))
             .padding(.horizontal, 16)
 
-            Text(verbatim: "The other holds were removed from your calendar.")
+            Text(String(localized: "Confirmed.Footer", table: "SchedulingPoll"))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 32)

@@ -26,16 +26,22 @@ struct PollOptionsSection: View {
                     poll.addOption(after: preferredStart)
                 }
             } label: {
-                Label { Text(verbatim: "Add Option") } icon: { Image(systemName: "plus") }
+                Label(
+                    String(localized: "Action.AddOption", table: "SchedulingPoll"),
+                    systemImage: "plus"
+                )
             }
             Button {
                 Task { await suggest() }
             } label: {
-                Label { Text(verbatim: "Suggest Free Times") } icon: { Image(systemName: "sparkles") }
+                Label(
+                    String(localized: "Action.SuggestFreeTimes", table: "SchedulingPoll"),
+                    systemImage: "sparkles"
+                )
             }
             .disabled(isSuggesting)
         } header: {
-            Text(verbatim: "Options")
+            Text(String(localized: "Section.Options", table: "SchedulingPoll"))
         }
         .animation(.snappy, value: poll.options.map(\.id))
 
@@ -46,16 +52,13 @@ struct PollOptionsSection: View {
                         .tag(duration)
                 }
             } label: {
-                Text(verbatim: "Duration")
+                Text(String(localized: "Field.Duration", table: "SchedulingPoll"))
             }
         }
     }
 
     private func optionLabel(for index: Int) -> String {
-        if Locale.current.language.languageCode == .japanese {
-            return "候補 \(index + 1)"
-        }
-        return "Option \(index + 1)"
+        String(localized: "Option.Label", defaultValue: "Option \(index + 1)", table: "SchedulingPoll")
     }
 
     private func binding(for optionID: UUID) -> Binding<Date> {

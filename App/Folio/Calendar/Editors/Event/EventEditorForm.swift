@@ -21,6 +21,9 @@ struct EventEditorForm: View {
                     .focusedOnAppear(focusesTitle)
                 EventLocationRow(location: $draft.location)
             }
+            #if os(iOS)
+            .listSectionMargins(.bottom, poll == nil ? nil : 6)
+            #endif
             if let poll {
                 PollModeSection(poll: poll, draft: $draft)
             }

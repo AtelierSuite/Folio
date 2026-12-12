@@ -38,13 +38,13 @@ struct RemotePollSheet: View {
                     content(for: remotePoll)
                 } else {
                     ContentUnavailableView(
-                        "Couldn't Open Poll",
+                        String(localized: "Remote.OpenFailed", table: "SchedulingPoll"),
                         systemImage: "exclamationmark.triangle",
                         description: Text(errorMessage ?? "")
                     )
                 }
             }
-            .navigationTitle(remotePoll?.payload.title ?? "Schedule Poll")
+            .navigationTitle(remotePoll?.payload.title ?? String(localized: "Remote.Title", table: "SchedulingPoll"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -54,17 +54,15 @@ struct RemotePollSheet: View {
                 }
             }
             .alert(
-                Text(verbatim: "Add this time to your calendar?"),
+                String(localized: "Alert.AddTime.Title", table: "SchedulingPoll"),
                 isPresented: Binding(get: { optionToAdd != nil }, set: { if !$0 { optionToAdd = nil } }),
                 presenting: optionToAdd
             ) { option in
                 Button(role: .cancel) {}
-                Button {
+                Button(String(localized: "Action.Add", table: "SchedulingPoll")) {
                     if let remotePoll {
                         Task { await addConfirmedEvent(poll: remotePoll, option: option) }
                     }
-                } label: {
-                    Text(verbatim: "Add")
                 }
             } message: { option in
                 Text(option.startDate.formatted(date: .complete, time: .shortened))
@@ -105,7 +103,7 @@ struct RemotePollSheet: View {
         VStack(spacing: 0) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: "Confirmed")
+                    Text(String(localized: "Confirmed.Title", table: "SchedulingPoll"))
                         .font(.headline)
                     Text(confirmed.startDate.formatted(date: .complete, time: .shortened))
                         .foregroundStyle(.secondary)
@@ -122,7 +120,10 @@ struct RemotePollSheet: View {
             Button {
                 Task { await addConfirmedEvent(poll: poll, option: confirmed) }
             } label: {
-                Label { Text(verbatim: "Add to Calendar") } icon: { Image(systemName: "calendar.badge.plus") }
+                Label(
+                    String(localized: "Action.AddToCalendar", table: "SchedulingPoll"),
+                    systemImage: "calendar.badge.plus"
+                )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 13)
@@ -137,7 +138,7 @@ struct RemotePollSheet: View {
     private func responsesSection(for poll: DecryptedRemotePoll) -> some View {
         let bestIndex = bestOptionIndex(in: poll)
         return VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: "Responses")
+            Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 32)
@@ -165,11 +166,10 @@ struct RemotePollSheet: View {
         Button {
             Task { await holdAllOptions(poll: poll) }
         } label: {
-            Label {
-                Text(verbatim: "Reserve on Calendar")
-            } icon: {
-                Image(systemName: "calendar.badge.plus")
-            }
+            Label(
+                String(localized: "Action.ReserveOnCalendar", table: "SchedulingPoll"),
+                systemImage: "calendar.badge.plus"
+            )
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)
             .padding(.vertical, 13)
@@ -207,7 +207,7 @@ struct RemotePollSheet: View {
         }
         do {
             _ = try await store.createEvent(draft)
-            statusMessage = "Added to your calendar."
+            statusMessage = String(localized: "Remote.AddedStatus", table: "SchedulingPoll")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -238,7 +238,11 @@ struct RemotePollSheet: View {
                 in: store,
                 existingLink: poll.link
             )
-            statusMessage = "Held \(poll.payload.options.count) options on your calendar."
+            statusMessage = String(
+                localized: "Remote.ReservedStatus",
+                defaultValue: "Reserved \(poll.payload.options.count) options on your calendar.",
+                table: "SchedulingPoll"
+            )
         } catch {
             errorMessage = error.localizedDescription
         }
