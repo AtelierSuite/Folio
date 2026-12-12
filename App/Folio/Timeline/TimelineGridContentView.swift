@@ -25,17 +25,20 @@ struct TimelineGridContentView: View {
                 context: TimelineLayerContext(days: gutterDays, hourHeight: hourHeight)
             )
             ZStack(alignment: .topLeading) {
-                TimelineLayersView(
+                TimelineBehindHourLabelsView(
                     layers: layers.filter { $0.placement == .behindHourLabels },
-                    context: TimelineLayerContext(
-                        days: gutterDays, hourHeight: hourHeight, todayOnScreen: todayOnScreen
-                    )
-                )
-                .frame(width: metrics.hourLabelWidth, height: hourHeight * 24, alignment: .topLeading)
-                TimelineHourLabelsView(
-                    days: shownDays,
+                    days: layout.days,
+                    gutterDays: gutterDays,
+                    pages: pages,
                     frames: frames,
-                    columnsOnScreen: pages.columnsOnScreen,
+                    hourHeight: hourHeight,
+                    width: metrics.hourLabelWidth
+                )
+                TimelineHourLabelsView(
+                    allDays: layout.days,
+                    fallbackDays: gutterDays,
+                    pages: pages,
+                    frames: frames,
                     hourHeight: hourHeight,
                     width: metrics.hourLabelWidth
                 )
@@ -71,37 +74,47 @@ struct TimelineGridContentView: View {
         metrics.minimumCardHeight(hourHeight: hourHeight)
     }
 
-    /// Every day on a page that is at least partly on screen, so the current time label stays
-    /// joined to the now line until today's page has scrolled fully out of view.
-    private var shownDays: TimelineDays {
-        guard let shown = frames.shownPages, let firstIndex = pages.index(of: shown.firstPage) else {
-            return gutterDays
+    /// Gutter layers, such as a second time zone, label the hours of the page in view.
+    private var gutterDays: TimelineDays {
+        let page = position.viewID(type: Date.self) ?? pages.starts.first
+        let range = page.flatMap(pages.dayRange(of:)) ?? 0..<min(pages.daysPerPage, layout.days.count)
+        return layout.days.slice(range)
+    }
+}
+
+private struct TimelineBehindHourLabelsView: View {
+    let layers: [TimelineLayer]
+    let days: TimelineDays
+    let gutterDays: TimelineDays
+    let pages: TimelinePages
+    let frames: TimelinePageFrames
+    let hourHeight: CGFloat
+    let width: CGFloat
+
+    var body: some View {
+        if !layers.isEmpty {
+            TimelineLayersView(
+                layers: layers,
+                context: TimelineLayerContext(
+                    days: gutterDays, hourHeight: hourHeight, todayOnScreen: todayOnScreen
+                )
+            )
+            .frame(width: width, height: hourHeight * 24, alignment: .topLeading)
         }
-        let lowerBound = pages.dayRange(ofPageAt: firstIndex).lowerBound
-        let upperBound = min(pages.dayRange(ofPageAt: firstIndex + shown.count - 1).upperBound, layout.days.count)
-        return layout.page(lowerBound..<max(upperBound, lowerBound)).days
     }
 
-    /// How much of today's column is between the viewport's edges, from 0 to 1.
     private var todayOnScreen: Double {
         let now = Date.now
         guard frames.viewportWidth > 0,
               let shown = frames.shownPages,
               let firstIndex = pages.index(of: shown.firstPage),
-              let today = layout.days.intervals.firstIndex(where: { $0.contains(now) })
+              let today = days.intervals.firstIndex(where: { $0.contains(now) })
         else { return 0 }
         let columnWidth = frames.viewportWidth / CGFloat(max(pages.columnsOnScreen, 1))
         let firstDay = pages.dayRange(ofPageAt: firstIndex).lowerBound
         let leading = frames.leadingOffset + CGFloat(today - firstDay) * columnWidth
         let visible = min(leading + columnWidth, frames.viewportWidth) - max(leading, 0)
         return Double(min(max(visible / columnWidth, 0), 1))
-    }
-
-    /// Gutter layers, such as a second time zone, label the hours of the page in view.
-    private var gutterDays: TimelineDays {
-        let page = position.viewID(type: Date.self) ?? pages.starts.first
-        let range = page.flatMap(pages.dayRange(of:)) ?? 0..<min(pages.daysPerPage, layout.days.count)
-        return layout.page(range).days
     }
 }
 
