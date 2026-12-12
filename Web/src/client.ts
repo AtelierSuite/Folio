@@ -19,7 +19,6 @@ export const CLIENT_SCRIPT = `
         optionsLabel: "候補日",
         addOption: "+ 候補を追加",
         removeOption: "削除",
-        privacyHint: "内容はブラウザで暗号化され、リンクの鍵なしではサーバー側からも読めません。",
         minOptionsError: "候補日を2つ以上入力してください。",
         titleRequiredError: "タイトルを入力してください。",
         sendBtn: "送信",
@@ -43,7 +42,8 @@ export const CLIENT_SCRIPT = `
         openInFolio: "Atelier Folio で開く",
         addToCalendar: "カレンダーに追加 (.ics)",
         newPoll: "新しく作成",
-        downloadFolio: "Atelier Folio をダウンロード",
+        getFolio: "Atelier Folio を入手",
+        appStoreSub: "App Storeからダウンロード",
         saved: "回答を保存しました。後から変更できます。",
         missingKey: "リンクに復号キーが含まれていません。共有されたリンク全体をもう一度開いてください。",
         expired: "この日程調整は有効期限が切れています。",
@@ -72,7 +72,6 @@ export const CLIENT_SCRIPT = `
         optionsLabel: "Options",
         addOption: "+ Add Option",
         removeOption: "Remove",
-        privacyHint: "Encrypted in your browser. Without the key in the link, the server cannot read it.",
         minOptionsError: "Add at least two options.",
         titleRequiredError: "Enter a title.",
         sendBtn: "Send",
@@ -96,7 +95,8 @@ export const CLIENT_SCRIPT = `
         openInFolio: "Open in Atelier Folio",
         addToCalendar: "Add to Calendar (.ics)",
         newPoll: "New Poll",
-        downloadFolio: "Download Atelier Folio",
+        getFolio: "Get Atelier Folio",
+        appStoreSub: "Download on the",
         saved: "Saved. You can update your response anytime.",
         missingKey: "This link is missing its decryption key. Open the full shared link.",
         expired: "This poll has expired.",
@@ -224,11 +224,21 @@ export const CLIENT_SCRIPT = `
     URL.revokeObjectURL(url);
   }
 
+  const APPLE_SVG = '<svg viewBox="9.9 8.7 17.9 21.8" aria-hidden="true"><path d="M24.76888,20.30068a4.94881,4.94881,0,0,1,2.35656-4.15206,5.06566,5.06566,0,0,0-3.99116-2.15768c-1.67924-.17626-3.30719,1.00483-4.1629,1.00483-.87227,0-2.18977-.98733-3.6085-.95814a5.31529,5.31529,0,0,0-4.47292,2.72787c-1.934,3.34842-.49141,8.26947,1.3612,10.97608.9269,1.32535,2.01018,2.8058,3.42763,2.7533,1.38706-.05753,1.9051-.88448,3.5794-.88448,1.65876,0,2.14479.88448,3.591.8511,1.48838-.02416,2.42613-1.33124,3.32051-2.66914a10.962,10.962,0,0,0,1.51842-3.09251A4.78205,4.78205,0,0,1,24.76888,20.30068Z"/><path d="M22.03725,12.21089a4.87248,4.87248,0,0,0,1.11452-3.49062,4.95746,4.95746,0,0,0-3.20758,1.65961,4.63634,4.63634,0,0,0-1.14371,3.36139A4.09905,4.09905,0,0,0,22.03725,12.21089Z"/></svg>';
+
   function renderFooter(showNewLink) {
     return \`
       <div class="sheet-footer">
-        <a href="\${esc(appStoreUrl)}" target="_blank" rel="noopener">\${esc(T.downloadFolio)}</a>
-        \${showNewLink ? \`<a href="/">\${esc(T.newPoll)}</a>\` : \`<span>Atelier Folio</span>\`}
+        <div class="sheet-footer-brand">
+          <span>\${esc(T.getFolio)}</span>
+        </div>
+        <div class="sheet-footer-right">
+          \${showNewLink ? \`<a class="sheet-footer-link" href="/">\${esc(T.newPoll)}</a>\` : ""}
+          <a class="app-store-badge" href="\${esc(appStoreUrl)}" target="_blank" rel="noopener" aria-label="Download Atelier Folio on the App Store">
+            \${APPLE_SVG}
+            <span class="app-store-badge-label"><small>\${esc(T.appStoreSub)}</small>App Store</span>
+          </a>
+        </div>
       </div>
     \`;
   }
@@ -293,7 +303,6 @@ export const CLIENT_SCRIPT = `
                 </div>
               \`).join("")}
               <button type="button" class="button button-small button-quiet" id="add-opt-btn">\${esc(T.addOption)}</button>
-              <p class="hint">\${esc(T.privacyHint)}</p>
               \${error ? \`<p class="status-error">\${esc(error)}</p>\` : ""}
             </div>
           </div>

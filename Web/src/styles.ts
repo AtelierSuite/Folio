@@ -436,17 +436,67 @@ tfoot td { padding-top: 8px; padding-bottom: 0; font-size: 12px; color: var(--te
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-8);
+  gap: var(--space-10);
   padding: var(--space-10);
   border-top: 1px solid var(--hairline);
   font-size: 12px;
-  color: var(--text-3);
+  color: var(--text-2);
 }
-.sheet-footer a {
+.sheet-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+.sheet-footer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.sheet-footer-link {
   color: var(--text-2);
   text-decoration: none;
   cursor: default;
   transition: color 70ms;
 }
-.sheet-footer a:hover { color: var(--text); }
+.sheet-footer-link:hover { color: var(--text); }
+.app-store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px 0 10px;
+  border: 1px solid #a6a6a6;
+  border-radius: var(--radius-7);
+  background: #000000;
+  color: #ffffff;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: default;
+  transition: filter 70ms;
+}
+.app-store-badge:hover { filter: brightness(1.12); }
+.app-store-badge svg {
+  width: 16px;
+  height: 20px;
+  flex: none;
+  fill: currentColor;
+  margin-top: -2px;
+}
+.app-store-badge-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.app-store-badge-label small {
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  opacity: 0.9;
+}
 `;
