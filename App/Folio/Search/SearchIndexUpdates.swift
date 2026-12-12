@@ -15,7 +15,7 @@ private struct SearchIndexUpdates: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .task(id: store.contentRevision) {
+            .task(id: store.eventKitRevision) {
                 await indexer.reindexCalendar()
             }
             .task(id: library.notes) {

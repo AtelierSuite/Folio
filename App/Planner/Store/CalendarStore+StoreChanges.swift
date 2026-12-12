@@ -20,6 +20,7 @@ extension CalendarStore {
 
     private func reloadReminders() async {
         await repository.reloadReminders(visible: visibleInterval)
+        eventKitRevision += 1
         contentRevision += 1
     }
 
