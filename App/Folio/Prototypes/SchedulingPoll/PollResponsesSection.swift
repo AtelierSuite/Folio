@@ -17,8 +17,8 @@ struct PollResponsesMatrixCard: View {
     private let headerHeight: CGFloat = 36
     private let rowHeight: CGFloat = 32
     private let actionRowHeight: CGFloat = 36
-    private let columnWidth: CGFloat = 72
-    private let nameColumnWidth: CGFloat = 84
+    private let columnWidth: CGFloat = 66
+    private let nameColumnWidth: CGFloat = 80
 
     private var cardBackground: Color {
         #if os(iOS)
@@ -51,11 +51,11 @@ struct PollResponsesMatrixCard: View {
         .overlay(alignment: .trailing) {
             if inlineInForm && optionDates.count > 3 {
                 LinearGradient(
-                    colors: [cardBackground.opacity(0), cardBackground],
+                    colors: [cardBackground.opacity(0), cardBackground.opacity(0.85)],
                     startPoint: .leading,
                     endPoint: .trailing
                 )
-                .frame(width: 24)
+                .frame(width: 16)
                 .allowsHitTesting(false)
             }
         }
