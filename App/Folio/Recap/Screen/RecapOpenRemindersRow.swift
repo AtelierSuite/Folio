@@ -4,6 +4,7 @@ import SwiftUI
 struct RecapOpenRemindersRow: View {
     @Environment(UndoCoordinator.self) private var undoCoordinator
     let recap: RecapDay
+    @State private var errorMessage: String?
 
     var body: some View {
         HStack {
@@ -16,7 +17,11 @@ struct RecapOpenRemindersRow: View {
             if !movableReminders.isEmpty {
                 Button(String(localized: "Reminders.MoveAllToTomorrow", table: "Recap")) {
                     Task {
-                        try? await undoCoordinator.moveReminders(movableReminders, toDay: recap.day.end)
+                        do {
+                            try await undoCoordinator.moveReminders(movableReminders, toDay: recap.day.end)
+                        } catch {
+                            errorMessage = error.localizedDescription
+                        }
                     }
                 }
                 .buttonStyle(.borderless)
@@ -26,6 +31,15 @@ struct RecapOpenRemindersRow: View {
         .font(.subheadline)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+        .alert(
+            String(localized: "Reminders.MoveFailed", table: "Recap"),
+            isPresented: Binding(
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
+            )
+        ) {} message: {
+            Text(errorMessage ?? "")
+        }
     }
 
     private var movableReminders: [ReminderItem] {
