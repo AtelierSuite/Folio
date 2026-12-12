@@ -267,13 +267,26 @@ export const CLIENT_SCRIPT = `
 
     const durations = [1800, 3600, 5400, 7200, 10800, 14400];
 
+    function canCreate() {
+      if (busy || !title.trim()) return false;
+      const valid = draftOptions
+        .map(v => Math.floor(new Date(v).getTime() / 1000))
+        .filter(n => Number.isFinite(n));
+      return new Set(valid).size >= 2 && valid.length === draftOptions.length;
+    }
+
+    function syncCreateButton() {
+      const btn = document.getElementById("create-btn");
+      if (btn) btn.disabled = !canCreate();
+    }
+
     function draw() {
       root.innerHTML = \`
         <div class="sheet">
           <div class="title-bar">
             <img class="app-icon" src="/favicon.svg" alt="Atelier Folio" width="28" height="28">
             <h1>\${esc(T.createTitle)}</h1>
-            <button type="button" class="button button-small" id="create-btn" \${busy ? "disabled" : ""}>\${esc(busy ? T.creating : T.createBtn)}</button>
+            <button type="button" class="button button-small" id="create-btn" \${!canCreate() ? "disabled" : ""}>\${esc(busy ? T.creating : T.createBtn)}</button>
           </div>
           <div class="sheet-body">
             <div class="field">
@@ -315,12 +328,13 @@ export const CLIENT_SCRIPT = `
         \${renderFooter()}
       \`;
 
-      document.getElementById("title-input").addEventListener("input", e => { title = e.target.value; });
+      document.getElementById("title-input").addEventListener("input", e => { title = e.target.value; syncCreateButton(); });
       document.getElementById("location-input").addEventListener("input", e => { locationText = e.target.value; });
       document.getElementById("duration-select").addEventListener("change", e => { duration = Number(e.target.value); });
       document.getElementById("expiry-select").addEventListener("change", e => { expiryDays = Number(e.target.value); });
       root.querySelectorAll("input[data-opt-idx]").forEach(el => {
-        el.addEventListener("change", e => { draftOptions[Number(el.dataset.optIdx)] = e.target.value; });
+        el.addEventListener("change", e => { draftOptions[Number(el.dataset.optIdx)] = e.target.value; syncCreateButton(); });
+        el.addEventListener("input", e => { draftOptions[Number(el.dataset.optIdx)] = e.target.value; syncCreateButton(); });
       });
       root.querySelectorAll("button[data-remove-idx]").forEach(el => {
         el.addEventListener("click", () => {
@@ -480,7 +494,7 @@ export const CLIENT_SCRIPT = `
           <div class="title-bar">
             <img class="app-icon" src="/favicon.svg" alt="Atelier Folio" width="28" height="28">
             <h1>\${esc(pollData.title)}</h1>
-            \${!confirmedOpt ? \`<button type="button" class="button button-small" id="send-btn" \${saving ? "disabled" : ""}>\${esc(saving ? T.sending : T.sendBtn)}</button>\` : ""}
+            \${!confirmedOpt ? \`<button type="button" class="button button-small" id="send-btn" \${saving || !voterName.trim() ? "disabled" : ""}>\${esc(saving ? T.sending : T.sendBtn)}</button>\` : ""}
           </div>
           <div class="sheet-body">
             <dl class="meta">
@@ -592,7 +606,11 @@ export const CLIENT_SCRIPT = `
         if (confirmedOpt) downloadIcs(pollData, confirmedOpt);
       });
 
-      document.getElementById("voter-name")?.addEventListener("input", e => { voterName = e.target.value; });
+      document.getElementById("voter-name")?.addEventListener("input", e => {
+        voterName = e.target.value;
+        const btn = document.getElementById("send-btn");
+        if (btn) btn.disabled = saving || !voterName.trim();
+      });
 
       root.querySelectorAll("button[data-opt-id]").forEach(btn => {
         btn.addEventListener("click", () => {
