@@ -143,13 +143,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Work Days"
+            "value" : "Working Days"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jours ouvrés"
+            "value" : "Jours travaillés"
           }
         },
         "it" : {
@@ -1858,13 +1858,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Work days follow your Work Week settings."
+            "value" : "Working days follow your Working Week settings."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les jours ouvrés suivent vos réglages de Semaine de travail."
+            "value" : "Les jours travaillés suivent vos réglages de Semaine de travail."
           }
         },
         "it" : {
