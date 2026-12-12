@@ -69,13 +69,13 @@ struct PollResponsesMatrixCard: View {
 
                 if rows.isEmpty {
                     Text(verbatim: "No replies")
-                        .font(.subheadline)
+                        .font(.body)
                         .foregroundStyle(.secondary)
                         .frame(height: rowHeight, alignment: .leading)
                 } else {
                     ForEach(rows) { row in
                         Text(row.name)
-                            .font(.subheadline)
+                            .font(.body)
                             .lineLimit(1)
                             .frame(height: rowHeight, alignment: .leading)
                     }
@@ -85,13 +85,13 @@ struct PollResponsesMatrixCard: View {
                     .padding(.vertical, 4)
 
                 Text(verbatim: Locale.current.language.languageCode == .japanese ? "合計" : "Yes")
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(.secondary)
                     .frame(height: rowHeight, alignment: .leading)
 
                 if onConfirmOption != nil {
                     Text(verbatim: Locale.current.language.languageCode == .japanese ? "確定" : "Pick")
-                        .font(.footnote)
+                        .font(.body)
                         .foregroundStyle(.secondary)
                         .frame(height: actionRowHeight, alignment: .leading)
                 }
@@ -148,7 +148,7 @@ struct PollResponsesMatrixCard: View {
                     let count = totals.indices.contains(index) ? totals[index] : 0
                     let isBest = index == bestOptionIndex
                     Text(count, format: .number)
-                        .font(.footnote.monospacedDigit().weight(isBest ? .bold : .regular))
+                        .font(.body.monospacedDigit().weight(isBest ? .semibold : .regular))
                         .foregroundStyle(isBest ? Color.accentColor : .secondary)
                         .frame(width: columnWidth, height: rowHeight)
                 }
