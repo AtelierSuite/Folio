@@ -88,6 +88,24 @@ extension NotesLibrary {
         }
     }
 
+    func handleNotesDidChange(from previousNotes: [NoteFile]) {
+        guard indexLocation != nil else {
+            if !noteLinks.isEmpty { noteLinks = [:] }
+            if linkedNotes != LinkedNoteIndex() { linkedNotes = LinkedNoteIndex() }
+            return
+        }
+        let previousPaths = Set(previousNotes.map(\.relativePath))
+        let currentPaths = Set(notes.map(\.relativePath))
+        if previousPaths != currentPaths {
+            updateLinkedNotes()
+            return
+        }
+        let rebuilt = buildLinkedNoteIndex(from: noteLinks)
+        if rebuilt != linkedNotes {
+            linkedNotes = rebuilt
+        }
+    }
+
     /// Links come from the index and are matched to the listed notes; nothing is read from the notes themselves.
     func updateLinkedNotes() {
         guard let location = indexLocation else {
@@ -96,14 +114,18 @@ extension NotesLibrary {
             return
         }
         let links = Dictionary(grouping: index.links(in: location), by: \.notePath)
+        noteLinks = links
+        linkedNotes = buildLinkedNoteIndex(from: links)
+    }
+
+    private func buildLinkedNoteIndex(from links: [String: [NoteLink]]) -> LinkedNoteIndex {
         let files = Dictionary(notes.map { ($0.relativePath, $0) }, uniquingKeysWith: { first, _ in first })
         let linked = links.values.joined().compactMap { link in
             files[link.notePath].map { LinkedNote(file: $0, eventKey: link.event.eventKey, dayKey: link.event.dayKey) }
         }
         let daily = notes.filter { DailyNoteNaming.dayKey(ofRelativePath: $0.relativePath) != nil }
             .map { LinkedNote(file: $0) }
-        noteLinks = links
-        linkedNotes = LinkedNoteIndex(notes: daily + linked)
+        return LinkedNoteIndex(notes: daily + linked)
     }
 }
 

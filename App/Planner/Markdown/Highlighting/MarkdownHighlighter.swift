@@ -12,6 +12,25 @@ public struct MarkdownHighlighter {
         return highlighter.highlights
     }
 
+    public static func highlights(in text: String, lineRange: NSRange) -> [MarkdownHighlight] {
+        let nsText = text as NSString
+        let clampedLocation = min(max(lineRange.location, 0), nsText.length)
+        let clampedLength = min(max(lineRange.length, 0), nsText.length - clampedLocation)
+        var highlighter = MarkdownHighlighter(source: text, text: nsText)
+        highlighter.scanLines(in: NSRange(location: clampedLocation, length: clampedLength))
+        return highlighter.highlights
+    }
+
+    public static func containsBlockDelimiter(_ text: String) -> Bool {
+        for rawLine in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
+            let trimmed = rawLine.trimmingCharacters(in: .whitespaces)
+            if trimmed == "---" || trimmed == "..." || Self.fence(of: trimmed) != nil {
+                return true
+            }
+        }
+        return false
+    }
+
     mutating func add(_ kind: MarkdownHighlight.Kind, _ range: NSRange) {
         guard range.length > 0 else { return }
         highlights.append(MarkdownHighlight(kind, range))
@@ -55,13 +74,25 @@ public struct MarkdownHighlighter {
         return 0
     }
 
+    private mutating func scanLines(in range: NSRange) {
+        let lines = lineRanges(in: range)
+        for line in lines {
+            scanLine(line)
+        }
+    }
+
     private func lineRanges() -> [NSRange] {
+        lineRanges(in: NSRange(location: 0, length: text.length))
+    }
+
+    private func lineRanges(in range: NSRange) -> [NSRange] {
         var ranges: [NSRange] = []
-        var location = 0
-        while location <= text.length {
-            let remaining = NSRange(location: location, length: text.length - location)
+        let limit = NSMaxRange(range)
+        var location = range.location
+        while location <= limit {
+            let remaining = NSRange(location: location, length: limit - location)
             let newline = text.range(of: "\n", range: remaining)
-            let end = newline.location == NSNotFound ? text.length : newline.location
+            let end = newline.location == NSNotFound ? limit : newline.location
             var lineRange = NSRange(location: location, length: end - location)
             if lineRange.length > 0, text.character(at: NSMaxRange(lineRange) - 1) == 13 {
                 lineRange.length -= 1
@@ -69,6 +100,9 @@ public struct MarkdownHighlighter {
             ranges.append(lineRange)
             guard newline.location != NSNotFound else { break }
             location = end + 1
+            if location == limit, range.location + range.length < text.length {
+                break
+            }
         }
         return ranges
     }

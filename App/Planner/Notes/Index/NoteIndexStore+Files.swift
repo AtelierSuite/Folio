@@ -30,7 +30,12 @@ extension NoteIndexStore {
 
     public func recordFiles(_ updates: [String: NoteFileState], in location: String) {
         guard !updates.isEmpty else { return }
-        let existing = Dictionary(grouping: fileRecords(in: location), by: \.relativePath)
+        let existing: [String: [NoteFileRecord]]
+        if updates.count == 1, let singlePath = updates.keys.first {
+            existing = [singlePath: fileRecords(forPath: singlePath, in: location)]
+        } else {
+            existing = Dictionary(grouping: fileRecords(in: location), by: \.relativePath)
+        }
         for (path, state) in updates {
             let records = existing[path] ?? []
             if let record = records.first {
@@ -60,5 +65,11 @@ extension NoteIndexStore {
 
     private func fileRecords(in location: String) -> [NoteFileRecord] {
         (try? context.fetch(FetchDescriptor<NoteFileRecord>(predicate: #Predicate { $0.location == location }))) ?? []
+    }
+
+    private func fileRecords(forPath path: String, in location: String) -> [NoteFileRecord] {
+        (try? context.fetch(FetchDescriptor<NoteFileRecord>(
+            predicate: #Predicate { $0.location == location && $0.relativePath == path }
+        ))) ?? []
     }
 }

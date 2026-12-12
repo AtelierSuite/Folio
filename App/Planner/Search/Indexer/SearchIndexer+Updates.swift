@@ -5,10 +5,19 @@ extension SearchIndexer {
     /// the events and reminders that differ from the index are re-tokenized.
     public func reindexCalendar() async {
         guard isActive else { return }
-        await perform { [source, catalog, indexedInterval] in
-            let documents = await Self.buildCalendarDocuments(source: source, interval: indexedInterval)
-            await catalog.replaceCalendarItems(with: documents)
-        }
+        calendarReindexGeneration += 1
+        let generation = calendarReindexGeneration
+        await perform(
+            shouldRun: { [weak self] in
+                guard let self else { return false }
+                return self.calendarReindexGeneration == generation
+            },
+            work: { [source, catalog, indexedInterval] in
+                let documents = await Self.buildCalendarDocuments(source: source, interval: indexedInterval)
+                guard !Task.isCancelled else { return }
+                await catalog.replaceCalendarItems(with: documents)
+            }
+        )
     }
 
     @concurrent
@@ -25,11 +34,11 @@ extension SearchIndexer {
     /// Only notes that are new or modified since they were last indexed are read again.
     public func updateNotes(_ files: [NoteFile]) async {
         guard isActive else { return }
-        await perform { [catalog] in
+        await perform(work: { [catalog] in
             let changedFiles = await catalog.notesNeedingIndexing(in: files)
             let documents = await Self.readDocuments(for: changedFiles)
             await catalog.replaceNotes(listed: files, indexing: documents)
-        }
+        })
     }
 
     @concurrent

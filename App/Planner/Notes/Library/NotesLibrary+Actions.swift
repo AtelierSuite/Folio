@@ -7,8 +7,35 @@ extension NotesLibrary {
 
     public func save(_ text: String, over note: Note) async throws -> NoteSaveResult {
         let result = try await requireStore().save(text, over: note)
-        scheduleRefresh()
+        switch result {
+        case .saved(let savedNote):
+            patchSavedNote(savedNote)
+        case .conflict:
+            scheduleRefresh()
+        }
         return result
+    }
+
+    private func patchSavedNote(_ savedNote: Note) {
+        guard let existingIndex = notes.firstIndex(where: { $0.url == savedNote.url }) else {
+            scheduleRefresh()
+            return
+        }
+        let existing = notes[existingIndex]
+        let updated = NoteFile(
+            url: existing.url,
+            relativePath: existing.relativePath,
+            modifiedDate: savedNote.modifiedDate,
+            createdDate: existing.createdDate,
+            isDownloaded: true,
+            hasUnresolvedConflicts: existing.hasUnresolvedConflicts
+        )
+        var updatedNotes = notes
+        updatedNotes[existingIndex] = updated
+        updatedNotes.sort { $0.modifiedDate > $1.modifiedDate }
+        notes = updatedNotes
+        scheduleIndexing()
+        scheduleFileIndexing()
     }
 
     public func createNote(titled title: String, text: String = "") async throws -> Note {

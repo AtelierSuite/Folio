@@ -62,4 +62,18 @@ struct MarkdownHighlighterTests {
         let text = "😀 **太字**"
         #expect(highlighted(text, as: .bold) == ["**太字**"])
     }
+
+    @Test func highlightsSingleLineRangeMatchingFullScan() {
+        let text = "# Heading\n- **bold** item\nPlain line"
+        let nsText = text as NSString
+        let secondLine = nsText.paragraphRange(for: NSRange(location: 12, length: 0))
+        let partial = MarkdownHighlighter.highlights(in: text, lineRange: secondLine)
+        let fullInLine = MarkdownHighlighter.highlights(in: text).filter {
+            NSIntersectionRange($0.range, secondLine).length > 0
+        }
+        #expect(partial == fullInLine)
+        #expect(MarkdownHighlighter.containsBlockDelimiter("```swift\ncode"))
+        #expect(MarkdownHighlighter.containsBlockDelimiter("---"))
+        #expect(!MarkdownHighlighter.containsBlockDelimiter("- **bold** item"))
+    }
 }

@@ -76,7 +76,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         _strip = State(initialValue: strip)
         _position = State(initialValue: ScrollPosition(id: page, anchor: .leading))
         _settledPage = State(initialValue: page)
-        _stripLayout = State(initialValue: TimelineLayoutEngine(days: strip.days).layout([]))
+        _stripLayout = State(initialValue: TimelineLayout(days: strip.days, timedPlacements: [], allDayPlacements: []))
         _zoom = State(initialValue: TimelineZoomController(storageKey: TimelineSettings.zoomKey(for: zoomScope)))
     }
 

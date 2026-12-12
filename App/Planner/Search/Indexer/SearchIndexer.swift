@@ -19,6 +19,7 @@ public final class SearchIndexer {
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private var lastWork: Task<Void, Never>?
     @ObservationIgnored private var pendingWorkCount = 0
+    @ObservationIgnored var calendarReindexGeneration = 0
 
     public init(
         source: any CalendarDataSource = EventKitDataSource.shared,
@@ -62,18 +63,30 @@ public final class SearchIndexer {
     }
 
     /// Runs index updates one after another, so a slow fetch can't overwrite a newer one.
-    func perform(_ work: @escaping @Sendable () async -> Void) async {
+    func perform(
+        shouldRun: @escaping @MainActor () -> Bool = { true },
+        work: @escaping @Sendable () async -> Void
+    ) async {
         let previous = lastWork
         let task = Task {
             await previous?.value
+            guard !Task.isCancelled else { return }
+            let canRun = await MainActor.run { shouldRun() }
+            guard canRun, !Task.isCancelled else { return }
             await work()
         }
         lastWork = task
         pendingWorkCount += 1
         isIndexing = true
-        await task.value
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
+        }
         pendingWorkCount -= 1
         isIndexing = pendingWorkCount > 0
-        revision += 1
+        if !Task.isCancelled {
+            revision += 1
+        }
     }
 }

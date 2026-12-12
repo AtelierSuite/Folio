@@ -104,4 +104,20 @@ struct CalendarStoreInvitationTests {
         store.setVisible(false, for: Fixtures.plannerCalendar("work"))
         #expect(await store.pendingInvitations(from: Fixtures.date(2026, 10, 29)).map(\.title) == ["pending"])
     }
+
+    @Test func invitationLookaheadCachesPerEventKitRevision() async throws {
+        let source = makeSource()
+        let store = makeStore(source: source, defaults: try makeDefaults())
+        let start = Fixtures.date(2026, 10, 29)
+
+        _ = await store.pendingInvitations(from: start)
+        _ = await store.hiddenInvitations(from: start)
+        store.setVisible(false, for: Fixtures.plannerCalendar("work"))
+        _ = await store.pendingInvitations(from: start)
+        #expect(source.eventFetchIntervals.count == 1)
+
+        await store.handleExternalChange()
+        _ = await store.pendingInvitations(from: start)
+        #expect(source.eventFetchIntervals.count == 2)
+    }
 }

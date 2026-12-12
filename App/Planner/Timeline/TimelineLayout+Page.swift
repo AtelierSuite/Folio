@@ -7,12 +7,14 @@ extension TimelineLayout {
     public func page(_ dayRange: Range<Int>) -> TimelineLayout {
         let range = dayRange.clamped(to: 0..<days.count)
         let pageDays = TimelineDays(intervals: Array(days.intervals[range]), calendar: days.calendar)
-        let timed = timedPlacements
-            .filter { range.contains($0.dayIndex) }
-            .map { $0.movedToDay($0.dayIndex - range.lowerBound) }
-        let shownAllDay = allDayPlacements.filter {
-            $0.firstDayIndex < range.upperBound && $0.lastDayIndex >= range.lowerBound
+        var timed: [TimelineTimedPlacement] = []
+        for dayIndex in range {
+            let shiftedDay = dayIndex - range.lowerBound
+            for placement in timedByDay[dayIndex] {
+                timed.append(placement.movedToDay(shiftedDay))
+            }
         }
+        let shownAllDay = allDayPlacements(overlapping: range)
         let clipped = shownAllDay.map { placement in
             TimelineLaneSolver.Item(
                 firstDayIndex: max(placement.firstDayIndex, range.lowerBound) - range.lowerBound,
@@ -38,17 +40,30 @@ extension TimelineLayout {
     public func allDayLaneCount(in dayRange: Range<Int>) -> Int {
         let range = dayRange.clamped(to: 0..<days.count)
         guard !range.isEmpty else { return 0 }
-        let clipped = allDayPlacements.compactMap { placement -> TimelineLaneSolver.Item? in
-            guard placement.firstDayIndex < range.upperBound && placement.lastDayIndex >= range.lowerBound else {
-                return nil
-            }
-            return TimelineLaneSolver.Item(
+        let shownAllDay = allDayPlacements(overlapping: range)
+        guard !shownAllDay.isEmpty else { return 0 }
+        let clipped = shownAllDay.map { placement in
+            TimelineLaneSolver.Item(
                 firstDayIndex: max(placement.firstDayIndex, range.lowerBound) - range.lowerBound,
                 lastDayIndex: min(placement.lastDayIndex, range.upperBound - 1) - range.lowerBound
             )
         }
-        guard !clipped.isEmpty else { return 0 }
         return (TimelineLaneSolver.lanes(for: clipped).max() ?? -1) + 1
+    }
+
+    private func allDayPlacements(overlapping range: Range<Int>) -> [TimelineAllDayPlacement] {
+        guard !range.isEmpty else { return [] }
+        if range.count == 1 {
+            return allDayIndicesByDay[range.lowerBound].map { allDayPlacements[$0] }
+        }
+        var seen = Set<Int>()
+        var result: [TimelineAllDayPlacement] = []
+        for dayIndex in range {
+            for placementIndex in allDayIndicesByDay[dayIndex] where seen.insert(placementIndex).inserted {
+                result.append(allDayPlacements[placementIndex])
+            }
+        }
+        return result
     }
 }
 

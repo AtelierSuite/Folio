@@ -28,7 +28,7 @@ extension NotesLibrary {
         let trashPrefix = "\(NoteFileStore.trashFolderName)/"
         let listed = notes.map { ListedNote(path: $0.relativePath, file: $0, isTrashed: false) }
             + trashedNotes.map { ListedNote(path: trashPrefix + $0.relativePath, file: $0, isTrashed: true) }
-        let states = index.fileStates(in: location)
+        var states = index.fileStates(in: location)
         var updates: [String: NoteFileState] = [:]
         for note in listed {
             if let state = states[note.path], state.modifiedDate == note.file.modifiedDate,
@@ -38,20 +38,27 @@ extension NotesLibrary {
             guard !Task.isCancelled, let read = await store.readIfDownloaded(note.file) else { continue }
             let referencedNames = await Self.referencedNames(in: read.text)
             guard !Task.isCancelled else { return }
-            updates[note.path] = NoteFileState(
+            let newState = NoteFileState(
                 modifiedDate: read.modifiedDate,
                 isTrashed: note.isTrashed,
                 referencedNames: referencedNames
             )
+            updates[note.path] = newState
+            states[note.path] = newState
         }
-        index.recordFiles(updates, in: location)
-        index.keepFiles(Set(listed.map(\.path)), in: location)
-        let updatedStates = index.fileStates(in: location)
+        if !updates.isEmpty {
+            index.recordFiles(updates, in: location)
+        }
+        let listedPaths = Set(listed.map(\.path))
+        if states.keys.contains(where: { !listedPaths.contains($0) }) {
+            index.keepFiles(listedPaths, in: location)
+            states = states.filter { listedPaths.contains($0.key) }
+        }
         let isComplete = listed.allSatisfy { note in
-            note.file.isDownloaded && updatedStates[note.path] != nil
+            note.file.isDownloaded && states[note.path] != nil
         }
         if isComplete {
-            await removeUnusedAssets(in: store, location: location, now: now)
+            await removeUnusedAssets(in: store, location: location, states: states, now: now)
         }
     }
 
@@ -60,8 +67,13 @@ extension NotesLibrary {
         MarkdownFileNames.names(in: text).sorted()
     }
 
-    private func removeUnusedAssets(in store: NoteFileStore, location: String, now: Date) async {
-        let used = Set(index.fileStates(in: location).values.flatMap(\.referencedNames))
+    private func removeUnusedAssets(
+        in store: NoteFileStore,
+        location: String,
+        states: [String: NoteFileState],
+        now: Date
+    ) async {
+        let used = Set(states.values.flatMap(\.referencedNames))
         let prefix = "asset:\(location)/"
         var unusedKeys = Set<String>()
         for name in await store.assetFileNames() where !used.contains(name.lowercased()) {

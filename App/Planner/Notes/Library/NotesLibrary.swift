@@ -7,7 +7,7 @@ public final class NotesLibrary {
     public internal(set) var mode: NotesStorageMode
     public internal(set) var status = NotesLibraryStatus.loading
     public internal(set) var notes: [NoteFile] = [] {
-        didSet { updateLinkedNotes() }
+        didSet { handleNotesDidChange(from: oldValue) }
     }
     public internal(set) var linkedNotes = LinkedNoteIndex()
     public internal(set) var noteLinks: [String: [NoteLink]] = [:]
@@ -147,18 +147,23 @@ public final class NotesLibrary {
                 self?.receiveQueryResults(files)
             }
         } else {
-            folderPresenter = NotesFolderPresenter(url: store.rootURL) { [weak self] in
+            let presenter = NotesFolderPresenter(url: store.rootURL) { [weak self] in
                 Task { @MainActor in
                     self?.scheduleRefresh()
                 }
             }
+            folderPresenter = presenter
+            FileCoordination.setActivePresenter(presenter)
         }
     }
 
     private func stopMonitoring() {
         metadataQuery?.stop()
         metadataQuery = nil
-        folderPresenter?.stop()
+        if let folderPresenter {
+            FileCoordination.setActivePresenter(nil)
+            folderPresenter.stop()
+        }
         folderPresenter = nil
     }
 

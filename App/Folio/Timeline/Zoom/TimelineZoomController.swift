@@ -8,17 +8,29 @@ final class TimelineZoomController {
     @ObservationIgnored private let zoom = TimelineZoom()
     @ObservationIgnored private let storageKey: String?
     @ObservationIgnored private let defaults: UserDefaults
-    private(set) var level: TimelineZoomLevel
+    @ObservationIgnored private var loadedInitialLevel: TimelineZoomLevel?
+    private var storedLevel: TimelineZoomLevel?
     private(set) var fittingHourHeight: CGFloat?
     var isPinching = false
 
     init(storageKey: String?, defaults: UserDefaults = .standard) {
         self.storageKey = storageKey
         self.defaults = defaults
+    }
+
+    var level: TimelineZoomLevel {
+        if let storedLevel {
+            return storedLevel
+        }
+        if let loadedInitialLevel {
+            return loadedInitialLevel
+        }
         let storedValue = storageKey.flatMap { key in
             defaults.object(forKey: key).map { _ in defaults.double(forKey: key) }
         }
-        level = storedValue.map(TimelineZoomLevel.init(storedValue:)) ?? .hourHeight(TimelineZoom().defaultHourHeight)
+        let resolved = storedValue.map(TimelineZoomLevel.init(storedValue:)) ?? .hourHeight(zoom.defaultHourHeight)
+        loadedInitialLevel = resolved
+        return resolved
     }
 
     var hourHeight: CGFloat {
@@ -72,7 +84,7 @@ final class TimelineZoomController {
 
     private func store(_ newLevel: TimelineZoomLevel, persist: Bool = true) {
         if newLevel != level {
-            level = newLevel
+            storedLevel = newLevel
         }
         if persist, let storageKey {
             defaults.set(newLevel.storedValue, forKey: storageKey)

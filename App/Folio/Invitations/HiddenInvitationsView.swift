@@ -19,7 +19,7 @@ struct HiddenInvitationsView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .task(id: store.contentRevision) {
+        .task(id: store.invitationRevision) {
             let hiddenInvitations = await store.hiddenInvitations()
             invitations = hiddenInvitations
             if hiddenInvitations.isEmpty {

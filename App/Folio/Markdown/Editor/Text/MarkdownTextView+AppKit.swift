@@ -190,6 +190,17 @@ final class MarkdownNSTextView: NSTextView, MarkdownTextHost {
 }
 
 extension MarkdownTextCoordinator: NSTextViewDelegate {
+    func textView(
+        _ textView: NSTextView,
+        shouldChangeTextIn affectedCharRange: NSRange,
+        replacementString: String?
+    ) -> Bool {
+        if let replacementString, !textView.hasMarkedText() {
+            recordEdit(range: affectedCharRange, replacementLength: (replacementString as NSString).length)
+        }
+        return true
+    }
+
     func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
         guard commandSelector == #selector(NSResponder.insertNewline(_:)), !textView.hasMarkedText() else {
             return false

@@ -41,6 +41,7 @@ public final class CalendarStore {
     @ObservationIgnored var systemDefaultEventCalendarIdentifier: String?
     @ObservationIgnored var systemDefaultReminderListIdentifier: String?
     @ObservationIgnored private var calendarLoadGeneration = 0
+    @ObservationIgnored var cachedInvitationLookahead: InvitationLookaheadCache?
 
     public init(
         source: any CalendarDataSource = EventKitDataSource.shared,
@@ -69,6 +70,16 @@ public final class CalendarStore {
         chosenEventCalendarIdentifier = visibilityStorage.defaultEventCalendarIdentifier
         chosenReminderListIdentifier = visibilityStorage.defaultReminderListIdentifier
         focusFilter = focusFilterStorage.activeFilter
+    }
+
+    public var widgetRevision: WidgetRevision {
+        WidgetRevision(
+            eventKitRevision: eventKitRevision,
+            hiddenCalendarIdentifiers: hiddenCalendarIdentifiers,
+            hidesDeclinedEvents: hidesDeclinedEvents,
+            overdueReminderPolicy: overdueReminderPolicy,
+            focusFilter: focusFilter
+        )
     }
 
     public func loadCalendarsIfNeeded() async {
@@ -130,6 +141,20 @@ public final class CalendarStore {
         if reminderLists != loaded.reminders {
             reminderLists = loaded.reminders
         }
+    }
+
+    public struct WidgetRevision: Equatable, Sendable {
+        let eventKitRevision: Int
+        let hiddenCalendarIdentifiers: Set<String>
+        let hidesDeclinedEvents: Bool
+        let overdueReminderPolicy: OverdueReminderPolicy
+        let focusFilter: FocusFilter
+    }
+
+    struct InvitationLookaheadCache {
+        let revision: Int
+        let referenceStart: Date
+        let events: [CalendarEvent]
     }
 
     private struct LoadedCalendars: Sendable {
