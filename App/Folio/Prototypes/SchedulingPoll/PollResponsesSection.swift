@@ -10,10 +10,19 @@ struct PollResponsesSection: View {
                 Text(verbatim: "No responses yet.")
                     .foregroundStyle(.secondary)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    responsesGrid
-                        .padding(.vertical, 4)
-                }
+                PollResponsesMatrixView(
+                    optionCount: poll.holds.count,
+                    bestOptionIndex: poll.holds.firstIndex { $0.id == poll.bestHoldID },
+                    rows: poll.respondents.map { respondent in
+                        PollResponseMatrixRow(
+                            id: respondent.id.uuidString,
+                            name: respondent.name,
+                            answers: poll.holds.map { respondent.answers[$0.id] }
+                        )
+                    },
+                    totals: poll.holds.map { poll.count(of: .available, for: $0) }
+                )
+                .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 0))
             }
             Button(action: onAddResponse) {
                 Label { Text(verbatim: "Add Response") } icon: { Image(systemName: "plus") }
@@ -22,43 +31,84 @@ struct PollResponsesSection: View {
             Text(verbatim: "Responses")
         }
     }
+}
 
-    private var responsesGrid: some View {
-        Grid(horizontalSpacing: 14, verticalSpacing: 10) {
-            GridRow {
-                Color.clear.frame(width: 80, height: 1).gridCellUnsizedAxes([.vertical])
-                ForEach(poll.holds) { hold in
-                    Text(hold.startDate.formatted(.dateTime.month(.defaultDigits).day()))
-                        .font(.footnote.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(hold.id == poll.bestHoldID ? Color.accentColor : .secondary)
-                        .frame(minWidth: 48)
+struct PollResponseMatrixRow: Identifiable {
+    let id: String
+    let name: String
+    let answers: [PollAnswer?]
+}
+
+struct PollResponsesMatrixView: View {
+    let optionCount: Int
+    let bestOptionIndex: Int?
+    let rows: [PollResponseMatrixRow]
+    let totals: [Int]?
+
+    private let rowHeight: CGFloat = 30
+    private let columnWidth: CGFloat = 44
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                Color.clear
+                    .frame(height: rowHeight)
+                ForEach(rows) { row in
+                    Text(row.name)
+                        .font(.subheadline)
+                        .lineLimit(1)
+                        .frame(height: rowHeight, alignment: .leading)
+                }
+                if totals != nil {
+                    Divider()
+                        .padding(.vertical, 4)
+                    Text(verbatim: Locale.current.language.languageCode == .japanese ? "合計" : "Yes")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .frame(height: rowHeight, alignment: .leading)
                 }
             }
-            ForEach(poll.respondents) { respondent in
-                GridRow {
-                    Text(respondent.name)
-                        .lineLimit(1)
-                        .frame(minWidth: 80, alignment: .leading)
-                        .gridColumnAlignment(.leading)
-                    ForEach(poll.holds) { hold in
-                        PollAnswerBadge(answer: respondent.answers[hold.id])
-                            .frame(minWidth: 44)
+            .frame(width: 84, alignment: .leading)
+            .padding(.trailing, 8)
+
+            Divider()
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 4) {
+                        ForEach(0..<optionCount, id: \.self) { index in
+                            Text(verbatim: "\(index + 1)")
+                                .font(.footnote.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(index == bestOptionIndex ? Color.accentColor : .secondary)
+                                .frame(width: columnWidth, height: rowHeight)
+                        }
+                    }
+                    ForEach(rows) { row in
+                        HStack(spacing: 4) {
+                            ForEach(0..<optionCount, id: \.self) { index in
+                                let answer = row.answers.indices.contains(index) ? row.answers[index] : nil
+                                PollAnswerBadge(answer: answer)
+                                    .frame(width: columnWidth, height: rowHeight)
+                            }
+                        }
+                    }
+                    if let totals {
+                        Divider()
+                            .padding(.vertical, 4)
+                        HStack(spacing: 4) {
+                            ForEach(0..<optionCount, id: \.self) { index in
+                                let count = totals.indices.contains(index) ? totals[index] : 0
+                                let isBest = index == bestOptionIndex
+                                Text(count, format: .number)
+                                    .font(.footnote.monospacedDigit().weight(isBest ? .bold : .regular))
+                                    .foregroundStyle(isBest ? Color.accentColor : .secondary)
+                                    .frame(width: columnWidth, height: rowHeight)
+                            }
+                        }
                     }
                 }
-            }
-            Divider()
-            GridRow {
-                Text(verbatim: Locale.current.language.languageCode == .japanese ? "合計" : "Yes")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(minWidth: 80, alignment: .leading)
-                    .gridColumnAlignment(.leading)
-                ForEach(poll.holds) { hold in
-                    Text(poll.count(of: .available, for: hold), format: .number)
-                        .font(.footnote.monospacedDigit().weight(hold.id == poll.bestHoldID ? .bold : .regular))
-                        .foregroundStyle(hold.id == poll.bestHoldID ? Color.accentColor : .secondary)
-                        .frame(minWidth: 44)
-                }
+                .padding(.leading, 8)
+                .padding(.trailing, 16)
             }
         }
     }

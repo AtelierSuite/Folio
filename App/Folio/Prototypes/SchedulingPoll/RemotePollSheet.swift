@@ -88,8 +88,12 @@ struct RemotePollSheet: View {
 
     private func optionsSection(for poll: DecryptedRemotePoll) -> some View {
         Section {
-            ForEach(poll.payload.options) { option in
-                HStack {
+            ForEach(Array(poll.payload.options.enumerated()), id: \.element.id) { index, option in
+                HStack(spacing: 10) {
+                    Text(verbatim: "\(index + 1)")
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(.tertiary)
+                        .frame(width: 18, alignment: .leading)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(option.startDate.formatted(.dateTime.weekday(.abbreviated).month().day()))
                         Text(timeRange(for: option, duration: poll.payload.duration))
@@ -126,32 +130,19 @@ struct RemotePollSheet: View {
 
     private func responsesSection(for poll: DecryptedRemotePoll) -> some View {
         Section {
-            ScrollView(.horizontal, showsIndicators: false) {
-                Grid(horizontalSpacing: 14, verticalSpacing: 10) {
-                    GridRow {
-                        Color.clear.frame(width: 80, height: 1).gridCellUnsizedAxes([.vertical])
-                        ForEach(poll.payload.options) { option in
-                            Text(option.startDate.formatted(.dateTime.month(.defaultDigits).day()))
-                                .font(.footnote.weight(.semibold).monospacedDigit())
-                                .foregroundStyle(.secondary)
-                                .frame(minWidth: 48)
-                        }
-                    }
-                    ForEach(poll.responses) { response in
-                        GridRow {
-                            Text(response.name)
-                                .lineLimit(1)
-                                .frame(minWidth: 80, alignment: .leading)
-                                .gridColumnAlignment(.leading)
-                            ForEach(poll.payload.options) { option in
-                                PollAnswerBadge(answer: response.answers[option.id])
-                                    .frame(minWidth: 44)
-                            }
-                        }
-                    }
-                }
-                .padding(.vertical, 4)
-            }
+            PollResponsesMatrixView(
+                optionCount: poll.payload.options.count,
+                bestOptionIndex: nil,
+                rows: poll.responses.map { response in
+                    PollResponseMatrixRow(
+                        id: response.id,
+                        name: response.name,
+                        answers: poll.payload.options.map { response.answers[$0.id] }
+                    )
+                },
+                totals: poll.payload.options.map { yesCount(for: $0, in: poll) }
+            )
+            .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 0))
         } header: {
             Text(verbatim: "Responses")
         }
