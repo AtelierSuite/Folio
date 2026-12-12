@@ -1,6 +1,21 @@
 import Foundation
+import os
 
 enum FileCoordination {
+    private final class PresenterStorage: @unchecked Sendable {
+        weak var presenter: NotesFolderPresenter?
+    }
+
+    private static let presenterLock = OSAllocatedUnfairLock(initialState: PresenterStorage())
+
+    static var activePresenter: NotesFolderPresenter? {
+        presenterLock.withLock { $0.presenter }
+    }
+
+    static func setActivePresenter(_ presenter: NotesFolderPresenter?) {
+        presenterLock.withLock { $0.presenter = presenter }
+    }
+
     /// For code that can't suspend, such as nested inside another coordination's accessor; async code uses the
     /// forms in `FileCoordination+Async` so waiting on iCloud doesn't hold a thread.
     static func read<Value>(
@@ -10,7 +25,7 @@ enum FileCoordination {
     ) throws -> Value {
         var result: Result<Value, Error>?
         var coordinationError: NSError?
-        NSFileCoordinator(filePresenter: nil).coordinate(
+        NSFileCoordinator(filePresenter: activePresenter).coordinate(
             readingItemAt: url, options: options, error: &coordinationError
         ) { coordinatedURL in
             result = Result { try accessor(coordinatedURL) }
@@ -25,7 +40,7 @@ enum FileCoordination {
     ) throws -> Value {
         var result: Result<Value, Error>?
         var coordinationError: NSError?
-        NSFileCoordinator(filePresenter: nil).coordinate(
+        NSFileCoordinator(filePresenter: activePresenter).coordinate(
             writingItemAt: url, options: options, error: &coordinationError
         ) { coordinatedURL in
             result = Result { try accessor(coordinatedURL) }

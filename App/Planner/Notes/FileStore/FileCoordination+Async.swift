@@ -97,5 +97,5 @@ extension NoteFileStore {
 
 /// `NSFileCoordinator` is thread-safe but not marked `Sendable`; cancelling from another task is documented to work.
 private final class CoordinatorBox: @unchecked Sendable {
-    let value = NSFileCoordinator(filePresenter: nil)
+    let value = NSFileCoordinator(filePresenter: FileCoordination.activePresenter)
 }
