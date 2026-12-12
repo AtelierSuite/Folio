@@ -336,29 +336,35 @@ html, body {
 
 .draft-option-row {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: var(--space-6);
   margin-bottom: var(--space-6);
 }
-.draft-option-row .option-num {
-  align-self: center;
+.draft-option-row .input {
+  flex: 1;
+  height: 34px;
 }
-.draft-option-row .input { flex: 1; }
 .icon-btn {
-  min-width: var(--control-height);
-  aspect-ratio: 1;
+  width: 34px;
+  height: 34px;
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
   border: 1px solid var(--field-edge);
   border-radius: var(--radius-6);
   background: var(--field);
   color: var(--text-2);
   font: inherit;
   font-size: 14px;
+  line-height: 1;
   cursor: default;
   transition: background-color 70ms, color 70ms;
+}
+@media (max-width: 640px) {
+  .draft-option-row .input { height: 40px; }
+  .icon-btn { width: 40px; height: 40px; }
 }
 .icon-btn:hover { background: var(--field-hover); color: var(--text); }
 
