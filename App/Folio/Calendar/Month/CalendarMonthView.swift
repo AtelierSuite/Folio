@@ -80,7 +80,7 @@ struct CalendarMonthView: View {
 
     private func fitRowsToVisibleMonth(animated: Bool) {
         guard let visibleMonth else { return }
-        let weekCount = MonthGrid(containing: visibleMonth, calendar: navigation.calendar).weeks.count
+        let weekCount = MonthGrid.weekCount(containing: visibleMonth, calendar: navigation.calendar)
         guard weekCount != displayedWeekCount else { return }
         withAnimation(animated && !reduceMotion ? .snappy : nil) {
             displayedWeekCount = weekCount

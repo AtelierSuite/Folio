@@ -20,7 +20,7 @@ extension View {
 }
 
 extension Dictionary where Key == String, Value == ReminderItem {
-    init(timelineEntriesFor reminders: [ReminderItem]) {
+    nonisolated init(timelineEntriesFor reminders: [ReminderItem]) {
         self.init(
             reminders.map { (TimelineEntry.reminderIdentifier(for: $0), $0) },
             uniquingKeysWith: { first, _ in first }

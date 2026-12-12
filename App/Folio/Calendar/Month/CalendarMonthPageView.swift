@@ -49,23 +49,49 @@ struct CalendarMonthPageView: View {
             await load()
         }
         .loadsWeather(
-            for: grid.weeks.flatMap(\.days).map(\.interval), calendar: grid.calendar, events: events,
+            for: grid.dayIntervals, calendar: grid.calendar, events: events,
             detail: .daily, into: $weather
         )
     }
 
     private func load() async {
         guard let span = grid.span else { return }
+        let currentGrid = grid
         async let loadedEvents = store.events(in: span)
-        async let loadedReminders = store.reminders(in: span, calendar: grid.calendar)
+        async let loadedReminders = store.reminders(in: span, calendar: currentGrid.calendar)
         let events = await loadedEvents
         let reminders = await loadedReminders
+        guard !Task.isCancelled else { return }
+        let content = await Self.buildPageContent(grid: currentGrid, events: events, reminders: reminders)
+        guard !Task.isCancelled else { return }
         self.events = events
-        eventsByEntryIdentifier = Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        remindersByEntryIdentifier = Dictionary(timelineEntriesFor: reminders)
+        eventsByEntryIdentifier = content.eventsByEntryIdentifier
+        remindersByEntryIdentifier = content.remindersByEntryIdentifier
+        buckets = content.buckets
+    }
+
+    @concurrent
+    private nonisolated static func buildPageContent(
+        grid: MonthGrid,
+        events: [CalendarEvent],
+        reminders: [ReminderItem]
+    ) async -> PageContent {
+        let eventsByEntryIdentifier = Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let remindersByEntryIdentifier = Dictionary(timelineEntriesFor: reminders)
         let entries = EventDuplicateDetector(calendar: grid.calendar).groups(in: events).map(TimelineEntry.init(group:))
             + reminders.compactMap { TimelineEntry(reminder: $0, calendar: grid.calendar) }
-        buckets = MonthDayBuckets(grid: grid, entries: entries)
+        let buckets = MonthDayBuckets(grid: grid, entries: entries)
+        return PageContent(
+            eventsByEntryIdentifier: eventsByEntryIdentifier,
+            remindersByEntryIdentifier: remindersByEntryIdentifier,
+            buckets: buckets
+        )
+    }
+
+    private struct PageContent: Sendable {
+        let eventsByEntryIdentifier: [String: CalendarEvent]
+        let remindersByEntryIdentifier: [String: ReminderItem]
+        let buckets: MonthDayBuckets
     }
 
     private struct LoadKey: Equatable {

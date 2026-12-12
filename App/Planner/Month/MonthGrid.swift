@@ -6,6 +6,7 @@ public struct MonthGrid: Sendable, Equatable {
     public let calendar: Calendar
     public let month: DateInterval
     public let weeks: [MonthWeek]
+    public let dayIntervals: [DateInterval]
 
     public init(containing date: Date, calendar: Calendar) {
         self.calendar = calendar
@@ -20,17 +21,32 @@ public struct MonthGrid: Sendable, Equatable {
         let timelineDays = TimelineDays(
             startingOn: gridStart ?? month.start, count: weekCount * Self.daysPerWeek, calendar: calendar
         )
+        dayIntervals = timelineDays.intervals
         let days = timelineDays.intervals.map { interval in
-            MonthDay(
+            let components = calendar.dateComponents([.year, .month, .day], from: interval.start)
+            let year = components.year ?? 0
+            let monthNumber = components.month ?? 0
+            let dayNumber = components.day ?? 0
+            let identifierDate = String(format: "%04d-%02d-%02d", year, monthNumber, dayNumber)
+            return MonthDay(
                 interval: interval,
-                dayOfMonth: calendar.component(.day, from: interval.start),
-                isInMonth: month.start <= interval.start && interval.start < month.end
+                dayOfMonth: dayNumber,
+                isInMonth: month.start <= interval.start && interval.start < month.end,
+                identifierDate: identifierDate
             )
         }
         weeks = stride(from: 0, to: days.count, by: Self.daysPerWeek).map { offset in
             let weekDays = Array(days[offset..<offset + Self.daysPerWeek])
             return MonthWeek(days: weekDays, weekNumber: Self.isoWeekNumber(of: weekDays, calendar: calendar))
         }
+    }
+
+    public static func weekCount(containing date: Date, calendar: Calendar) -> Int {
+        let month = Self.monthInterval(containing: date, calendar: calendar)
+        let firstWeekday = calendar.component(.weekday, from: month.start)
+        let leadingDayCount = (firstWeekday - calendar.firstWeekday + Self.daysPerWeek) % Self.daysPerWeek
+        let monthDayCount = calendar.range(of: .day, in: .month, for: month.start)?.count ?? 0
+        return (leadingDayCount + monthDayCount + Self.daysPerWeek - 1) / Self.daysPerWeek
     }
 
     public var days: [MonthDay] {
