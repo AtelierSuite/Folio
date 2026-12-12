@@ -9,8 +9,25 @@ struct RemotePollSheet: View {
     @State private var remotePoll: DecryptedRemotePoll?
     @State private var isLoading = true
     @State private var isWritingCalendar = false
+    @State private var optionToAdd: RemotePollOption?
     @State private var errorMessage: String?
     @State private var statusMessage: String?
+
+    private var pageBackground: Color {
+        #if os(iOS)
+        Color(uiColor: .systemGroupedBackground)
+        #else
+        Color(nsColor: .windowBackgroundColor)
+        #endif
+    }
+
+    private var cardBackground: Color {
+        #if os(iOS)
+        Color(uiColor: .secondarySystemGroupedBackground)
+        #else
+        Color(nsColor: .controlBackgroundColor)
+        #endif
+    }
 
     var body: some View {
         NavigationStack {
@@ -36,6 +53,22 @@ struct RemotePollSheet: View {
                     Button(role: .close) { dismiss() }
                 }
             }
+            .alert(
+                Text(verbatim: "Add this time to your calendar?"),
+                isPresented: Binding(get: { optionToAdd != nil }, set: { if !$0 { optionToAdd = nil } }),
+                presenting: optionToAdd
+            ) { option in
+                Button(role: .cancel) {}
+                Button {
+                    if let remotePoll {
+                        Task { await addConfirmedEvent(poll: remotePoll, option: option) }
+                    }
+                } label: {
+                    Text(verbatim: "Add")
+                }
+            } message: { option in
+                Text(option.startDate.formatted(date: .complete, time: .shortened))
+            }
         }
         .task(id: link) {
             await load()
@@ -43,32 +76,33 @@ struct RemotePollSheet: View {
     }
 
     private func content(for poll: DecryptedRemotePoll) -> some View {
-        Form {
-            if let confirmedID = poll.payload.confirmedOptionId,
-               let confirmed = poll.payload.options.first(where: { $0.id == confirmedID }) {
-                confirmedSection(poll: poll, confirmed: confirmed)
-                if !poll.responses.isEmpty {
-                    responsesSection(for: poll)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if let confirmedID = poll.payload.confirmedOptionId,
+                   let confirmed = poll.payload.options.first(where: { $0.id == confirmedID }) {
+                    confirmedSection(poll: poll, confirmed: confirmed)
                 }
-            } else {
-                if !poll.responses.isEmpty {
-                    responsesSection(for: poll)
+
+                responsesSection(for: poll)
+
+                if poll.payload.confirmedOptionId == nil {
+                    holdOptionsSection(for: poll)
                 }
-                optionsSection(for: poll)
-                holdOptionsSection(for: poll)
-            }
-            if let statusMessage {
-                Section {
+
+                if let statusMessage {
                     Text(statusMessage)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
+                        .padding(.horizontal, 32)
                 }
             }
+            .padding(.vertical, 16)
         }
-        .formStyle(.grouped)
+        .background(pageBackground)
     }
 
     private func confirmedSection(poll: DecryptedRemotePoll, confirmed: RemotePollOption) -> some View {
-        Section {
+        VStack(spacing: 0) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: "Confirmed")
@@ -80,38 +114,55 @@ struct RemotePollSheet: View {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+
+            Divider().padding(.leading, 16)
+
             Button {
                 Task { await addConfirmedEvent(poll: poll, option: confirmed) }
             } label: {
                 Label { Text(verbatim: "Add to Calendar") } icon: { Image(systemName: "calendar.badge.plus") }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 13)
+                    .contentShape(.rect)
             }
             .disabled(isWritingCalendar)
         }
+        .background(cardBackground, in: .rect(cornerRadius: 22))
+        .padding(.horizontal, 16)
     }
 
-    private func optionsSection(for poll: DecryptedRemotePoll) -> some View {
-        Section {
-            ForEach(poll.payload.options) { option in
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(option.startDate.formatted(.dateTime.weekday(.abbreviated).month().day()))
-                        Text(timeRange(for: option, duration: poll.payload.duration))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Text(verbatim: "\(yesCount(for: option, in: poll))")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-            }
-        } header: {
-            Text(verbatim: "Options")
+    private func responsesSection(for poll: DecryptedRemotePoll) -> some View {
+        let bestIndex = bestOptionIndex(in: poll)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: "Responses")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 32)
+
+            PollResponsesMatrixCard(
+                optionDates: poll.payload.options.map(\.startDate),
+                bestOptionIndex: bestIndex,
+                rows: poll.responses.map { response in
+                    PollResponseMatrixRow(
+                        id: response.id,
+                        name: response.name,
+                        answers: poll.payload.options.map { response.answers[$0.id] }
+                    )
+                },
+                totals: poll.payload.options.map { yesCount(for: $0, in: poll) },
+                onConfirmOption: poll.payload.confirmedOptionId == nil ? { index in
+                    guard poll.payload.options.indices.contains(index) else { return }
+                    optionToAdd = poll.payload.options[index]
+                } : nil
+            )
         }
     }
 
     private func holdOptionsSection(for poll: DecryptedRemotePoll) -> some View {
-        Section {
+        VStack(alignment: .leading, spacing: 8) {
             Button {
                 Task { await holdAllOptions(poll: poll) }
             } label: {
@@ -120,30 +171,19 @@ struct RemotePollSheet: View {
                 } icon: {
                     Image(systemName: "calendar.badge.plus")
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 13)
+                .contentShape(.rect)
             }
             .disabled(isWritingCalendar)
-        } footer: {
-            Text(verbatim: "Creates tentative holds linked back to this poll via its folio:// URL.")
-        }
-    }
+            .background(cardBackground, in: .rect(cornerRadius: 22))
+            .padding(.horizontal, 16)
 
-    private func responsesSection(for poll: DecryptedRemotePoll) -> some View {
-        Section {
-            PollResponsesMatrixView(
-                optionDates: poll.payload.options.map(\.startDate),
-                bestOptionIndex: nil,
-                rows: poll.responses.map { response in
-                    PollResponseMatrixRow(
-                        id: response.id,
-                        name: response.name,
-                        answers: poll.payload.options.map { response.answers[$0.id] }
-                    )
-                },
-                totals: poll.payload.options.map { yesCount(for: $0, in: poll) }
-            )
-            .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 0))
-        } header: {
-            Text(verbatim: "Responses")
+            Text(verbatim: "Creates tentative holds linked back to this poll via its folio:// URL.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 32)
         }
     }
 
@@ -210,14 +250,31 @@ struct RemotePollSheet: View {
             errorMessage = error.localizedDescription
         }
     }
+}
 
-    private func yesCount(for option: RemotePollOption, in poll: DecryptedRemotePoll) -> Int {
+private extension RemotePollSheet {
+    func yesCount(for option: RemotePollOption, in poll: DecryptedRemotePoll) -> Int {
         poll.responses.filter { $0.answers[option.id] == .available }.count
     }
 
-    private func timeRange(for option: RemotePollOption, duration: TimeInterval) -> String {
-        let startText = option.startDate.formatted(date: .omitted, time: .shortened)
-        let endText = option.startDate.addingTimeInterval(duration).formatted(date: .omitted, time: .shortened)
-        return "\(startText) – \(endText)"
+    func bestOptionIndex(in poll: DecryptedRemotePoll) -> Int? {
+        guard !poll.responses.isEmpty else { return nil }
+        var bestIndex: Int?
+        var bestScore = 0
+        for (index, option) in poll.payload.options.enumerated() {
+            let score = poll.responses.reduce(0) { sum, response in
+                switch response.answers[option.id] {
+                case .available: sum + 2
+                case .maybe: sum + 1
+                case .unavailable: sum - 3
+                case nil: sum
+                }
+            }
+            if score > bestScore {
+                bestScore = score
+                bestIndex = index
+            }
+        }
+        return bestIndex
     }
 }

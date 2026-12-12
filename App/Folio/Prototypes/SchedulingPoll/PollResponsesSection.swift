@@ -1,121 +1,166 @@
 import SwiftUI
 
-struct PollResponsesSection: View {
-    let poll: SchedulingPoll
-    let onAddResponse: () -> Void
-
-    var body: some View {
-        Section {
-            if poll.respondents.isEmpty {
-                Text(verbatim: "No responses yet.")
-                    .foregroundStyle(.secondary)
-            } else {
-                PollResponsesMatrixView(
-                    optionDates: poll.holds.map(\.startDate),
-                    bestOptionIndex: poll.holds.firstIndex { $0.id == poll.bestHoldID },
-                    rows: poll.respondents.map { respondent in
-                        PollResponseMatrixRow(
-                            id: respondent.id.uuidString,
-                            name: respondent.name,
-                            answers: poll.holds.map { respondent.answers[$0.id] }
-                        )
-                    },
-                    totals: poll.holds.map { poll.count(of: .available, for: $0) }
-                )
-                .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 0))
-            }
-            Button(action: onAddResponse) {
-                Label { Text(verbatim: "Add Response") } icon: { Image(systemName: "plus") }
-            }
-        } header: {
-            Text(verbatim: "Responses")
-        }
-    }
-}
-
 struct PollResponseMatrixRow: Identifiable {
     let id: String
     let name: String
     let answers: [PollAnswer?]
 }
 
-struct PollResponsesMatrixView: View {
+struct PollResponsesMatrixCard: View {
     let optionDates: [Date]
     let bestOptionIndex: Int?
     let rows: [PollResponseMatrixRow]
-    let totals: [Int]?
+    let totals: [Int]
+    var onConfirmOption: ((Int) -> Void)?
 
-    private let headerHeight: CGFloat = 34
-    private let rowHeight: CGFloat = 30
-    private let columnWidth: CGFloat = 52
+    private let headerHeight: CGFloat = 36
+    private let rowHeight: CGFloat = 32
+    private let actionRowHeight: CGFloat = 36
+    private let columnWidth: CGFloat = 56
+    private let nameColumnWidth: CGFloat = 88
+
+    private var cardBackground: Color {
+        #if os(iOS)
+        Color(uiColor: .secondarySystemGroupedBackground)
+        #else
+        Color(nsColor: .controlBackgroundColor)
+        #endif
+    }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 0) {
+                frozenLeadingColumn
+                    .background(cardBackground)
+                    .zIndex(1)
+                    .visualEffect { content, proxy in
+                        let minX = proxy.frame(in: .named("pollMatrixScroll")).minX
+                        return content.offset(x: max(0, -minX))
+                    }
+
+                scrollingDateColumns
+            }
+            .padding(.vertical, 12)
+            .background(cardBackground, in: .rect(cornerRadius: 22))
+            .clipShape(.rect(cornerRadius: 22))
+        }
+        .coordinateSpace(name: "pollMatrixScroll")
+        .contentMargins(.horizontal, 16, for: .scrollContent)
+    }
+
+    private var frozenLeadingColumn: some View {
+        HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 Color.clear
                     .frame(height: headerHeight)
-                ForEach(rows) { row in
-                    Text(row.name)
+
+                if rows.isEmpty {
+                    Text(verbatim: "No replies")
                         .font(.subheadline)
-                        .lineLimit(1)
-                        .frame(height: rowHeight, alignment: .leading)
-                }
-                if totals != nil {
-                    Divider()
-                        .padding(.vertical, 4)
-                    Text(verbatim: Locale.current.language.languageCode == .japanese ? "合計" : "Yes")
-                        .font(.footnote)
                         .foregroundStyle(.secondary)
                         .frame(height: rowHeight, alignment: .leading)
+                } else {
+                    ForEach(rows) { row in
+                        Text(row.name)
+                            .font(.subheadline)
+                            .lineLimit(1)
+                            .frame(height: rowHeight, alignment: .leading)
+                    }
+                }
+
+                Divider()
+                    .padding(.vertical, 4)
+
+                Text(verbatim: Locale.current.language.languageCode == .japanese ? "合計" : "Yes")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(height: rowHeight, alignment: .leading)
+
+                if onConfirmOption != nil {
+                    Text(verbatim: Locale.current.language.languageCode == .japanese ? "確定" : "Pick")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .frame(height: actionRowHeight, alignment: .leading)
                 }
             }
-            .frame(width: 84, alignment: .leading)
+            .frame(width: nameColumnWidth, alignment: .leading)
+            .padding(.leading, 16)
             .padding(.trailing, 8)
 
             Divider()
+        }
+    }
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 0) {
+    private var scrollingDateColumns: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 4) {
+                ForEach(Array(optionDates.enumerated()), id: \.offset) { index, date in
+                    let isBest = index == bestOptionIndex
+                    VStack(spacing: 1) {
+                        Text(date.formatted(.dateTime.month(.defaultDigits).day()))
+                        Text(date.formatted(date: .omitted, time: .shortened))
+                    }
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(isBest ? Color.accentColor : .secondary)
+                    .frame(width: columnWidth, height: headerHeight)
+                }
+            }
+
+            if rows.isEmpty {
+                HStack(spacing: 4) {
+                    ForEach(optionDates.indices, id: \.self) { _ in
+                        Text(verbatim: "–")
+                            .font(.footnote)
+                            .foregroundStyle(.tertiary)
+                            .frame(width: columnWidth, height: rowHeight)
+                    }
+                }
+            } else {
+                ForEach(rows) { row in
                     HStack(spacing: 4) {
-                        ForEach(Array(optionDates.enumerated()), id: \.offset) { index, date in
-                            let isBest = index == bestOptionIndex
-                            VStack(spacing: 1) {
-                                Text(date.formatted(.dateTime.month(.defaultDigits).day()))
-                                Text(date.formatted(date: .omitted, time: .shortened))
-                            }
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(isBest ? Color.accentColor : .secondary)
-                            .frame(width: columnWidth, height: headerHeight)
-                        }
-                    }
-                    ForEach(rows) { row in
-                        HStack(spacing: 4) {
-                            ForEach(optionDates.indices, id: \.self) { index in
-                                let answer = row.answers.indices.contains(index) ? row.answers[index] : nil
-                                PollAnswerBadge(answer: answer)
-                                    .frame(width: columnWidth, height: rowHeight)
-                            }
-                        }
-                    }
-                    if let totals {
-                        Divider()
-                            .padding(.vertical, 4)
-                        HStack(spacing: 4) {
-                            ForEach(optionDates.indices, id: \.self) { index in
-                                let count = totals.indices.contains(index) ? totals[index] : 0
-                                let isBest = index == bestOptionIndex
-                                Text(count, format: .number)
-                                    .font(.footnote.monospacedDigit().weight(isBest ? .bold : .regular))
-                                    .foregroundStyle(isBest ? Color.accentColor : .secondary)
-                                    .frame(width: columnWidth, height: rowHeight)
-                            }
+                        ForEach(optionDates.indices, id: \.self) { index in
+                            let answer = row.answers.indices.contains(index) ? row.answers[index] : nil
+                            PollAnswerBadge(answer: answer)
+                                .frame(width: columnWidth, height: rowHeight)
                         }
                     }
                 }
-                .padding(.leading, 8)
-                .padding(.trailing, 16)
+            }
+
+            Divider()
+                .padding(.vertical, 4)
+
+            HStack(spacing: 4) {
+                ForEach(optionDates.indices, id: \.self) { index in
+                    let count = totals.indices.contains(index) ? totals[index] : 0
+                    let isBest = index == bestOptionIndex
+                    Text(count, format: .number)
+                        .font(.footnote.monospacedDigit().weight(isBest ? .bold : .regular))
+                        .foregroundStyle(isBest ? Color.accentColor : .secondary)
+                        .frame(width: columnWidth, height: rowHeight)
+                }
+            }
+
+            if let onConfirmOption {
+                HStack(spacing: 4) {
+                    ForEach(optionDates.indices, id: \.self) { index in
+                        let isBest = index == bestOptionIndex
+                        Button {
+                            onConfirmOption(index)
+                        } label: {
+                            Image(systemName: isBest ? "checkmark.circle.fill" : "checkmark.circle")
+                                .font(.title3)
+                                .foregroundStyle(isBest ? Color.accentColor : .secondary)
+                                .frame(width: columnWidth, height: actionRowHeight)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             }
         }
+        .padding(.leading, 8)
+        .padding(.trailing, 14)
     }
 }
 
