@@ -1183,7 +1183,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The first time you open Folio on these days, it offers to delay the day’s events if you got up too late for the first one. Weekends are the days outside your work week. Public holidays are only known while Show Holidays in Red is on in Calendars."
+            "value": "The first time you open Folio on these days, it offers to delay the day’s events if you got up too late for the first one. Weekends are the days outside your working week. Public holidays are only known while Show Holidays in Red is on in Calendars."
           }
         },
         "fr": {
@@ -1201,7 +1201,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "これらの日に初めてFolioを開いたとき、最初の予定に間に合わない時刻に起きていた場合は、その日の予定を遅らせるか確認します。週末は稼働日以外の日です。祝日は「カレンダー」で「祝日を赤で表示」がオンの場合にのみ判別されます。"
+            "value": "これらの日に初めてFolioを開いたとき、最初の予定に間に合わない時刻に起きていた場合は、その日の予定を遅らせるか確認します。週末は勤務日以外の日です。祝日は「カレンダー」で「祝日を赤で表示」がオンの場合にのみ判別されます。"
           }
         },
         "ko": {
@@ -1827,49 +1827,49 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wochentage"
+            "value": "Arbeitstage"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weekdays"
+            "value": "Working Days"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jours de semaine"
+            "value": "Jours travaillés"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giorni feriali"
+            "value": "Giorni lavorativi"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "平日"
+            "value": "勤務日"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "평일"
+            "value": "근무일"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doordeweekse dagen"
+            "value": "Werkdagen"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ngày trong tuần"
+            "value": "Ngày làm việc"
           }
         },
         "zh-Hans": {
@@ -1881,7 +1881,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "平日"
+            "value": "工作日"
           }
         }
       }
