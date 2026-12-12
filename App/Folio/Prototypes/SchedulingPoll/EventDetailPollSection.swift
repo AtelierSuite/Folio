@@ -7,10 +7,16 @@ struct EventDetailPollSection: View {
 
     @State private var localPoll: SchedulingPoll?
     @State private var remotePoll: DecryptedRemotePoll?
+    @State private var isLoadingRemote = false
     @State private var holdToConfirm: PollHold?
     @State private var isConfirming = false
     @State private var isAddingResponse = false
     @State private var errorMessage: String?
+
+    init(event: CalendarEvent) {
+        self.event = event
+        _localPoll = State(initialValue: SchedulingPollStore.shared.poll(containing: event.reference))
+    }
 
     private var remoteLink: PollLink? {
         localPoll?.remoteLink ?? event.url.flatMap(PollDeepLink.parse)
@@ -22,6 +28,12 @@ struct EventDetailPollSection: View {
                 localPollSections(poll)
             } else if let remotePoll {
                 remotePollSections(remotePoll)
+            } else if remoteLink != nil {
+                Section {
+                    ProgressView()
+                } header: {
+                    Text(verbatim: "Responses")
+                }
             }
         }
         .task(id: event.id) {
