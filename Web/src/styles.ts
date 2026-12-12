@@ -230,7 +230,8 @@ html, body {
 .input, .select {
   display: block;
   width: 100%;
-  padding: 6px 9px;
+  height: 34px;
+  padding: 0 9px;
   border-radius: var(--radius-6);
   border: 1px solid var(--field-edge);
   background: var(--field);
@@ -251,7 +252,7 @@ html, body {
   box-shadow: 0 0 0 2px var(--field-hover);
 }
 @media (max-width: 640px) {
-  .input, .select { font-size: 16px; }
+  .input, .select { font-size: 16px; height: 40px; }
 }
 
 .row-2 {
