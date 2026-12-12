@@ -17,8 +17,8 @@ struct PollResponsesMatrixCard: View {
     private let headerHeight: CGFloat = 36
     private let rowHeight: CGFloat = 32
     private let actionRowHeight: CGFloat = 36
-    private let columnWidth: CGFloat = 62
-    private let nameColumnWidth: CGFloat = 88
+    private let columnWidth: CGFloat = 72
+    private let nameColumnWidth: CGFloat = 84
 
     private var cardBackground: Color {
         #if os(iOS)
@@ -48,6 +48,17 @@ struct PollResponsesMatrixCard: View {
         .coordinateSpace(name: "pollMatrixScroll")
         .scrollIndicators(.visible, axes: .horizontal)
         .contentMargins(.horizontal, inlineInForm ? 0 : 16, for: .scrollContent)
+        .overlay(alignment: .trailing) {
+            if inlineInForm && optionDates.count > 3 {
+                LinearGradient(
+                    colors: [cardBackground.opacity(0), cardBackground],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+                .frame(width: 24)
+                .allowsHitTesting(false)
+            }
+        }
     }
 
     private var frozenLeadingColumn: some View {
