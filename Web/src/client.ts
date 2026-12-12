@@ -43,7 +43,8 @@ export const CLIENT_SCRIPT = `
         addToCalendar: "カレンダーに追加 (.ics)",
         newPoll: "新しく作成",
         getFolio: "Atelier Folio を入手",
-        appStoreSub: "App Storeからダウンロード",
+        appStoreLabelHtml: "App Store<small>からダウンロード</small>",
+        appStoreAria: "App Storeからダウンロード",
         saved: "回答を保存しました。後から変更できます。",
         missingKey: "リンクに復号キーが含まれていません。共有されたリンク全体をもう一度開いてください。",
         expired: "この日程調整は有効期限が切れています。",
@@ -96,7 +97,8 @@ export const CLIENT_SCRIPT = `
         addToCalendar: "Add to Calendar (.ics)",
         newPoll: "New Poll",
         getFolio: "Get Atelier Folio",
-        appStoreSub: "Download on the",
+        appStoreLabelHtml: "<small>Download on the</small>App Store",
+        appStoreAria: "Download on the App Store",
         saved: "Saved. You can update your response anytime.",
         missingKey: "This link is missing its decryption key. Open the full shared link.",
         expired: "This poll has expired.",
@@ -228,18 +230,18 @@ export const CLIENT_SCRIPT = `
 
   function renderFooter(showNewLink) {
     return \`
-      <div class="sheet-footer">
-        <div class="sheet-footer-brand">
+      <footer class="page-footer">
+        <div class="page-footer-brand">
           <span>\${esc(T.getFolio)}</span>
         </div>
-        <div class="sheet-footer-right">
-          \${showNewLink ? \`<a class="sheet-footer-link" href="/">\${esc(T.newPoll)}</a>\` : ""}
-          <a class="app-store-badge" href="\${esc(appStoreUrl)}" target="_blank" rel="noopener" aria-label="Download Atelier Folio on the App Store">
+        <div class="page-footer-right">
+          \${showNewLink ? \`<a class="page-footer-link" href="/">\${esc(T.newPoll)}</a>\` : ""}
+          <a class="app-store-badge" href="\${esc(appStoreUrl)}" target="_blank" rel="noopener" aria-label="\${esc(T.appStoreAria)}">
             \${APPLE_SVG}
-            <span class="app-store-badge-label"><small>\${esc(T.appStoreSub)}</small>App Store</span>
+            <span class="app-store-badge-label">\${T.appStoreLabelHtml}</span>
           </a>
         </div>
-      </div>
+      </footer>
     \`;
   }
 
@@ -306,8 +308,8 @@ export const CLIENT_SCRIPT = `
               \${error ? \`<p class="status-error">\${esc(error)}</p>\` : ""}
             </div>
           </div>
-          \${renderFooter(false)}
         </div>
+        \${renderFooter(false)}
       \`;
 
       document.getElementById("title-input").addEventListener("input", e => { title = e.target.value; });
@@ -576,8 +578,8 @@ export const CLIENT_SCRIPT = `
               </div>
             \` : ""}
           </div>
-          \${renderFooter(true)}
         </div>
+        \${renderFooter(true)}
       \`;
 
       document.getElementById("copy-btn")?.addEventListener("click", async e => {
@@ -675,8 +677,8 @@ export const CLIENT_SCRIPT = `
         <div class="sheet-body">
           <div class="notice">\${esc(message)}</div>
         </div>
-        \${renderFooter(false)}
       </div>
+      \${renderFooter(false)}
     \`;
   }
 

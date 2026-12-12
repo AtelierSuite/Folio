@@ -124,8 +124,8 @@ html, body {
 
 @media (max-width: 640px) {
   .page { padding: 0; gap: 0; }
-  .sheet { border: 0; border-radius: 0; box-shadow: none; min-height: 100dvh; display: flex; flex-direction: column; }
-  .sheet-body { flex: 1; }
+  .sheet { border: 0; border-radius: 0; box-shadow: none; }
+  .page-footer { padding: var(--space-14) var(--space-10) var(--space-16); border-top: 1px solid var(--hairline); }
 }
 
 .title-bar {
@@ -431,47 +431,49 @@ tfoot td { padding-top: 8px; padding-bottom: 0; font-size: 12px; color: var(--te
 }
 .count-plain { font-size: 11px; font-weight: 700; line-height: 16px; color: var(--text-3); }
 
-.sheet-footer {
+.page-footer {
+  width: 100%;
+  max-width: var(--sheet-width);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-10);
-  padding: var(--space-10);
-  border-top: 1px solid var(--hairline);
+  padding: var(--space-4) var(--space-4);
   font-size: 12px;
   color: var(--text-2);
 }
-.sheet-footer-brand {
+.page-footer-brand {
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
   font-size: 13px;
   font-weight: 500;
-  color: var(--text);
+  color: var(--text-2);
 }
-.sheet-footer-right {
+.page-footer-right {
   display: inline-flex;
   align-items: center;
   gap: var(--space-10);
 }
-.sheet-footer-link {
+.page-footer-link {
   color: var(--text-2);
   text-decoration: none;
   cursor: default;
   transition: color 70ms;
 }
-.sheet-footer-link:hover { color: var(--text); }
+.page-footer-link:hover { color: var(--text); }
 .app-store-badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 12px 0 10px;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px 0 11px;
   border: 1px solid #a6a6a6;
-  border-radius: var(--radius-7);
+  border-radius: 9px;
   background: #000000;
   color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
   text-decoration: none;
   white-space: nowrap;
   cursor: default;
@@ -479,8 +481,8 @@ tfoot td { padding-top: 8px; padding-bottom: 0; font-size: 12px; color: var(--te
 }
 .app-store-badge:hover { filter: brightness(1.12); }
 .app-store-badge svg {
-  width: 16px;
-  height: 20px;
+  width: 20px;
+  height: 24px;
   flex: none;
   fill: currentColor;
   margin-top: -2px;
@@ -488,15 +490,17 @@ tfoot td { padding-top: 8px; padding-bottom: 0; font-size: 12px; color: var(--te
 .app-store-badge-label {
   display: flex;
   flex-direction: column;
-  line-height: 1.05;
-  font-size: 13px;
-  font-weight: 600;
+  align-items: flex-start;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: -0.01em;
 }
 .app-store-badge-label small {
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 400;
-  letter-spacing: 0.01em;
-  opacity: 0.9;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  margin: 2px 0;
 }
 `;
