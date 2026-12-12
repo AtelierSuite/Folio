@@ -7,6 +7,7 @@ struct PollSummaryView: View {
     @State private var holdToConfirm: PollHold?
     @State private var errorMessage: String?
     @State private var isConfirming = false
+    @State private var isAddingResponse = false
 
     init(poll: SchedulingPoll) {
         _poll = State(initialValue: poll)
@@ -22,7 +23,9 @@ struct PollSummaryView: View {
                 confirmedSection(confirmedHold)
             } else {
                 optionsSection
-                PollResponsesSection(poll: $poll)
+                PollResponsesSection(poll: poll) {
+                    isAddingResponse = true
+                }
                 Section {
                     ShareLink(item: PollShareText.options(for: poll)) {
                         Label { Text(verbatim: "Share") } icon: { Image(systemName: "square.and.arrow.up") }
@@ -43,6 +46,11 @@ struct PollSummaryView: View {
         }
         .onChange(of: poll) { _, newValue in
             SchedulingPollStore.shared.save(newValue)
+        }
+        .sheet(isPresented: $isAddingResponse) {
+            AddPollResponseSheet(holds: poll.holds) { respondent in
+                poll.respondents.append(respondent)
+            }
         }
         .alert(
             Text(verbatim: "Confirm this time?"),
@@ -73,11 +81,11 @@ struct PollSummaryView: View {
 
     private var optionsSection: some View {
         Section {
-            ForEach(Array(poll.holds.enumerated()), id: \.element.id) { index, hold in
+            ForEach(poll.holds) { hold in
                 Button {
                     holdToConfirm = hold
                 } label: {
-                    PollHoldRow(index: index, hold: hold, poll: poll)
+                    PollHoldRow(hold: hold, poll: poll)
                 }
                 .buttonStyle(.plain)
                 .disabled(isConfirming)
@@ -142,7 +150,6 @@ struct PollSummaryView: View {
 }
 
 private struct PollHoldRow: View {
-    let index: Int
     let hold: PollHold
     let poll: SchedulingPoll
 
@@ -156,7 +163,6 @@ private struct PollHoldRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            PollOptionNumber(index: index)
             VStack(alignment: .leading, spacing: 2) {
                 Text(hold.startDate.formatted(.dateTime.weekday(.abbreviated).month().day()))
                     .font(.body.weight(isBest ? .semibold : .regular))

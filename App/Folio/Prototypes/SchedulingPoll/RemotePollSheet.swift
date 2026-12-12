@@ -88,9 +88,8 @@ struct RemotePollSheet: View {
 
     private func optionsSection(for poll: DecryptedRemotePoll) -> some View {
         Section {
-            ForEach(Array(poll.payload.options.enumerated()), id: \.element.id) { index, option in
+            ForEach(poll.payload.options) { option in
                 HStack {
-                    PollOptionNumber(index: index)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(option.startDate.formatted(.dateTime.weekday(.abbreviated).month().day()))
                         Text(timeRange(for: option, duration: poll.payload.duration))
@@ -131,11 +130,11 @@ struct RemotePollSheet: View {
                 Grid(horizontalSpacing: 14, verticalSpacing: 10) {
                     GridRow {
                         Color.clear.frame(width: 80, height: 1).gridCellUnsizedAxes([.vertical])
-                        ForEach(poll.payload.options.indices, id: \.self) { index in
-                            Text(verbatim: PollOptionNumber.symbol(for: index))
-                                .font(.subheadline.weight(.semibold).monospacedDigit())
+                        ForEach(poll.payload.options) { option in
+                            Text(option.startDate.formatted(.dateTime.month(.defaultDigits).day()))
+                                .font(.footnote.weight(.semibold).monospacedDigit())
                                 .foregroundStyle(.secondary)
-                                .frame(minWidth: 44)
+                                .frame(minWidth: 48)
                         }
                     }
                     ForEach(poll.responses) { response in

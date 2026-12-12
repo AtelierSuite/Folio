@@ -91,19 +91,3 @@ struct PollOptionsSection: View {
         }
     }
 }
-
-struct PollOptionNumber: View {
-    let index: Int
-
-    var body: some View {
-        Text(verbatim: Self.symbol(for: index))
-            .font(.caption.weight(.semibold).monospacedDigit())
-            .foregroundStyle(.secondary)
-            .frame(minWidth: 22, minHeight: 22)
-            .background(.quaternary, in: .capsule)
-    }
-
-    static func symbol(for index: Int) -> String {
-        "\(index + 1)"
-    }
-}

@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct PollResponsesSection: View {
-    @Binding var poll: SchedulingPoll
-    @State private var isAddingResponse = false
+    let poll: SchedulingPoll
+    let onAddResponse: () -> Void
 
     var body: some View {
         Section {
@@ -15,18 +15,11 @@ struct PollResponsesSection: View {
                         .padding(.vertical, 4)
                 }
             }
-            Button {
-                isAddingResponse = true
-            } label: {
+            Button(action: onAddResponse) {
                 Label { Text(verbatim: "Add Response") } icon: { Image(systemName: "plus") }
             }
         } header: {
             Text(verbatim: "Responses")
-        }
-        .sheet(isPresented: $isAddingResponse) {
-            AddPollResponseSheet(holds: poll.holds) { respondent in
-                poll.respondents.append(respondent)
-            }
         }
     }
 
@@ -34,11 +27,11 @@ struct PollResponsesSection: View {
         Grid(horizontalSpacing: 14, verticalSpacing: 10) {
             GridRow {
                 Color.clear.frame(width: 80, height: 1).gridCellUnsizedAxes([.vertical])
-                ForEach(poll.holds.indices, id: \.self) { index in
-                    Text(verbatim: PollOptionNumber.symbol(for: index))
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(poll.holds[index].id == poll.bestHoldID ? Color.accentColor : .secondary)
-                        .frame(minWidth: 44)
+                ForEach(poll.holds) { hold in
+                    Text(hold.startDate.formatted(.dateTime.month(.defaultDigits).day()))
+                        .font(.footnote.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(hold.id == poll.bestHoldID ? Color.accentColor : .secondary)
+                        .frame(minWidth: 48)
                 }
             }
             ForEach(poll.respondents) { respondent in
@@ -113,7 +106,7 @@ struct PollAnswerBadge: View {
     }
 }
 
-private struct AddPollResponseSheet: View {
+struct AddPollResponseSheet: View {
     @Environment(\.dismiss) private var dismiss
     let holds: [PollHold]
     let onAdd: (PollRespondent) -> Void
@@ -128,9 +121,8 @@ private struct AddPollResponseSheet: View {
                     TextField(text: $name) { Text(verbatim: "Name") }
                 }
                 Section {
-                    ForEach(Array(holds.enumerated()), id: \.element.id) { index, hold in
+                    ForEach(holds) { hold in
                         HStack {
-                            PollOptionNumber(index: index)
                             Text(hold.startDate.formatted(
                                 .dateTime.weekday(.abbreviated).month().day().hour().minute()
                             ))
