@@ -191,17 +191,17 @@ test("poll lifecycle: create, get with ETag, vote upsert, confirm, expiry, purge
     now
   );
   assert.equal(createRes.status, 201);
-  const created = (await createRes.json()) as { id: string; expiresAt: number };
-  assert.equal(created.expiresAt, now + 7200);
+  const created = (await createRes.json()) as { id: string; ex: number };
+  assert.equal(created.ex, now + 7200);
   assert.equal(polls.size, 1);
 
   const getRes = await handleGetPoll(created.id, new Request(`https://poll.example/api/polls/${created.id}`), env, now);
   assert.equal(getRes.status, 200);
   const etag = getRes.headers.get("etag");
   assert.ok(etag);
-  const body = (await getRes.json()) as { ciphertext: string; responses: unknown[] };
-  assert.equal(body.ciphertext, "v1.encrypted-poll-payload");
-  assert.equal(body.responses.length, 0);
+  const body = (await getRes.json()) as { ct: string; rs: unknown[] };
+  assert.equal(body.ct, "v1.encrypted-poll-payload");
+  assert.equal(body.rs.length, 0);
 
   const notModified = await handleGetPoll(
     created.id,

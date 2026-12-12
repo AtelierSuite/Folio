@@ -22,6 +22,7 @@ export const CLIENT_SCRIPT = `
         minOptionsError: "候補日を2つ以上入力してください。",
         titleRequiredError: "タイトルを入力してください。",
         sendBtn: "送信",
+        updateBtn: "更新",
         sending: "送信中...",
         nameLabel: "名前",
         namePlaceholder: "名前",
@@ -72,6 +73,7 @@ export const CLIENT_SCRIPT = `
         minOptionsError: "Add at least two options.",
         titleRequiredError: "Enter a title.",
         sendBtn: "Send",
+        updateBtn: "Update",
         sending: "Sending...",
         nameLabel: "Name",
         namePlaceholder: "Name",
@@ -419,7 +421,7 @@ export const CLIENT_SCRIPT = `
     let pollData = null;
     let responses = [];
     let expiresAt = 0;
-    let voterName = "";
+    let voterName = (() => { try { return localStorage.getItem("folio-poll-voter-name") || ""; } catch { return ""; } })();
     let draftAnswers = {};
     let statusMsg = "";
     let errorMsg = "";
@@ -427,25 +429,33 @@ export const CLIENT_SCRIPT = `
 
     const hostToken = (() => { try { return localStorage.getItem(\`folio-poll-host-\${pollId}\`); } catch { return null; } })();
     let voterToken = (() => { try { return localStorage.getItem(\`folio-poll-voter-\${pollId}\`); } catch { return null; } })();
+    let voterResponseId = (() => { try { return localStorage.getItem(\`folio-poll-response-\${pollId}\`); } catch { return null; } })();
+    let hydratedFromMine = false;
 
     async function load() {
       const res = await fetch(\`/api/polls/\${encodeURIComponent(pollId)}\`, { cache: "no-store" });
       if (res.status === 410 || res.status === 404) { renderMessage(T.notFound); return; }
       if (!res.ok) { renderMessage(T.notFound); return; }
       const json = await res.json();
-      expiresAt = json.expiresAt;
+      expiresAt = json.ex;
       try {
-        pollData = await decryptJson(json.ciphertext, cryptoKey);
+        pollData = await decryptJson(json.ct, cryptoKey);
         responses = [];
-        for (const item of json.responses || []) {
+        for (const item of json.rs || []) {
           try {
-            const dec = await decryptJson(item.ciphertext, cryptoKey);
+            const dec = await decryptJson(item.ct, cryptoKey);
             responses.push({ id: item.id, name: dec.name || "Guest", answers: dec.answers || {} });
           } catch {}
         }
       } catch {
         renderMessage(T.notFound);
         return;
+      }
+      const mine = voterResponseId ? responses.find(r => r.id === voterResponseId) : null;
+      if (mine && !hydratedFromMine) {
+        voterName = mine.name;
+        draftAnswers = { ...mine.answers };
+        hydratedFromMine = true;
       }
       for (const opt of pollData.options || []) {
         if (!draftAnswers[opt.id]) draftAnswers[opt.id] = "yes";
@@ -492,7 +502,7 @@ export const CLIENT_SCRIPT = `
           <div class="title-bar">
             <img class="app-icon" src="/favicon.svg" alt="Atelier Folio" width="28" height="28">
             <h1>\${esc(pollData.title)}</h1>
-            \${!confirmedOpt ? \`<button type="button" class="button button-small" id="send-btn" \${saving || !voterName.trim() ? "disabled" : ""}>\${esc(saving ? T.sending : T.sendBtn)}</button>\` : ""}
+            \${!confirmedOpt ? \`<button type="button" class="button button-small" id="send-btn" \${saving || !voterName.trim() ? "disabled" : ""}>\${esc(saving ? T.sending : (voterResponseId ? T.updateBtn : T.sendBtn))}</button>\` : ""}
           </div>
           <div class="sheet-body">
             <dl class="meta">
@@ -645,6 +655,13 @@ export const CLIENT_SCRIPT = `
           body: JSON.stringify({ ciphertext, voterToken })
         });
         if (!res.ok) throw new Error("submit_failed");
+        const savedJson = await res.json().catch(() => null);
+        if (savedJson && savedJson.id) {
+          voterResponseId = savedJson.id;
+          try { localStorage.setItem(\`folio-poll-response-\${pollId}\`, savedJson.id); } catch {}
+        }
+        try { localStorage.setItem("folio-poll-voter-name", name); } catch {}
+        hydratedFromMine = true;
         statusMsg = T.saved;
         saving = false;
         await load();

@@ -178,16 +178,33 @@ private struct CreatePollRequest: Encodable {
 private struct CreatePollResponse: Decodable {
     let id: String
     let expiresAt: Int
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case expiresAt = "ex"
+    }
+}
+
+private struct GetPollResponseItem: Decodable {
+    let id: String
+    let ciphertext: String
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case ciphertext = "ct"
+    }
 }
 
 private struct GetPollResponse: Decodable {
-    struct ResponseItem: Decodable {
-        let id: String
-        let ciphertext: String
-    }
-
     let id: String
     let ciphertext: String
     let expiresAt: Int
-    let responses: [ResponseItem]
+    let responses: [GetPollResponseItem]
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case ciphertext = "ct"
+        case expiresAt = "ex"
+        case responses = "rs"
+    }
 }

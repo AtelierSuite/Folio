@@ -79,16 +79,16 @@ export async function handleCreatePoll(request: Request, env: Env, nowSeconds = 
   try {
     payload = (await request.json()) as Record<string, unknown>;
   } catch {
-    return jsonResponse({ error: "invalid_json" }, 400);
+    return jsonResponse({ e: "invalid_json" }, 400);
   }
 
   const ciphertext = payload.ciphertext;
   const hostToken = payload.hostToken;
   if (typeof ciphertext !== "string" || ciphertext.length === 0 || ciphertext.length > LIMITS.maxPollCiphertextChars) {
-    return jsonResponse({ error: "invalid_ciphertext" }, 400);
+    return jsonResponse({ e: "invalid_ciphertext" }, 400);
   }
   if (typeof hostToken !== "string" || hostToken.length < 16 || hostToken.length > 256) {
-    return jsonResponse({ error: "invalid_host_token" }, 400);
+    return jsonResponse({ e: "invalid_host_token" }, 400);
   }
 
   const pollId = randomBase62(LIMITS.pollIdLength);
@@ -101,7 +101,7 @@ export async function handleCreatePoll(request: Request, env: Env, nowSeconds = 
     .bind(pollId, hostTokenHash, ciphertext, expiresAt, nowSeconds)
     .run();
 
-  return jsonResponse({ id: pollId, expiresAt, updatedAt: nowSeconds }, 201);
+  return jsonResponse({ id: pollId, ex: expiresAt, up: nowSeconds }, 201);
 }
 
 export async function handleGetPoll(
@@ -111,7 +111,7 @@ export async function handleGetPoll(
   nowSeconds = Math.floor(Date.now() / 1000)
 ): Promise<Response> {
   if (!POLL_ID_PATTERN.test(pollId)) {
-    return jsonResponse({ error: "not_found" }, 404);
+    return jsonResponse({ e: "not_found" }, 404);
   }
 
   const poll = await env.DB.prepare(
@@ -121,10 +121,10 @@ export async function handleGetPoll(
     .first<PollRow>();
 
   if (!poll) {
-    return jsonResponse({ error: "not_found" }, 404);
+    return jsonResponse({ e: "not_found" }, 404);
   }
   if (poll.expires_at <= nowSeconds) {
-    return jsonResponse({ error: "expired", expiresAt: poll.expires_at }, 410);
+    return jsonResponse({ e: "expired", ex: poll.expires_at }, 410);
   }
 
   const responsesResult = await env.DB.prepare(
@@ -144,13 +144,13 @@ export async function handleGetPoll(
   return jsonResponse(
     {
       id: poll.id,
-      ciphertext: poll.ciphertext,
-      expiresAt: poll.expires_at,
-      updatedAt: poll.updated_at,
-      responses: responses.map((row) => ({
+      ct: poll.ciphertext,
+      ex: poll.expires_at,
+      up: poll.updated_at,
+      rs: responses.map((row) => ({
         id: row.id,
-        ciphertext: row.ciphertext,
-        updatedAt: row.updated_at,
+        ct: row.ciphertext,
+        up: row.updated_at,
       })),
     },
     200,
@@ -165,23 +165,23 @@ export async function handleSubmitResponse(
   nowSeconds = Math.floor(Date.now() / 1000)
 ): Promise<Response> {
   if (!POLL_ID_PATTERN.test(pollId)) {
-    return jsonResponse({ error: "not_found" }, 404);
+    return jsonResponse({ e: "not_found" }, 404);
   }
 
   let payload: Record<string, unknown>;
   try {
     payload = (await request.json()) as Record<string, unknown>;
   } catch {
-    return jsonResponse({ error: "invalid_json" }, 400);
+    return jsonResponse({ e: "invalid_json" }, 400);
   }
 
   const ciphertext = payload.ciphertext;
   const voterToken = payload.voterToken;
   if (typeof ciphertext !== "string" || ciphertext.length === 0 || ciphertext.length > LIMITS.maxResponseCiphertextChars) {
-    return jsonResponse({ error: "invalid_ciphertext" }, 400);
+    return jsonResponse({ e: "invalid_ciphertext" }, 400);
   }
   if (typeof voterToken !== "string" || voterToken.length < 16 || voterToken.length > 256) {
-    return jsonResponse({ error: "invalid_voter_token" }, 400);
+    return jsonResponse({ e: "invalid_voter_token" }, 400);
   }
 
   const poll = await env.DB.prepare("SELECT id, expires_at FROM polls WHERE id = ?")
@@ -189,10 +189,10 @@ export async function handleSubmitResponse(
     .first<{ id: string; expires_at: number }>();
 
   if (!poll) {
-    return jsonResponse({ error: "not_found" }, 404);
+    return jsonResponse({ e: "not_found" }, 404);
   }
   if (poll.expires_at <= nowSeconds) {
-    return jsonResponse({ error: "expired", expiresAt: poll.expires_at }, 410);
+    return jsonResponse({ e: "expired", ex: poll.expires_at }, 410);
   }
 
   const voterTokenHash = await sha256Hex(voterToken);
@@ -209,7 +209,7 @@ export async function handleSubmitResponse(
       env.DB.prepare("UPDATE polls SET updated_at = ? WHERE id = ?")
         .bind(nowSeconds, pollId),
     ]);
-    return jsonResponse({ id: existing.id, updatedAt: nowSeconds }, 200);
+    return jsonResponse({ id: existing.id, up: nowSeconds }, 200);
   }
 
   const countRow = await env.DB.prepare("SELECT COUNT(*) as total FROM responses WHERE poll_id = ?")
@@ -217,7 +217,7 @@ export async function handleSubmitResponse(
     .first<{ total: number }>();
 
   if ((countRow?.total ?? 0) >= LIMITS.maxResponsesPerPoll) {
-    return jsonResponse({ error: "response_limit_reached" }, 409);
+    return jsonResponse({ e: "response_limit_reached" }, 409);
   }
 
   const responseId = randomBase62(12);
@@ -229,7 +229,7 @@ export async function handleSubmitResponse(
       .bind(nowSeconds, pollId),
   ]);
 
-  return jsonResponse({ id: responseId, updatedAt: nowSeconds }, 201);
+  return jsonResponse({ id: responseId, up: nowSeconds }, 201);
 }
 
 export async function handleUpdatePoll(
@@ -239,12 +239,12 @@ export async function handleUpdatePoll(
   nowSeconds = Math.floor(Date.now() / 1000)
 ): Promise<Response> {
   if (!POLL_ID_PATTERN.test(pollId)) {
-    return jsonResponse({ error: "not_found" }, 404);
+    return jsonResponse({ e: "not_found" }, 404);
   }
 
   const token = bearerToken(request);
   if (!token) {
-    return jsonResponse({ error: "unauthorized" }, 401);
+    return jsonResponse({ e: "unauthorized" }, 401);
   }
 
   const poll = await env.DB.prepare(
@@ -254,19 +254,19 @@ export async function handleUpdatePoll(
     .first<PollRow>();
 
   if (!poll) {
-    return jsonResponse({ error: "not_found" }, 404);
+    return jsonResponse({ e: "not_found" }, 404);
   }
 
   const tokenHash = await sha256Hex(token);
   if (!timingSafeEqual(tokenHash, poll.host_token_hash)) {
-    return jsonResponse({ error: "forbidden" }, 403);
+    return jsonResponse({ e: "forbidden" }, 403);
   }
 
   let payload: Record<string, unknown>;
   try {
     payload = (await request.json()) as Record<string, unknown>;
   } catch {
-    return jsonResponse({ error: "invalid_json" }, 400);
+    return jsonResponse({ e: "invalid_json" }, 400);
   }
 
   let nextCiphertext = poll.ciphertext;
@@ -276,7 +276,7 @@ export async function handleUpdatePoll(
       payload.ciphertext.length === 0 ||
       payload.ciphertext.length > LIMITS.maxPollCiphertextChars
     ) {
-      return jsonResponse({ error: "invalid_ciphertext" }, 400);
+      return jsonResponse({ e: "invalid_ciphertext" }, 400);
     }
     nextCiphertext = payload.ciphertext;
   }
@@ -288,17 +288,17 @@ export async function handleUpdatePoll(
     .bind(nextCiphertext, nextExpiresAt, nowSeconds, pollId)
     .run();
 
-  return jsonResponse({ id: pollId, expiresAt: nextExpiresAt, updatedAt: nowSeconds }, 200);
+  return jsonResponse({ id: pollId, ex: nextExpiresAt, up: nowSeconds }, 200);
 }
 
 export async function handleDeletePoll(pollId: string, request: Request, env: Env): Promise<Response> {
   if (!POLL_ID_PATTERN.test(pollId)) {
-    return jsonResponse({ error: "not_found" }, 404);
+    return jsonResponse({ e: "not_found" }, 404);
   }
 
   const token = bearerToken(request);
   if (!token) {
-    return jsonResponse({ error: "unauthorized" }, 401);
+    return jsonResponse({ e: "unauthorized" }, 401);
   }
 
   const poll = await env.DB.prepare("SELECT id, host_token_hash FROM polls WHERE id = ?")
@@ -306,12 +306,12 @@ export async function handleDeletePoll(pollId: string, request: Request, env: En
     .first<{ id: string; host_token_hash: string }>();
 
   if (!poll) {
-    return jsonResponse({ error: "not_found" }, 404);
+    return jsonResponse({ e: "not_found" }, 404);
   }
 
   const tokenHash = await sha256Hex(token);
   if (!timingSafeEqual(tokenHash, poll.host_token_hash)) {
-    return jsonResponse({ error: "forbidden" }, 403);
+    return jsonResponse({ e: "forbidden" }, 403);
   }
 
   await env.DB.prepare("DELETE FROM polls WHERE id = ?").bind(pollId).run();
