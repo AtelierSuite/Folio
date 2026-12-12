@@ -23,32 +23,25 @@ struct EventDetailLocationSection: View {
                 Image(systemName: "mappin.and.ellipse")
             }
             if let coordinate = location.coordinate {
-                let center = CLLocationCoordinate2D(latitude: coordinate.latitude, longitude: coordinate.longitude)
-                Map(initialPosition: .region(MKCoordinateRegion(
-                    center: center,
-                    latitudinalMeters: 800,
-                    longitudinalMeters: 800
-                ))) {
-                    Marker(location.title, coordinate: center)
-                }
-                .frame(height: 180)
-                #if os(macOS)
-                .clipShape(.rect(cornerRadius: 8))
-                #endif
-                .allowsHitTesting(false)
-                .overlay {
-                    Button {
-                        open(DirectionsSettings().placeURL(for:))
-                    } label: {
-                        Color.clear
-                            .contentShape(.rect)
+                EventDetailMapSnapshotView(coordinate: coordinate)
+                    .frame(height: 180)
+                    #if os(macOS)
+                    .clipShape(.rect(cornerRadius: 8))
+                    #endif
+                    .allowsHitTesting(false)
+                    .overlay {
+                        Button {
+                            open(DirectionsSettings().placeURL(for:))
+                        } label: {
+                            Color.clear
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(String(localized: "Event.Location.OpenInMaps", table: "Calendar"))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(String(localized: "Event.Location.OpenInMaps", table: "Calendar"))
-                }
-                #if os(iOS)
-                .listRowInsets(EdgeInsets())
-                #endif
+                    #if os(iOS)
+                    .listRowInsets(EdgeInsets())
+                    #endif
             }
             if destination != nil {
                 Button {
@@ -74,5 +67,53 @@ struct EventDetailLocationSection: View {
     private func open(_ link: (DirectionsDestination) -> URL?) {
         guard let url = destination.flatMap(link) else { return }
         openURL(url)
+    }
+}
+
+private struct EventDetailMapSnapshotView: View {
+    let coordinate: EventCoordinate
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var snapshot: Image?
+    @State private var size: CGSize = .zero
+
+    private struct SnapshotRequest: Hashable {
+        let coordinate: EventCoordinate
+        let colorScheme: ColorScheme
+        let width: Int
+        let height: Int
+    }
+
+    var body: some View {
+        ZStack {
+            if let snapshot {
+                snapshot
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Rectangle()
+                    .fill(.quaternary)
+            }
+            Circle()
+                .fill(.red)
+                .stroke(.white, lineWidth: 2.5)
+                .frame(width: 16, height: 16)
+                .shadow(radius: 2)
+        }
+        .clipped()
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+        .task(id: SnapshotRequest(
+            coordinate: coordinate,
+            colorScheme: colorScheme,
+            width: Int(size.width.rounded()),
+            height: Int(size.height.rounded())
+        )) {
+            guard size.width > 0, size.height > 0 else { return }
+            snapshot = await MapSnapshotImage.make(
+                at: coordinate,
+                size: size,
+                colorScheme: colorScheme,
+                spanMeters: 800
+            )
+        }
     }
 }

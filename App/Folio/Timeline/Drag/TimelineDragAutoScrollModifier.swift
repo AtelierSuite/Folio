@@ -9,25 +9,36 @@ struct TimelineDragAutoScrollModifier: ViewModifier {
     let contentHeight: CGFloat
 
     private let autoScroll = TimelineAutoScroll()
-    private let frameDuration = 1.0 / 60
+    private let maximumFrameDuration = 1.0 / 30
+
+    private var isAutoScrolling: Bool {
+        (drag?.autoScrollSpeed ?? 0) != 0
+    }
 
     func body(content: Content) -> some View {
         content
             .onGeometryChange(for: CGRect.self) { $0.frame(in: TimelineDragController.coordinateSpace) } action: {
                 drag?.viewportFrame = $0
             }
-            .task(id: (drag?.autoScrollSpeed ?? 0) != 0) {
-                while let speed = drag?.autoScrollSpeed, speed != 0, !Task.isCancelled {
-                    let offset = autoScroll.offset(
-                        afterScrolling: pinch.scrollOffset, speed: speed, for: frameDuration,
-                        contentHeight: contentHeight, viewportHeight: pinch.viewportHeight
-                    )
-                    if offset != pinch.scrollOffset {
-                        position.scrollTo(y: offset)
-                        pinch.scrollOffset = offset
-                    }
-                    try? await Task.sleep(for: .seconds(frameDuration))
+            .background {
+                TimelineView(.animation(paused: !isAutoScrolling)) { context in
+                    Color.clear
+                        .onChange(of: context.date) { previousDate, currentDate in
+                            step(elapsed: min(currentDate.timeIntervalSince(previousDate), maximumFrameDuration))
+                        }
                 }
             }
+    }
+
+    private func step(elapsed: TimeInterval) {
+        guard elapsed > 0, let speed = drag?.autoScrollSpeed, speed != 0 else { return }
+        let offset = autoScroll.offset(
+            afterScrolling: pinch.scrollOffset, speed: speed, for: elapsed,
+            contentHeight: contentHeight, viewportHeight: pinch.viewportHeight
+        )
+        if offset != pinch.scrollOffset {
+            position.scrollTo(y: offset)
+            pinch.scrollOffset = offset
+        }
     }
 }

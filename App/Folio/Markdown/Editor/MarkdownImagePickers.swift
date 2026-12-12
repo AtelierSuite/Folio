@@ -58,16 +58,21 @@ struct MarkdownImagePickers: ViewModifier {
 
     private func attachFile(at url: URL) async {
         await attach {
-            let isAccessing = url.startAccessingSecurityScopedResource()
-            defer {
-                if isAccessing {
-                    url.stopAccessingSecurityScopedResource()
-                }
-            }
-            let data = try Data(contentsOf: url)
+            let data = try await Self.readFileData(at: url)
             let type = UTType(filenameExtension: url.pathExtension)
             return PickedImage(data: data, type: type, name: url.lastPathComponent)
         }
+    }
+
+    @concurrent
+    private nonisolated static func readFileData(at url: URL) async throws -> Data {
+        let isAccessing = url.startAccessingSecurityScopedResource()
+        defer {
+            if isAccessing {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+        return try Data(contentsOf: url)
     }
 
     private func attach(_ load: () async throws -> PickedImage) async {

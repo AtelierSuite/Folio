@@ -9,25 +9,25 @@ extension MarkdownHighlighter {
     )
 
     mutating func scanLine(_ line: NSRange) {
-        if let match = Self.heading.firstMatch(in: text as String, range: line) {
+        if let match = Self.heading.firstMatch(in: source, range: line) {
             let level = match.range(at: 1).length
             add(.heading(level: level), line)
             add(.syntax, match.range)
             scanInline(NSRange(location: NSMaxRange(match.range), length: NSMaxRange(line) - NSMaxRange(match.range)))
             return
         }
-        if Self.horizontalRule.firstMatch(in: text as String, range: line) != nil {
+        if Self.horizontalRule.firstMatch(in: source, range: line) != nil {
             add(.horizontalRule, line)
             return
         }
         var contentStart = line.location
-        if let match = Self.blockQuote.firstMatch(in: text as String, range: line) {
+        if let match = Self.blockQuote.firstMatch(in: source, range: line) {
             add(.blockQuote, line)
             add(.syntax, match.range)
             contentStart = NSMaxRange(match.range)
         }
         let rest = NSRange(location: contentStart, length: NSMaxRange(line) - contentStart)
-        if let match = Self.listItem.firstMatch(in: text as String, range: rest) {
+        if let match = Self.listItem.firstMatch(in: source, range: rest) {
             add(.listMarker, match.range)
             contentStart = NSMaxRange(match.range)
             let checkbox = match.range(at: 1)

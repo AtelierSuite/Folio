@@ -13,7 +13,7 @@ struct CalendarMultiDayView: View {
         CalendarTimelineContainer(
             unit: .day,
             columnsOnScreen: dayCount.rawValue,
-            initialDate: navigation.selectedDate,
+            initialDate: navigation.initialSelectedDate,
             calendar: navigation.calendar,
             pageStep: .day,
             zoomScope: .multiDay

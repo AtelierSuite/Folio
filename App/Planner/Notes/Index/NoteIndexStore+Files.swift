@@ -25,17 +25,25 @@ extension NoteIndexStore {
     }
 
     public func recordFile(_ path: String, in location: String, state: NoteFileState) {
-        let records = fileRecords(in: location).filter { $0.relativePath == path }
-        if let record = records.first {
-            record.modifiedDate = state.modifiedDate
-            record.isTrashed = state.isTrashed
-            record.referencedNames = state.referencedNames
-            records.dropFirst().forEach(context.delete)
-        } else {
-            context.insert(NoteFileRecord(
-                location: location, relativePath: path, isTrashed: state.isTrashed,
-                modifiedDate: state.modifiedDate, referencedNames: state.referencedNames
-            ))
+        recordFiles([path: state], in: location)
+    }
+
+    public func recordFiles(_ updates: [String: NoteFileState], in location: String) {
+        guard !updates.isEmpty else { return }
+        let existing = Dictionary(grouping: fileRecords(in: location), by: \.relativePath)
+        for (path, state) in updates {
+            let records = existing[path] ?? []
+            if let record = records.first {
+                record.modifiedDate = state.modifiedDate
+                record.isTrashed = state.isTrashed
+                record.referencedNames = state.referencedNames
+                records.dropFirst().forEach(context.delete)
+            } else {
+                context.insert(NoteFileRecord(
+                    location: location, relativePath: path, isTrashed: state.isTrashed,
+                    modifiedDate: state.modifiedDate, referencedNames: state.referencedNames
+                ))
+            }
         }
         save()
     }

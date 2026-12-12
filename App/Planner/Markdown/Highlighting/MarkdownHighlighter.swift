@@ -2,11 +2,12 @@ import Foundation
 
 /// Finds the ranges a live Markdown editor styles, line by line, without changing the text.
 public struct MarkdownHighlighter {
+    let source: String
     let text: NSString
     var highlights: [MarkdownHighlight] = []
 
     public static func highlights(in text: String) -> [MarkdownHighlight] {
-        var highlighter = MarkdownHighlighter(text: text as NSString)
+        var highlighter = MarkdownHighlighter(source: text, text: text as NSString)
         highlighter.scan()
         return highlighter.highlights
     }

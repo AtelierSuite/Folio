@@ -5,9 +5,12 @@ public struct NoteFileStore: Sendable, Hashable {
     public static let assetsFolderName = "assets"
 
     public let rootURL: URL
+    private let canonicalRootPath: String
 
     public init(rootURL: URL) {
-        self.rootURL = rootURL.standardizedFileURL
+        let standardized = rootURL.standardizedFileURL
+        self.rootURL = standardized
+        self.canonicalRootPath = Self.canonicalPath(of: standardized)
     }
 
     public var trashURL: URL {
@@ -24,7 +27,7 @@ public struct NoteFileStore: Sendable, Hashable {
     }
 
     public func relativePath(of url: URL) -> String? {
-        relativePath(of: url, under: rootURL)
+        relativePath(of: url, underCanonicalBase: canonicalRootPath)
     }
 
     public func isNoteURL(_ url: URL) -> Bool {
@@ -38,12 +41,21 @@ public struct NoteFileStore: Sendable, Hashable {
     }
 
     func relativePath(of url: URL, under baseURL: URL) -> String? {
-        let basePath = Self.canonicalPath(of: baseURL)
-        let path = Self.canonicalPath(of: url)
-        guard path.hasPrefix(basePath + "/") else {
+        let basePath = baseURL == rootURL ? canonicalRootPath : Self.canonicalPath(of: baseURL)
+        return relativePath(of: url, underCanonicalBase: basePath)
+    }
+
+    private func relativePath(of url: URL, underCanonicalBase basePath: String) -> String? {
+        let prefix = basePath + "/"
+        let standardizedPath = Self.normalizedPath(url.standardizedFileURL.path(percentEncoded: false))
+        if standardizedPath.hasPrefix(prefix) {
+            return String(standardizedPath.dropFirst(prefix.count))
+        }
+        let resolvedPath = Self.canonicalPath(of: url)
+        guard resolvedPath.hasPrefix(prefix) else {
             return nil
         }
-        return String(path.dropFirst(basePath.count + 1))
+        return String(resolvedPath.dropFirst(prefix.count))
     }
 
     func ensureDirectoryExists(_ url: URL) throws {
@@ -51,7 +63,11 @@ public struct NoteFileStore: Sendable, Hashable {
     }
 
     private static func canonicalPath(of url: URL) -> String {
-        var path = url.standardizedFileURL.resolvingSymlinksInPath().path(percentEncoded: false)
+        normalizedPath(url.standardizedFileURL.resolvingSymlinksInPath().path(percentEncoded: false))
+    }
+
+    private static func normalizedPath(_ rawPath: String) -> String {
+        var path = rawPath
         if path.hasPrefix("/private/") {
             path.removeFirst("/private".count)
         }

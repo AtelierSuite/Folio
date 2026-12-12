@@ -9,6 +9,6 @@ extension CalendarStore: ReminderCompleting {
             try await source.setCompleted(true, reminderIdentifier: reminder.reference.localIdentifier)
         }
         await reminderNotifications.dismissNotifications(for: reference)
-        await handleExternalChange()
+        await reloadAfterOwnReminderChange()
     }
 }

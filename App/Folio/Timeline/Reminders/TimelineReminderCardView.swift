@@ -24,12 +24,13 @@ struct TimelineReminderCardView: View {
                     .timelineEntrySelection(entry, onSelect: onSelect)
                     .accessibilityLabel(entry.title)
             } else {
+                let formattedTime = timeDescription
                 HStack(alignment: .top, spacing: 2) {
                     TimelineReminderCheckbox(entry: entry)
                         .font(.system(size: textMetrics.titlePointSize))
                     TimelineReminderCardText(
                         entry: entry,
-                        timeDescription: timeDescription,
+                        timeDescription: formattedTime,
                         presentation: presentation,
                         textMetrics: textMetrics,
                         compressesText: compressesText
@@ -39,7 +40,7 @@ struct TimelineReminderCardView: View {
                     .timelineEntrySelection(entry, onSelect: onSelect)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(entry.title)
-                    .accessibilityValue(timeDescription)
+                    .accessibilityValue(formattedTime)
                     .accessibilityHint(String(localized: "Card.OpenHint", table: "Reminders"))
                 }
                 .padding(.leading, 5)

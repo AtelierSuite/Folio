@@ -7,10 +7,6 @@ struct CalendarMonthDayCellView: View {
     let calendar: Calendar
     let isSelected: Bool
 
-    private var identifierDate: String {
-        day.date.formatted(Date.ISO8601FormatStyle(timeZone: calendar.timeZone).year().month().day())
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .top, spacing: 2) {
@@ -30,6 +26,6 @@ struct CalendarMonthDayCellView: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("MonthDay.\(identifierDate)")
+        .accessibilityIdentifier("MonthDay.\(day.identifierDate)")
     }
 }

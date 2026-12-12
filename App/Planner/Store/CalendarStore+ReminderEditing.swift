@@ -10,7 +10,10 @@ extension CalendarStore {
         if let identifier = chosenReminderListIdentifier, writableIdentifiers.contains(identifier) {
             return identifier
         }
-        if let identifier = source.defaultReminderListIdentifier(), writableIdentifiers.contains(identifier) {
+        let systemDefault = hasLoadedCalendars
+            ? systemDefaultReminderListIdentifier
+            : source.defaultReminderListIdentifier()
+        if let identifier = systemDefault, writableIdentifiers.contains(identifier) {
             return identifier
         }
         return writableIdentifiers.first

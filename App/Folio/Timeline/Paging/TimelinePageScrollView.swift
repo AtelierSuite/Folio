@@ -10,7 +10,7 @@ struct TimelinePageScrollView<Page: View>: View {
     let frames: TimelinePageFrames
     let isScrollDisabled: Bool
     var onScrollPhaseChange: ((ScrollPhase) -> Void)?
-    @ViewBuilder let page: (Date) -> Page
+    @ViewBuilder let page: (Date, CGFloat) -> Page
     @State private var anchoredPage: Date?
     @State private var viewportWidth: CGFloat = 0
 
@@ -58,7 +58,7 @@ struct TimelinePageScrollView<Page: View>: View {
     private var pageStack: some View {
         LazyHStack(spacing: 0) {
             ForEach(pages.starts, id: \.self) { start in
-                page(start)
+                page(start, pageWidth)
                     .frame(width: pageWidth)
             }
         }

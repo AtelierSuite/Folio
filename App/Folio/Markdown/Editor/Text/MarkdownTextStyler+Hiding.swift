@@ -43,12 +43,30 @@ extension MarkdownTextStyler {
         return MarkdownListDecoration(kind: kind, range: highlight.range)
     }
 
+    private struct MarkerWidthKey: Hashable {
+        let marker: String
+        let fontSize: CGFloat
+    }
+
+    private static var markerWidthCache: [MarkerWidthKey: CGFloat] = [:]
+
     /// Keeps the marker's characters but makes them invisible, and squeezes a task marker to the width of its
     /// checkbox so the task's text sits right next to it.
     static func conceal(_ decoration: MarkdownListDecoration, in storage: NSTextStorage) {
         storage.addAttribute(.foregroundColor, value: PlatformColor.clear, range: decoration.range)
         guard let targetWidth = decoration.concealedWidth, decoration.range.length > 0 else { return }
-        let width = storage.attributedSubstring(from: decoration.range).size().width
+        let marker = (storage.string as NSString).substring(with: decoration.range)
+        let font = storage.attribute(.font, at: decoration.range.location, effectiveRange: nil) as? PlatformFont
+            ?? MarkdownEditorStyle.bodyFont
+        let key = MarkerWidthKey(marker: marker, fontSize: font.pointSize)
+        let width: CGFloat
+        if let cached = markerWidthCache[key] {
+            width = cached
+        } else {
+            let measured = storage.attributedSubstring(from: decoration.range).size().width
+            markerWidthCache[key] = measured
+            width = measured
+        }
         let kern = (targetWidth - width) / CGFloat(decoration.range.length)
         storage.addAttribute(.kern, value: kern, range: decoration.range)
     }

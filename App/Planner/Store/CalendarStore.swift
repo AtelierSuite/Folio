@@ -14,6 +14,7 @@ public final class CalendarStore {
     public internal(set) var chosenEventCalendarIdentifier: String?
     public internal(set) var chosenReminderListIdentifier: String?
     public internal(set) var contentRevision = 0
+    public internal(set) var eventKitRevision = 0
     public internal(set) var duplicateExcludedCalendarIdentifiers =
         DuplicateDetectionSettings.shared.excludedCalendarIdentifiers
     public internal(set) var markedBirthdayCalendarIdentifiers = BirthdaySettings.shared.markedCalendarIdentifiers
@@ -36,7 +37,9 @@ public final class CalendarStore {
     @ObservationIgnored var ownReminderChangeNoticeDeadline: ContinuousClock.Instant?
     @ObservationIgnored var storeChangeReload: Task<Void, Never>?
     @ObservationIgnored var storeChangeReloadsEverything = false
-    @ObservationIgnored private var hasLoadedCalendars = false
+    @ObservationIgnored var hasLoadedCalendars = false
+    @ObservationIgnored var systemDefaultEventCalendarIdentifier: String?
+    @ObservationIgnored var systemDefaultReminderListIdentifier: String?
     @ObservationIgnored private var calendarLoadGeneration = 0
 
     public init(
@@ -104,6 +107,7 @@ public final class CalendarStore {
         } else {
             await repository.invalidate()
         }
+        eventKitRevision += 1
         contentRevision += 1
     }
 
@@ -116,21 +120,35 @@ public final class CalendarStore {
         hasLoadedCalendars = true
         calendarLoadGeneration += 1
         let generation = calendarLoadGeneration
-        let calendars = await Self.fetchCalendars(from: source)
+        let loaded = await Self.fetchCalendars(from: source)
         guard generation == calendarLoadGeneration else { return }
-        if eventCalendars != calendars.events {
-            eventCalendars = calendars.events
+        systemDefaultEventCalendarIdentifier = loaded.defaultEventCalendarIdentifier
+        systemDefaultReminderListIdentifier = loaded.defaultReminderListIdentifier
+        if eventCalendars != loaded.events {
+            eventCalendars = loaded.events
         }
-        if reminderLists != calendars.reminders {
-            reminderLists = calendars.reminders
+        if reminderLists != loaded.reminders {
+            reminderLists = loaded.reminders
         }
+    }
+
+    private struct LoadedCalendars: Sendable {
+        let events: [PlannerCalendar]
+        let reminders: [PlannerCalendar]
+        let defaultEventCalendarIdentifier: String?
+        let defaultReminderListIdentifier: String?
     }
 
     @concurrent
     nonisolated private static func fetchCalendars(
         from source: any CalendarDataSource
-    ) async -> (events: [PlannerCalendar], reminders: [PlannerCalendar]) {
-        (sorted(source.calendars(for: .event)), sorted(source.calendars(for: .reminder)))
+    ) async -> LoadedCalendars {
+        LoadedCalendars(
+            events: sorted(source.calendars(for: .event)),
+            reminders: sorted(source.calendars(for: .reminder)),
+            defaultEventCalendarIdentifier: source.defaultEventCalendarIdentifier(),
+            defaultReminderListIdentifier: source.defaultReminderListIdentifier()
+        )
     }
 
     nonisolated private static func sorted(_ calendars: [PlannerCalendar]) -> [PlannerCalendar] {

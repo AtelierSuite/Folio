@@ -10,6 +10,7 @@ final class TimelinePinchState {
     @ObservationIgnored var isActive = false
     @ObservationIgnored var baseMagnification: CGFloat = 1
     @ObservationIgnored var anchorContentY: CGFloat?
+    @ObservationIgnored var anchoredHourHeight: CGFloat?
     @ObservationIgnored var scrollOffset: CGFloat = 0
     @ObservationIgnored var viewportHeight: CGFloat = 0
 }

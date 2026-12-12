@@ -17,13 +17,14 @@ struct TimelineEventCardView: View {
 
     var body: some View {
         let color = Color(entry.color)
+        let formattedTime = timeDescription
         Group {
             if presentation.detail == .bar {
                 shape.fill(color.opacity(0.85))
             } else {
                 TimelineEventCardText(
                     entry: entry,
-                    timeDescription: timeDescription,
+                    timeDescription: formattedTime,
                     presentation: presentation,
                     textMetrics: textMetrics,
                     compressesText: compressesText
@@ -45,7 +46,7 @@ struct TimelineEventCardView: View {
         .padding(1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityTitle)
-        .accessibilityValue([timeDescription, entry.location].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityValue([formattedTime, entry.location].compactMap { $0 }.joined(separator: ", "))
         .invitationCardStyle(entry.invitationStyle, color: color, in: shape.inset(by: 1))
     }
 

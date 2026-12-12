@@ -3,12 +3,17 @@ import Planner
 import SwiftUI
 
 enum MapSnapshotImage {
-    static func make(at coordinate: EventCoordinate, size: CGSize, colorScheme: ColorScheme) async -> Image? {
+    static func make(
+        at coordinate: EventCoordinate,
+        size: CGSize,
+        colorScheme: ColorScheme,
+        spanMeters: CLLocationDistance = 500
+    ) async -> Image? {
         let options = MKMapSnapshotter.Options()
         options.region = MKCoordinateRegion(
             center: CLLocationCoordinate2D(latitude: coordinate.latitude, longitude: coordinate.longitude),
-            latitudinalMeters: 500,
-            longitudinalMeters: 500
+            latitudinalMeters: spanMeters,
+            longitudinalMeters: spanMeters
         )
         options.size = size
         options.pointOfInterestFilter = .excludingAll

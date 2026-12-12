@@ -30,7 +30,7 @@ private struct EventInteractionsModifier: ViewModifier {
     let event: CalendarEvent
     let actions: EventActions
     let placement: EventInteractionPlacement
-    @State private var frame: CGRect = .zero
+    @State private var frameBox = GeometryFrameBox()
 
     private var handlesTap: Bool {
         placement == .standalone || actions.tapBehavior == .showsQuickActions
@@ -39,15 +39,11 @@ private struct EventInteractionsModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .overlay {
-                if actions.usesPointerSelection && actions.isSelected(event) {
-                    Rectangle()
-                        .strokeBorder(Color.accentColor, lineWidth: 2)
-                        .allowsHitTesting(false)
-                }
+                EventSelectionBorderView(event: event, actions: actions)
             }
             .contentShape(.rect)
             .gesture(
-                TapGesture(count: 2).onEnded { actions.handle(.doubleTap, on: event, at: center) },
+                TapGesture(count: 2).onEnded { actions.handle(.doubleTap, on: event, at: frameBox.center) },
                 isEnabled: actions.usesPointerSelection
             )
             .gesture(
@@ -57,29 +53,38 @@ private struct EventInteractionsModifier: ViewModifier {
                 isEnabled: handlesTap
             )
             .modifier(EventLongPressModifier(
-                event: event, actions: actions, opensMenuAtCard: placement == .monthCell, center: { center }
+                event: event, actions: actions, opensMenuAtCard: placement == .monthCell, center: { frameBox.center }
             ))
             .onGeometryChange(for: CGRect.self) { $0.frame(in: EventActions.coordinateSpace) } action: { newFrame in
-                frame = newFrame
+                frameBox.rect = newFrame
                 actions.controller.cardFrames[event.id] = newFrame
             }
             .onDisappear {
-                if actions.controller.cardFrames[event.id] == frame {
+                if actions.controller.cardFrames[event.id] == frameBox.rect {
                     actions.controller.cardFrames[event.id] = nil
                 }
             }
             .onChange(of: actions.controller.cardMenuEventID) { _, eventID in
                 guard eventID == event.id else { return }
                 actions.controller.cardMenuEventID = nil
-                actions.presentMenu(for: event, at: center)
+                actions.presentMenu(for: event, at: frameBox.center)
             }
             .modifier(EventAccessibilityModifier(
-                event: event, actions: actions, placement: placement, center: center
+                event: event, actions: actions, placement: placement, center: { frameBox.center }
             ))
     }
+}
 
-    private var center: CGPoint {
-        CGPoint(x: frame.midX, y: frame.midY)
+private struct EventSelectionBorderView: View {
+    let event: CalendarEvent
+    let actions: EventActions
+
+    var body: some View {
+        if actions.usesPointerSelection && actions.isSelected(event) {
+            Rectangle()
+                .strokeBorder(Color.accentColor, lineWidth: 2)
+                .allowsHitTesting(false)
+        }
     }
 }
 
@@ -87,14 +92,14 @@ private struct EventAccessibilityModifier: ViewModifier {
     let event: CalendarEvent
     let actions: EventActions
     let placement: EventInteractionPlacement
-    let center: CGPoint
+    let center: () -> CGPoint
 
     func body(content: Content) -> some View {
         switch placement {
         case .standalone:
             content
                 .accessibilityAddTraits(.isButton)
-                .accessibilityAction { actions.handle(.tap, on: event, at: center) }
+                .accessibilityAction { actions.handle(.tap, on: event, at: center()) }
                 .accessibilityActions { EventMenuAccessibilityActions(event: event, actions: actions) }
         case .monthCell:
             content

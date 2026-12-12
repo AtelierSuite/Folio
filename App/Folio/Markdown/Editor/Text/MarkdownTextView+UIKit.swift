@@ -47,6 +47,7 @@ final class MarkdownUITextView: UITextView, MarkdownTextHost {
     var onPasteImage: ((MarkdownPastedImage) -> Void)?
     var onImageWidthChange: (() -> Void)?
     var listDecorations: [MarkdownListDecoration] = []
+    var displayedDecorations: [MarkdownListDecoration] = []
     var decorationViews: [UIView] = []
     private var decoratedSize = CGSize.zero
 
@@ -58,6 +59,8 @@ final class MarkdownUITextView: UITextView, MarkdownTextHost {
                 onImageWidthChange?()
             }
             decoratedSize = size
+            layoutListDecorations(force: true)
+        } else {
             layoutListDecorations()
         }
     }
@@ -80,7 +83,11 @@ final class MarkdownUITextView: UITextView, MarkdownTextHost {
 
     func showListDecorations(_ decorations: [MarkdownListDecoration]) {
         listDecorations = decorations
-        layoutListDecorations()
+        layoutListDecorations(force: true)
+    }
+
+    func relayoutListDecorations() {
+        layoutListDecorations(force: true)
     }
 
     override var undoManager: UndoManager? {
@@ -138,6 +145,10 @@ extension MarkdownTextCoordinator: UITextViewDelegate {
 
     func textViewDidEndEditing(_ textView: UITextView) {
         setEditing(false)
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        (scrollView as? MarkdownUITextView)?.layoutListDecorations()
     }
 }
 #endif

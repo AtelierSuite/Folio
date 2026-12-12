@@ -10,7 +10,10 @@ extension CalendarStore {
         if let identifier = chosenEventCalendarIdentifier, writableIdentifiers.contains(identifier) {
             return identifier
         }
-        if let identifier = source.defaultEventCalendarIdentifier(), writableIdentifiers.contains(identifier) {
+        let systemDefault = hasLoadedCalendars
+            ? systemDefaultEventCalendarIdentifier
+            : source.defaultEventCalendarIdentifier()
+        if let identifier = systemDefault, writableIdentifiers.contains(identifier) {
             return identifier
         }
         return writableEventCalendars.first?.id

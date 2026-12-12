@@ -65,6 +65,6 @@ extension MarkdownTextCoordinator {
         storage.beginEditing()
         storage.edited(.editedAttributes, range: NSRange(location: location, length: 1), changeInLength: 0)
         storage.endEditing()
-        restyle()
+        host.relayoutListDecorations()
     }
 }

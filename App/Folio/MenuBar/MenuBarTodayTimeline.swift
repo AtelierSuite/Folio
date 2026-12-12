@@ -52,16 +52,19 @@ struct MenuBarTodayTimeline: View {
 
     private func load() async {
         guard let span = strip.days.span else { return }
-        async let events = store.events(in: span)
-        async let reminders = store.reminders(in: span, calendar: strip.calendar)
+        async let events = store.backgroundEvents(in: span)
+        async let reminders = store.backgroundReminders(in: span, calendar: strip.calendar)
         let (shownEvents, shownReminders) = await (events, reminders)
+        guard !Task.isCancelled else { return }
+        let calendar = strip.calendar
+        let contents = await TimelineLayoutEngine(days: strip.days).contents(
+            events: shownEvents,
+            otherEntries: shownReminders.compactMap { TimelineEntry(reminder: $0, calendar: calendar) }
+        )
         guard !Task.isCancelled else { return }
         eventsByEntryIdentifier = Dictionary(shownEvents.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         remindersByEntryIdentifier = Dictionary(timelineEntriesFor: shownReminders)
-        let entries = EventDuplicateDetector(calendar: strip.calendar).groups(in: shownEvents)
-            .map(TimelineEntry.init(group:))
-            + shownReminders.compactMap { TimelineEntry(reminder: $0, calendar: strip.calendar) }
-        layout = TimelineLayoutEngine(days: strip.days).layout(entries)
+        layout = contents.layout
     }
 }
 #endif

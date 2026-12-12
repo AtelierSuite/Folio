@@ -35,6 +35,8 @@ extension MarkdownTextView: NSViewRepresentable {
         scrollView.hasVerticalScroller = true
         scrollView.automaticallyAdjustsContentInsets = false
         scrollView.documentView = textView
+        scrollView.contentView.postsBoundsChangedNotifications = true
+        textView.observeScrollBounds(of: scrollView.contentView)
         context.coordinator.attach(textView)
         if focusesOnAppear {
             Task { @MainActor in
@@ -59,15 +61,38 @@ final class MarkdownNSTextView: NSTextView, MarkdownTextHost {
     var onPasteImage: ((MarkdownPastedImage) -> Void)?
     var onImageWidthChange: (() -> Void)?
     var listDecorations: [MarkdownListDecoration] = []
+    var displayedDecorations: [MarkdownListDecoration] = []
     var decorationViews: [NSView] = []
     private let textUndoManager = UndoManager()
+    private var scrollObserver: NSObjectProtocol?
+
+    func observeScrollBounds(of clipView: NSClipView) {
+        if let scrollObserver {
+            NotificationCenter.default.removeObserver(scrollObserver)
+        }
+        scrollObserver = NotificationCenter.default.addObserver(
+            forName: NSView.boundsDidChangeNotification,
+            object: clipView,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.layoutListDecorations()
+            }
+        }
+    }
+
+    isolated deinit {
+        if let scrollObserver {
+            NotificationCenter.default.removeObserver(scrollObserver)
+        }
+    }
 
     override func setFrameSize(_ newSize: NSSize) {
         let sizeChanged = newSize != frame.size
         let widthChanged = newSize.width != frame.width
         super.setFrameSize(newSize)
         if sizeChanged {
-            layoutListDecorations()
+            layoutListDecorations(force: true)
         }
         if widthChanged {
             onImageWidthChange?()
@@ -81,7 +106,11 @@ final class MarkdownNSTextView: NSTextView, MarkdownTextHost {
 
     func showListDecorations(_ decorations: [MarkdownListDecoration]) {
         listDecorations = decorations
-        layoutListDecorations()
+        layoutListDecorations(force: true)
+    }
+
+    func relayoutListDecorations() {
+        layoutListDecorations(force: true)
     }
 
     override var undoManager: UndoManager? {

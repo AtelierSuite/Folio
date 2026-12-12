@@ -8,12 +8,12 @@ struct CalendarDayView: View {
         CalendarTimelineContainer(
             unit: .day,
             columnsOnScreen: 1,
-            initialDate: navigation.selectedDate,
+            initialDate: navigation.initialSelectedDate,
             calendar: navigation.calendar,
             pageStep: .day,
             zoomScope: .day
         ) {
-            CalendarDayLinkedNoteSlot(date: navigation.selectedDate)
+            CalendarDayLinkedNoteSlot()
         }
         .environment(\.timelineDayHeaderStyle, .inline)
     }

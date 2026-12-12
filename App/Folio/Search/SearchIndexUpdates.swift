@@ -15,13 +15,13 @@ private struct SearchIndexUpdates: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .task(id: store.contentRevision) {
+            .task(id: store.eventKitRevision) {
                 await indexer.reindexCalendar()
             }
-            .onChange(of: library.notes) { _, notes in
-                Task {
-                    await indexer.updateNotes(notes)
-                }
+            .task(id: library.notes) {
+                try? await Task.sleep(for: .milliseconds(200))
+                guard !Task.isCancelled else { return }
+                await indexer.updateNotes(library.notes)
             }
     }
 }

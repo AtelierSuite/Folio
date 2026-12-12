@@ -34,6 +34,22 @@ extension TimelineLayout {
         .sorted { ($0.lane, $0.firstDayIndex) < ($1.lane, $1.firstDayIndex) }
         return TimelineLayout(days: pageDays, timedPlacements: timed, allDayPlacements: allDay)
     }
+
+    public func allDayLaneCount(in dayRange: Range<Int>) -> Int {
+        let range = dayRange.clamped(to: 0..<days.count)
+        guard !range.isEmpty else { return 0 }
+        let clipped = allDayPlacements.compactMap { placement -> TimelineLaneSolver.Item? in
+            guard placement.firstDayIndex < range.upperBound && placement.lastDayIndex >= range.lowerBound else {
+                return nil
+            }
+            return TimelineLaneSolver.Item(
+                firstDayIndex: max(placement.firstDayIndex, range.lowerBound) - range.lowerBound,
+                lastDayIndex: min(placement.lastDayIndex, range.upperBound - 1) - range.lowerBound
+            )
+        }
+        guard !clipped.isEmpty else { return 0 }
+        return (TimelineLaneSolver.lanes(for: clipped).max() ?? -1) + 1
+    }
 }
 
 extension TimelineTimedPlacement {

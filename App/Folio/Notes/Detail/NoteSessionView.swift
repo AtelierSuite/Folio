@@ -16,7 +16,7 @@ struct NoteSessionView: View {
             #endif
             .toolbar {
                 ToolbarItemGroup {
-                    NoteShareLink(title: session.title, text: session.text)
+                    NoteShareLink(session: session)
                     NoteEventLinkButton(noteURL: session.url)
                     Button(String(localized: "Action.Rename", table: "Notes"), systemImage: "pencil") {
                         onRename(session.url)

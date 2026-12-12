@@ -13,7 +13,7 @@ struct TimelineAllDayStripView: View {
     @State private var settledLaneCount: Int?
 
     var body: some View {
-        let laneCount = laneCountOnScreen
+        let laneCount = isScrolling ? (settledLaneCount ?? laneCountOnScreen) : laneCountOnScreen
         let visibleLaneCount = settledLaneCount ?? laneCount
         let isHidden = visibleLaneCount == 0
         HStack(alignment: .top, spacing: 0) {
@@ -56,7 +56,7 @@ struct TimelineAllDayStripView: View {
     /// Lanes are counted over the days on screen, so the strip only grows for what can be seen.
     private var laneCountOnScreen: Int {
         guard let scrolledPage, let range = pages.dayRange(of: scrolledPage) else { return layout.allDayLaneCount }
-        return layout.page(range.lowerBound..<(range.lowerBound + pages.columnsOnScreen)).allDayLaneCount
+        return layout.allDayLaneCount(in: range.lowerBound..<(range.lowerBound + pages.columnsOnScreen))
     }
 }
 

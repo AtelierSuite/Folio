@@ -35,4 +35,9 @@ public struct TimelineDays: Sendable, Equatable {
         guard let dayIndex = dayIndex(containing: date) else { return nil }
         return TimelineTimePosition(dayIndex: dayIndex, hour: hour(of: date, onDay: dayIndex))
     }
+
+    public func slice(_ dayRange: Range<Int>) -> TimelineDays {
+        let clamped = dayRange.clamped(to: 0..<count)
+        return TimelineDays(intervals: Array(intervals[clamped]), calendar: calendar)
+    }
 }

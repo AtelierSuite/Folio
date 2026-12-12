@@ -5,6 +5,7 @@ import SwiftUI
 struct TimelinePageGridView: View {
     @Environment(TimelineDragController.self) private var drag: TimelineDragController?
     let layout: TimelineLayout
+    let pageWidth: CGFloat
     let hourHeight: CGFloat
     let layers: [TimelineLayer]
     let metrics: TimelineMetrics
@@ -24,6 +25,7 @@ struct TimelinePageGridView: View {
             )
             TimelineCardsView(
                 layout: layout,
+                width: pageWidth,
                 hourHeight: hourHeight,
                 minimumCardHeight: minimumCardHeight,
                 draggedEntryIdentifier: drag?.draggedEntryID,
@@ -32,7 +34,9 @@ struct TimelinePageGridView: View {
             .environment(\.eventCardsLiftToDrag, drag != nil)
             TimelineLayersView(layers: layers.filter { $0.placement == .aboveEntries }, context: context)
             TimelineCurrentTimeIndicatorView(days: layout.days, hourHeight: hourHeight)
-            TimelineDragPreviewView(days: layout.days, hourHeight: hourHeight, minimumCardHeight: minimumCardHeight)
+            TimelineDragPreviewView(
+                days: layout.days, width: pageWidth, hourHeight: hourHeight, minimumCardHeight: minimumCardHeight
+            )
         }
         .frame(height: hourHeight * 24)
     }

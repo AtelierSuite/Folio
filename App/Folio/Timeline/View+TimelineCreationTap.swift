@@ -15,14 +15,14 @@ private struct TimelineCreationTapModifier: ViewModifier {
     @AppStorage(DragSettings.snapMinutesKey) private var snapMinutes = DragSettings.defaultSnapMinutes
     let days: TimelineDays
     let hourHeight: CGFloat
-    @State private var frame: CGRect = .zero
+    @State private var frameBox = GeometryFrameBox()
 
     func body(content: Content) -> some View {
         content
             .contentShape(.rect)
             .onGeometryChange(for: CGRect.self) {
                 $0.frame(in: CalendarCreationAction.coordinateSpace)
-            } action: { frame = $0 }
+            } action: { frameBox.rect = $0 }
             .gesture(
                 SpatialTapGesture(count: 2, coordinateSpace: CalendarCreationAction.coordinateSpace)
                     .exclusively(before: TapGesture())
@@ -41,6 +41,7 @@ private struct TimelineCreationTapModifier: ViewModifier {
     }
 
     private func handleDoubleTap(at point: CGPoint) {
+        let frame = frameBox.rect
         guard let creation, frame.width > 0, hourHeight > 0 else { return }
         let dayWidth = frame.width / CGFloat(max(days.count, 1))
         let dayIndex = Int(((point.x - frame.minX) / dayWidth).rounded(.down))

@@ -22,4 +22,15 @@ extension NSTextLayoutManager {
         }
         return frame
     }
+
+    func viewportCharacterRange() -> NSRange? {
+        guard let contentManager = textContentManager,
+              let viewportRange = textViewportLayoutController.viewportRange else {
+            return nil
+        }
+        let start = contentManager.offset(from: documentRange.location, to: viewportRange.location)
+        let end = contentManager.offset(from: documentRange.location, to: viewportRange.endLocation)
+        guard start >= 0, end >= start else { return nil }
+        return NSRange(location: start, length: end - start)
+    }
 }

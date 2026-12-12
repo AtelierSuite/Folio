@@ -5,15 +5,13 @@ public struct ReminderSchedule: Sendable {
     public let policy: OverdueReminderPolicy
     public let calendar: Calendar
     public let now: Date
+    public let startOfToday: Date
 
     public init(policy: OverdueReminderPolicy, calendar: Calendar = .current, now: Date = .now) {
         self.policy = policy
         self.calendar = calendar
         self.now = now
-    }
-
-    public var startOfToday: Date {
-        calendar.startOfDay(for: now)
+        self.startOfToday = calendar.startOfDay(for: now)
     }
 
     public func reminders(_ reminders: [ReminderItem], in interval: DateInterval) -> [ReminderItem] {
