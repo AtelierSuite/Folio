@@ -127,18 +127,31 @@ struct RemotePollSheet: View {
 
     private func responsesSection(for poll: DecryptedRemotePoll) -> some View {
         Section {
-            ForEach(poll.responses) { response in
-                HStack {
-                    Text(response.name)
-                    Spacer()
-                    HStack(spacing: 6) {
-                        ForEach(poll.payload.options) { option in
-                            Text(verbatim: response.answers[option.id]?.localizedLabel ?? "–")
-                                .font(.footnote)
+            ScrollView(.horizontal, showsIndicators: false) {
+                Grid(horizontalSpacing: 14, verticalSpacing: 10) {
+                    GridRow {
+                        Color.clear.frame(width: 80, height: 1).gridCellUnsizedAxes([.vertical])
+                        ForEach(poll.payload.options.indices, id: \.self) { index in
+                            Text(verbatim: PollOptionNumber.symbol(for: index))
+                                .font(.subheadline.weight(.semibold).monospacedDigit())
                                 .foregroundStyle(.secondary)
+                                .frame(minWidth: 44)
+                        }
+                    }
+                    ForEach(poll.responses) { response in
+                        GridRow {
+                            Text(response.name)
+                                .lineLimit(1)
+                                .frame(minWidth: 80, alignment: .leading)
+                                .gridColumnAlignment(.leading)
+                            ForEach(poll.payload.options) { option in
+                                PollAnswerBadge(answer: response.answers[option.id])
+                                    .frame(minWidth: 44)
+                            }
                         }
                     }
                 }
+                .padding(.vertical, 4)
             }
         } header: {
             Text(verbatim: "Responses")

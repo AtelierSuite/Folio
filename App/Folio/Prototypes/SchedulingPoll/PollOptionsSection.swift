@@ -9,17 +9,23 @@ struct PollOptionsSection: View {
 
     var body: some View {
         Section {
-            ForEach(poll.startDates.indices, id: \.self) { index in
+            ForEach(Array(poll.options.enumerated()), id: \.element.id) { index, option in
                 DatePicker(
-                    selection: $poll.startDates[index],
+                    selection: binding(for: option.id),
                     displayedComponents: [.date, .hourAndMinute]
                 ) {
                     PollOptionNumber(index: index)
                 }
             }
-            .onDelete { poll.startDates.remove(atOffsets: $0) }
+            .onDelete { offsets in
+                withAnimation(.snappy) {
+                    poll.options.remove(atOffsets: offsets)
+                }
+            }
             Button {
-                withAnimation { poll.addOption(after: preferredStart) }
+                withAnimation(.snappy) {
+                    poll.addOption(after: preferredStart)
+                }
             } label: {
                 Label { Text(verbatim: "Add Option") } icon: { Image(systemName: "plus") }
             }
@@ -32,6 +38,8 @@ struct PollOptionsSection: View {
         } header: {
             Text(verbatim: "Options")
         }
+        .animation(.snappy, value: poll.options.map(\.id))
+
         Section {
             Picker(selection: $poll.duration) {
                 ForEach(PollDraft.durations, id: \.self) { duration in
@@ -44,20 +52,36 @@ struct PollOptionsSection: View {
         }
     }
 
+    private func binding(for optionID: UUID) -> Binding<Date> {
+        Binding(
+            get: {
+                poll.options.first { $0.id == optionID }?.startDate ?? preferredStart
+            },
+            set: { newDate in
+                if let index = poll.options.firstIndex(where: { $0.id == optionID }) {
+                    poll.options[index].startDate = newDate
+                }
+            }
+        )
+    }
+
     private func suggest() async {
         isSuggesting = true
         defer { isSuggesting = false }
-        let start = max(preferredStart, .now)
+        let anchor = poll.options.first?.startDate ?? preferredStart
+        let start = max(anchor, .now)
         let interval = DateInterval(start: Calendar.current.startOfDay(for: start), duration: 22 * 86400)
-        let events = await store.events(in: interval)
+        let events = await store.backgroundEvents(in: interval)
+        let kept = Array(poll.options.prefix(1))
         let suggestions = PollSlotSuggester.suggestions(
-            around: poll.startDates.first ?? preferredStart,
+            around: anchor,
             duration: poll.duration,
             busy: events,
-            excluding: Array(poll.startDates.prefix(1))
+            excluding: kept.map(\.startDate)
         )
-        withAnimation {
-            poll.startDates = Array(poll.startDates.prefix(1)) + suggestions
+        let newOptions = suggestions.map { PollOptionDraft(startDate: $0) }
+        withAnimation(.snappy) {
+            poll.options = kept + newOptions
         }
     }
 }
@@ -67,12 +91,12 @@ struct PollOptionNumber: View {
 
     var body: some View {
         Text(verbatim: Self.symbol(for: index))
-            .font(.title3)
-            .foregroundStyle(.tint)
+            .font(.subheadline.weight(.semibold).monospacedDigit())
+            .foregroundStyle(.secondary)
+            .frame(minWidth: 18, alignment: .leading)
     }
 
     static func symbol(for index: Int) -> String {
-        let circled = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"]
-        return index < circled.count ? circled[index] : "\(index + 1)."
+        "\(index + 1)"
     }
 }

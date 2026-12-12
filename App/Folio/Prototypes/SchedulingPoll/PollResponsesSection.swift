@@ -2,92 +2,185 @@ import SwiftUI
 
 struct PollResponsesSection: View {
     @Binding var poll: SchedulingPoll
-    @State private var isAddingPerson = false
-    @State private var newName = ""
+    @State private var isAddingResponse = false
 
     var body: some View {
         Section {
-            Grid(horizontalSpacing: 6, verticalSpacing: 10) {
-                GridRow {
-                    Color.clear.frame(height: 1).gridCellUnsizedAxes([.horizontal, .vertical])
-                    ForEach(poll.holds.indices, id: \.self) { index in
-                        Text(verbatim: PollOptionNumber.symbol(for: index))
-                            .font(.headline)
-                            .foregroundStyle(poll.holds[index].id == poll.bestHoldID ? Color.accentColor : .secondary)
-                    }
-                }
-                ForEach($poll.respondents) { $respondent in
-                    GridRow {
-                        Text(respondent.name)
-                            .lineLimit(1)
-                            .gridColumnAlignment(.leading)
-                        ForEach(poll.holds) { hold in
-                            PollAnswerCell(answer: respondent.answers[hold.id]) {
-                                respondent.answers[hold.id] = $0
-                            }
-                        }
-                    }
-                }
-                Divider()
-                GridRow {
-                    Text(verbatim: "◯ total")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .gridColumnAlignment(.leading)
-                    ForEach(poll.holds) { hold in
-                        Text(poll.count(of: .available, for: hold), format: .number)
-                            .font(.footnote.monospacedDigit().weight(hold.id == poll.bestHoldID ? .bold : .regular))
-                            .foregroundStyle(hold.id == poll.bestHoldID ? Color.accentColor : .secondary)
-                    }
+            if poll.respondents.isEmpty {
+                Text(verbatim: "No responses yet.")
+                    .foregroundStyle(.secondary)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    responsesGrid
+                        .padding(.vertical, 4)
                 }
             }
-            .padding(.vertical, 4)
             Button {
-                newName = ""
-                isAddingPerson = true
+                isAddingResponse = true
             } label: {
-                Label { Text(verbatim: "Add Person") } icon: { Image(systemName: "person.badge.plus") }
+                Label { Text(verbatim: "Add Response") } icon: { Image(systemName: "plus") }
             }
         } header: {
             Text(verbatim: "Responses")
-        } footer: {
-            Text(verbatim: "Tap a cell to cycle ◯ △ ×.")
         }
-        .alert(Text(verbatim: "Add Person"), isPresented: $isAddingPerson) {
-            TextField(text: $newName) { Text(verbatim: "Name") }
-            Button(role: .cancel) {}
-            Button(role: .confirm) {
-                let name = newName.trimmingCharacters(in: .whitespaces)
-                guard !name.isEmpty else { return }
-                poll.respondents.append(PollRespondent(id: UUID(), name: name, answers: [:]))
+        .sheet(isPresented: $isAddingResponse) {
+            AddPollResponseSheet(holds: poll.holds) { respondent in
+                poll.respondents.append(respondent)
+            }
+        }
+    }
+
+    private var responsesGrid: some View {
+        Grid(horizontalSpacing: 14, verticalSpacing: 10) {
+            GridRow {
+                Color.clear.frame(width: 80, height: 1).gridCellUnsizedAxes([.vertical])
+                ForEach(poll.holds.indices, id: \.self) { index in
+                    Text(verbatim: PollOptionNumber.symbol(for: index))
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(poll.holds[index].id == poll.bestHoldID ? Color.accentColor : .secondary)
+                        .frame(minWidth: 44)
+                }
+            }
+            ForEach(poll.respondents) { respondent in
+                GridRow {
+                    Text(respondent.name)
+                        .lineLimit(1)
+                        .frame(minWidth: 80, alignment: .leading)
+                        .gridColumnAlignment(.leading)
+                    ForEach(poll.holds) { hold in
+                        PollAnswerBadge(answer: respondent.answers[hold.id])
+                            .frame(minWidth: 44)
+                    }
+                }
+            }
+            Divider()
+            GridRow {
+                Text(verbatim: Locale.current.language.languageCode == .japanese ? "合計" : "Yes")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(minWidth: 80, alignment: .leading)
+                    .gridColumnAlignment(.leading)
+                ForEach(poll.holds) { hold in
+                    Text(poll.count(of: .available, for: hold), format: .number)
+                        .font(.footnote.monospacedDigit().weight(hold.id == poll.bestHoldID ? .bold : .regular))
+                        .foregroundStyle(hold.id == poll.bestHoldID ? Color.accentColor : .secondary)
+                        .frame(minWidth: 44)
+                }
             }
         }
     }
 }
 
-private struct PollAnswerCell: View {
+struct PollAnswerBadge: View {
     let answer: PollAnswer?
-    let onChange: (PollAnswer?) -> Void
 
-    var body: some View {
-        Button {
-            onChange(answer.map(\.next) ?? .available)
-        } label: {
-            Text(verbatim: answer?.localizedLabel ?? "–")
-                .font(Locale.current.language.languageCode == .japanese ? .title3 : .caption.weight(.semibold))
-                .frame(minWidth: 36, minHeight: 32)
-                .foregroundStyle(color)
-                .background(color.opacity(answer == nil ? 0 : 0.12), in: .rect(cornerRadius: 8))
-        }
-        .buttonStyle(.plain)
+    private var isJapanese: Bool {
+        Locale.current.language.languageCode == .japanese
     }
 
-    private var color: Color {
+    var body: some View {
+        if let answer {
+            if isJapanese {
+                Image(systemName: symbolName(for: answer))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(color(for: answer))
+            } else {
+                Text(verbatim: answer.localizedLabel)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(color(for: answer))
+            }
+        } else {
+            Text(verbatim: "–")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func symbolName(for answer: PollAnswer) -> String {
+        switch answer {
+        case .available: "circle"
+        case .maybe: "triangle"
+        case .unavailable: "xmark"
+        }
+    }
+
+    private func color(for answer: PollAnswer) -> Color {
         switch answer {
         case .available: .green
         case .maybe: .orange
         case .unavailable: .red
-        case nil: .secondary
         }
+    }
+}
+
+private struct AddPollResponseSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let holds: [PollHold]
+    let onAdd: (PollRespondent) -> Void
+
+    @State private var name = ""
+    @State private var answers: [UUID: PollAnswer] = [:]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(text: $name) { Text(verbatim: "Name") }
+                }
+                Section {
+                    ForEach(Array(holds.enumerated()), id: \.element.id) { index, hold in
+                        HStack {
+                            PollOptionNumber(index: index)
+                            Text(hold.startDate.formatted(
+                                .dateTime.weekday(.abbreviated).month().day().hour().minute()
+                            ))
+                                .font(.subheadline)
+                            Spacer()
+                            Picker(selection: answerBinding(for: hold.id)) {
+                                ForEach(PollAnswer.allCases, id: \.self) { answer in
+                                    Text(verbatim: answer.localizedLabel).tag(answer)
+                                }
+                            } label: {
+                                EmptyView()
+                            }
+                            .pickerStyle(.segmented)
+                            .frame(maxWidth: 160)
+                        }
+                    }
+                } header: {
+                    Text(verbatim: "Availability")
+                }
+            }
+            .formStyle(.grouped)
+            .navigationTitle(Text(verbatim: "Add Response"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .cancel) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(role: .confirm) {
+                        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !trimmed.isEmpty else { return }
+                        var resolved = answers
+                        for hold in holds where resolved[hold.id] == nil {
+                            resolved[hold.id] = .available
+                        }
+                        onAdd(PollRespondent(id: UUID(), name: trimmed, answers: resolved))
+                        dismiss()
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+
+    private func answerBinding(for holdID: UUID) -> Binding<PollAnswer> {
+        Binding(
+            get: { answers[holdID] ?? .available },
+            set: { answers[holdID] = $0 }
+        )
     }
 }

@@ -9,7 +9,7 @@ enum PollShareText {
     static func options(for poll: SchedulingPoll) -> String {
         let lines = poll.holds.enumerated().map { index, hold in
             let suffix = isJapanese ? "〜" : ""
-            return "\(PollOptionNumber.symbol(for: index)) \(format(hold.startDate))\(suffix)"
+            return "\(index + 1). \(format(hold.startDate))\(suffix)"
         }
         let header = isJapanese ? "【\(poll.title)】候補日" : "\(poll.title): which times work for you?"
         let footer: String

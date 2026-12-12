@@ -6,6 +6,7 @@ struct PollSummaryView: View {
     @State private var poll: SchedulingPoll
     @State private var holdToConfirm: PollHold?
     @State private var errorMessage: String?
+    @State private var isConfirming = false
 
     init(poll: SchedulingPoll) {
         _poll = State(initialValue: poll)
@@ -24,12 +25,8 @@ struct PollSummaryView: View {
                 PollResponsesSection(poll: $poll)
                 Section {
                     ShareLink(item: PollShareText.options(for: poll)) {
-                        Label { Text(verbatim: "Share Options") } icon: { Image(systemName: "square.and.arrow.up") }
+                        Label { Text(verbatim: "Share") } icon: { Image(systemName: "square.and.arrow.up") }
                     }
-                } footer: {
-                    Text(PollShareText.options(for: poll))
-                        .font(.footnote.monospaced())
-                        .padding(.top, 4)
                 }
             }
         }
@@ -38,21 +35,31 @@ struct PollSummaryView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+        .refreshable {
+            await syncRemoteResponses()
+        }
+        .task {
+            await syncRemoteResponses()
+        }
         .onChange(of: poll) { _, newValue in
             SchedulingPollStore.shared.save(newValue)
         }
-        .confirmationDialog(
+        .alert(
             Text(verbatim: "Confirm this time?"),
             isPresented: Binding(get: { holdToConfirm != nil }, set: { if !$0 { holdToConfirm = nil } }),
             presenting: holdToConfirm
         ) { hold in
+            Button(role: .cancel) {}
             Button {
                 Task { await confirm(hold) }
             } label: {
-                Text(verbatim: "Confirm and Remove Other Holds")
+                Text(verbatim: "Confirm")
             }
         } message: { hold in
-            Text(hold.startDate.formatted(date: .complete, time: .shortened))
+            Text(
+                "\(hold.startDate.formatted(date: .complete, time: .shortened))\n"
+                    + "The other tentative holds will be removed from your calendar."
+            )
         }
         .alert(
             Text(verbatim: "Couldn't Confirm"),
@@ -73,6 +80,7 @@ struct PollSummaryView: View {
                     PollHoldRow(index: index, hold: hold, poll: poll)
                 }
                 .buttonStyle(.plain)
+                .disabled(isConfirming)
             }
         } header: {
             Text(verbatim: "Options")
@@ -95,7 +103,7 @@ struct PollSummaryView: View {
                     .foregroundStyle(.green)
             }
             ShareLink(item: PollShareText.confirmation(for: poll, hold: hold)) {
-                Label { Text(verbatim: "Share Confirmation") } icon: { Image(systemName: "square.and.arrow.up") }
+                Label { Text(verbatim: "Share") } icon: { Image(systemName: "square.and.arrow.up") }
             }
         } footer: {
             Text(verbatim: "The other holds were removed from your calendar.")
@@ -103,10 +111,32 @@ struct PollSummaryView: View {
     }
 
     private func confirm(_ hold: PollHold) async {
+        guard !isConfirming else { return }
+        isConfirming = true
+        defer { isConfirming = false }
         do {
             poll = try await PollHoldWriter.confirm(hold, in: poll, store: store)
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    private func syncRemoteResponses() async {
+        guard let link = poll.remoteLink,
+              let remote = try? await PollWebClient.fetchPoll(link: link) else { return }
+        let optionDates = Dictionary(uniqueKeysWithValues: remote.payload.options.map { ($0.id, $0.startDate) })
+        let mapped: [PollRespondent] = remote.responses.map { response in
+            var answers: [UUID: PollAnswer] = [:]
+            for (optionID, answer) in response.answers {
+                if let date = optionDates[optionID],
+                   let hold = poll.holds.first(where: { abs($0.startDate.timeIntervalSince(date)) < 60 }) {
+                    answers[hold.id] = answer
+                }
+            }
+            return PollRespondent(id: UUID(), name: response.name, answers: answers)
+        }
+        if !mapped.isEmpty {
+            poll.respondents = mapped
         }
     }
 }
@@ -136,18 +166,13 @@ private struct PollHoldRow: View {
             }
             Spacer()
             if !poll.respondents.isEmpty {
-                HStack(spacing: 8) {
-                    ForEach(PollAnswer.allCases, id: \.self) { answer in
-                        Text(verbatim: "\(answer.symbol)\(poll.count(of: answer, for: hold))")
-                            .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                Text(poll.count(of: .available, for: hold), format: .number)
+                    .font(.subheadline.monospacedDigit().weight(isBest ? .semibold : .regular))
+                    .foregroundStyle(isBest ? Color.accentColor : .secondary)
             }
-            if isBest {
-                Image(systemName: "star.fill")
-                    .foregroundStyle(.yellow)
-            }
+            Image(systemName: "star.fill")
+                .foregroundStyle(.yellow)
+                .opacity(isBest ? 1 : 0)
         }
         .contentShape(.rect)
     }
