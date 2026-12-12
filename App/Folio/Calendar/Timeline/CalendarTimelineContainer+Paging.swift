@@ -14,9 +14,9 @@ extension CalendarTimelineContainer {
 
     var scrollSync: some ViewModifier {
         TimelineScrollSyncModifier(
-            selectedDate: navigation.selectedDate,
-            scrolledPage: scrolledPage,
-            stripKey: StripKey(unit: unit, columnsOnScreen: requestedColumnsOnScreen, calendar: navigation.calendar),
+            position: $position,
+            unit: unit,
+            columnsOnScreen: requestedColumnsOnScreen,
             onSelectedDateChange: scrollToSelectedDate,
             onScrolledPageChange: followScrollWhileScrolling,
             onStripKeyChange: rebuildStrip
@@ -119,17 +119,20 @@ struct StripKey: Equatable {
 }
 
 struct TimelineScrollSyncModifier: ViewModifier {
-    let selectedDate: Date
-    let scrolledPage: Date?
-    let stripKey: StripKey
+    @Environment(CalendarNavigation.self) private var navigation
+    @Binding var position: ScrollPosition
+    let unit: TimelineStrip.Unit
+    let columnsOnScreen: Int?
     let onSelectedDateChange: () -> Void
     let onScrolledPageChange: () -> Void
     let onStripKeyChange: () -> Void
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: selectedDate) { onSelectedDateChange() }
-            .onChange(of: scrolledPage) { onScrolledPageChange() }
-            .onChange(of: stripKey) { onStripKeyChange() }
+            .onChange(of: navigation.selectedDate) { onSelectedDateChange() }
+            .onChange(of: position.viewID(type: Date.self)) { onScrolledPageChange() }
+            .onChange(of: StripKey(unit: unit, columnsOnScreen: columnsOnScreen, calendar: navigation.calendar)) {
+                onStripKeyChange()
+            }
     }
 }

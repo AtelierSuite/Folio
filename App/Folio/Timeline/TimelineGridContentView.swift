@@ -20,29 +20,16 @@ struct TimelineGridContentView: View {
         let cardsLayout = hourHeight > 0
             ? layout.fittingCards(minimumHours: Double(minimumCardHeight / hourHeight)) : layout
         HStack(alignment: .top, spacing: 0) {
-            TimelineLayersView(
-                layers: gutterLayers,
-                context: TimelineLayerContext(days: gutterDays, hourHeight: hourHeight)
+            TimelineGutterColumnView(
+                days: layout.days,
+                pages: pages,
+                position: $position,
+                frames: frames,
+                hourHeight: hourHeight,
+                layers: layers,
+                gutterLayers: gutterLayers,
+                hourLabelWidth: metrics.hourLabelWidth
             )
-            ZStack(alignment: .topLeading) {
-                TimelineBehindHourLabelsView(
-                    layers: layers.filter { $0.placement == .behindHourLabels },
-                    days: layout.days,
-                    gutterDays: gutterDays,
-                    pages: pages,
-                    frames: frames,
-                    hourHeight: hourHeight,
-                    width: metrics.hourLabelWidth
-                )
-                TimelineHourLabelsView(
-                    allDays: layout.days,
-                    fallbackDays: gutterDays,
-                    pages: pages,
-                    frames: frames,
-                    hourHeight: hourHeight,
-                    width: metrics.hourLabelWidth
-                )
-            }
             TimelinePageScrollView(
                 pages: pages,
                 position: $position,
@@ -74,12 +61,49 @@ struct TimelineGridContentView: View {
     private var minimumCardHeight: CGFloat {
         metrics.minimumCardHeight(hourHeight: hourHeight)
     }
+}
+
+private struct TimelineGutterColumnView: View {
+    let days: TimelineDays
+    let pages: TimelinePages
+    @Binding var position: ScrollPosition
+    let frames: TimelinePageFrames
+    let hourHeight: CGFloat
+    let layers: [TimelineLayer]
+    let gutterLayers: [TimelineLayer]
+    let hourLabelWidth: CGFloat
+
+    var body: some View {
+        TimelineLayersView(
+            layers: gutterLayers,
+            context: TimelineLayerContext(days: gutterDays, hourHeight: hourHeight)
+        )
+        ZStack(alignment: .topLeading) {
+            TimelineBehindHourLabelsView(
+                layers: layers.filter { $0.placement == .behindHourLabels },
+                days: days,
+                gutterDays: gutterDays,
+                pages: pages,
+                frames: frames,
+                hourHeight: hourHeight,
+                width: hourLabelWidth
+            )
+            TimelineHourLabelsView(
+                allDays: days,
+                fallbackDays: gutterDays,
+                pages: pages,
+                frames: frames,
+                hourHeight: hourHeight,
+                width: hourLabelWidth
+            )
+        }
+    }
 
     /// Gutter layers, such as a second time zone, label the hours of the page in view.
     private var gutterDays: TimelineDays {
         let page = position.viewID(type: Date.self) ?? pages.starts.first
-        let range = page.flatMap(pages.dayRange(of:)) ?? 0..<min(pages.daysPerPage, layout.days.count)
-        return layout.days.slice(range)
+        let range = page.flatMap(pages.dayRange(of:)) ?? 0..<min(pages.daysPerPage, days.count)
+        return days.slice(range)
     }
 }
 

@@ -30,23 +30,15 @@ struct CalendarTimelineView: View {
     }
 
     var body: some View {
-        let scrolledPage = position.viewID(type: Date.self)
         VStack(spacing: 0) {
-            TimelineDayHeaderView(
-                days: layout.days,
-                pages: pages,
-                frames: frames,
-                scrolledPage: scrolledPage,
-                gutterWidth: gutterWidth,
-                gutterLayers: gutterLayers,
-                showsDayLabels: showsDayLabels
-            )
-            TimelineAllDayStripView(
+            TimelineTopChromeView(
                 layout: layout,
                 pages: pages,
+                position: $position,
                 frames: frames,
-                scrolledPage: scrolledPage,
                 gutterWidth: gutterWidth,
+                gutterLayers: gutterLayers,
+                showsDayLabels: showsDayLabels,
                 metrics: metrics,
                 isScrolling: scrollPhase.isScrolling,
                 onSelectEntry: onSelectEntry
@@ -78,5 +70,41 @@ struct CalendarTimelineView: View {
         }
         .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { drag?.globalOrigin = $0 }
         .coordinateSpace(TimelineDragController.coordinateSpace)
+    }
+}
+
+private struct TimelineTopChromeView: View {
+    let layout: TimelineLayout
+    let pages: TimelinePages
+    @Binding var position: ScrollPosition
+    let frames: TimelinePageFrames
+    let gutterWidth: CGFloat
+    let gutterLayers: [TimelineLayer]
+    let showsDayLabels: Bool
+    let metrics: TimelineMetrics
+    let isScrolling: Bool
+    var onSelectEntry: ((TimelineEntry) -> Void)?
+
+    var body: some View {
+        let scrolledPage = position.viewID(type: Date.self)
+        TimelineDayHeaderView(
+            days: layout.days,
+            pages: pages,
+            frames: frames,
+            scrolledPage: scrolledPage,
+            gutterWidth: gutterWidth,
+            gutterLayers: gutterLayers,
+            showsDayLabels: showsDayLabels
+        )
+        TimelineAllDayStripView(
+            layout: layout,
+            pages: pages,
+            frames: frames,
+            scrolledPage: scrolledPage,
+            gutterWidth: gutterWidth,
+            metrics: metrics,
+            isScrolling: isScrolling,
+            onSelectEntry: onSelectEntry
+        )
     }
 }
