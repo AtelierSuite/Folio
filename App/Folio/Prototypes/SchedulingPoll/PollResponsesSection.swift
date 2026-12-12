@@ -11,7 +11,7 @@ struct PollResponsesSection: View {
                     .foregroundStyle(.secondary)
             } else {
                 PollResponsesMatrixView(
-                    optionCount: poll.holds.count,
+                    optionDates: poll.holds.map(\.startDate),
                     bestOptionIndex: poll.holds.firstIndex { $0.id == poll.bestHoldID },
                     rows: poll.respondents.map { respondent in
                         PollResponseMatrixRow(
@@ -40,19 +40,20 @@ struct PollResponseMatrixRow: Identifiable {
 }
 
 struct PollResponsesMatrixView: View {
-    let optionCount: Int
+    let optionDates: [Date]
     let bestOptionIndex: Int?
     let rows: [PollResponseMatrixRow]
     let totals: [Int]?
 
+    private let headerHeight: CGFloat = 34
     private let rowHeight: CGFloat = 30
-    private let columnWidth: CGFloat = 44
+    private let columnWidth: CGFloat = 52
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 Color.clear
-                    .frame(height: rowHeight)
+                    .frame(height: headerHeight)
                 ForEach(rows) { row in
                     Text(row.name)
                         .font(.subheadline)
@@ -76,16 +77,22 @@ struct PollResponsesMatrixView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 4) {
-                        ForEach(0..<optionCount, id: \.self) { index in
-                            Text(verbatim: "\(index + 1)")
-                                .font(.footnote.weight(.semibold).monospacedDigit())
-                                .foregroundStyle(index == bestOptionIndex ? Color.accentColor : .secondary)
-                                .frame(width: columnWidth, height: rowHeight)
+                        ForEach(Array(optionDates.enumerated()), id: \.offset) { index, date in
+                            let isBest = index == bestOptionIndex
+                            VStack(spacing: 1) {
+                                Text(date.formatted(.dateTime.month(.defaultDigits).day()))
+                                    .font(.caption.weight(.semibold).monospacedDigit())
+                                    .foregroundStyle(isBest ? Color.accentColor : .primary)
+                                Text(date.formatted(date: .omitted, time: .shortened))
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(isBest ? Color.accentColor : .secondary)
+                            }
+                            .frame(width: columnWidth, height: headerHeight)
                         }
                     }
                     ForEach(rows) { row in
                         HStack(spacing: 4) {
-                            ForEach(0..<optionCount, id: \.self) { index in
+                            ForEach(optionDates.indices, id: \.self) { index in
                                 let answer = row.answers.indices.contains(index) ? row.answers[index] : nil
                                 PollAnswerBadge(answer: answer)
                                     .frame(width: columnWidth, height: rowHeight)
@@ -96,7 +103,7 @@ struct PollResponsesMatrixView: View {
                         Divider()
                             .padding(.vertical, 4)
                         HStack(spacing: 4) {
-                            ForEach(0..<optionCount, id: \.self) { index in
+                            ForEach(optionDates.indices, id: \.self) { index in
                                 let count = totals.indices.contains(index) ? totals[index] : 0
                                 let isBest = index == bestOptionIndex
                                 Text(count, format: .number)

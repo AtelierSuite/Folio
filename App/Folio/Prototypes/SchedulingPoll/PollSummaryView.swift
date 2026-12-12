@@ -81,11 +81,11 @@ struct PollSummaryView: View {
 
     private var optionsSection: some View {
         Section {
-            ForEach(Array(poll.holds.enumerated()), id: \.element.id) { index, hold in
+            ForEach(poll.holds) { hold in
                 Button {
                     holdToConfirm = hold
                 } label: {
-                    PollHoldRow(index: index, hold: hold, poll: poll)
+                    PollHoldRow(hold: hold, poll: poll)
                 }
                 .buttonStyle(.plain)
                 .disabled(isConfirming)
@@ -150,7 +150,6 @@ struct PollSummaryView: View {
 }
 
 private struct PollHoldRow: View {
-    let index: Int
     let hold: PollHold
     let poll: SchedulingPoll
 
@@ -163,11 +162,7 @@ private struct PollHoldRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
-            Text(verbatim: "\(index + 1)")
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(.tertiary)
-                .frame(width: 18, alignment: .leading)
+        HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(hold.startDate.formatted(.dateTime.weekday(.abbreviated).month().day()))
                     .font(.body.weight(isBest ? .semibold : .regular))
