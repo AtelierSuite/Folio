@@ -41,15 +41,12 @@ export const CLIENT_SCRIPT = `
         copied: "コピーしました",
         openInFolio: "Atelier Folio で開く",
         addToCalendar: "カレンダーに追加 (.ics)",
-        newPoll: "新しく作成",
+        newPoll: "作成",
         getFolio: "Atelier Folio を入手",
         appStoreLabelHtml: "App Store<small>からダウンロード</small>",
         appStoreAria: "App Storeからダウンロード",
         saved: "回答を保存しました。後から変更できます。",
-        missingKey: "リンクに復号キーが含まれていません。共有されたリンク全体をもう一度開いてください。",
-        expired: "この日程調整は有効期限が切れています。",
-        notFound: "この日程調整は見つかりませんでした。",
-        decryptFailed: "復号に失敗しました。リンクが正しいか確認してください。",
+        notFound: "イベントが見つかりませんでした。",
         confirmedNotice: "日程が確定しました",
         hostSection: "主催者操作",
         confirmBtn: "確定",
@@ -95,15 +92,12 @@ export const CLIENT_SCRIPT = `
         copied: "Copied",
         openInFolio: "Open in Atelier Folio",
         addToCalendar: "Add to Calendar (.ics)",
-        newPoll: "New Poll",
+        newPoll: "Create",
         getFolio: "Get Atelier Folio",
         appStoreLabelHtml: "<small>Download on the</small>App Store",
         appStoreAria: "Download on the App Store",
         saved: "Saved. You can update your response anytime.",
-        missingKey: "This link is missing its decryption key. Open the full shared link.",
-        expired: "This poll has expired.",
-        notFound: "This poll could not be found.",
-        decryptFailed: "Could not decrypt this poll. Check that the link is complete.",
+        notFound: "Event not found.",
         confirmedNotice: "Confirmed time",
         hostSection: "Host",
         confirmBtn: "Confirm",
@@ -389,7 +383,7 @@ export const CLIENT_SCRIPT = `
   async function renderPollPage() {
     const keyStr = location.hash.replace(/^#/, "").trim();
     if (!keyStr) {
-      renderMessage(T.missingKey);
+      renderMessage(T.notFound);
       return;
     }
 
@@ -397,7 +391,7 @@ export const CLIENT_SCRIPT = `
     try {
       cryptoKey = await importAesKey(keyStr);
     } catch {
-      renderMessage(T.decryptFailed);
+      renderMessage(T.notFound);
       return;
     }
 
@@ -415,9 +409,8 @@ export const CLIENT_SCRIPT = `
 
     async function load() {
       const res = await fetch(\`/api/polls/\${encodeURIComponent(pollId)}\`, { cache: "no-store" });
-      if (res.status === 410) { renderMessage(T.expired); return; }
-      if (res.status === 404) { renderMessage(T.notFound); return; }
-      if (!res.ok) { renderMessage(T.loadError); return; }
+      if (res.status === 410 || res.status === 404) { renderMessage(T.notFound); return; }
+      if (!res.ok) { renderMessage(T.notFound); return; }
       const json = await res.json();
       expiresAt = json.expiresAt;
       try {
@@ -430,7 +423,7 @@ export const CLIENT_SCRIPT = `
           } catch {}
         }
       } catch {
-        renderMessage(T.decryptFailed);
+        renderMessage(T.notFound);
         return;
       }
       for (const opt of pollData.options || []) {
