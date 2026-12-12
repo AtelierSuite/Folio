@@ -46,8 +46,8 @@ final class TimelineZoomController {
         zoom.detailStep(for: hourHeight)
     }
 
-    func setHourHeight(_ hourHeight: CGFloat) {
-        store(zoom.level(for: clamped(hourHeight), fitting: fittingHourHeight ?? 0))
+    func setHourHeight(_ hourHeight: CGFloat, persist: Bool = true) {
+        store(zoom.level(for: clamped(hourHeight), fitting: fittingHourHeight ?? 0), persist: persist)
     }
 
     func zoomIn() {
@@ -70,10 +70,11 @@ final class TimelineZoomController {
         }
     }
 
-    private func store(_ newLevel: TimelineZoomLevel) {
-        guard newLevel != level else { return }
-        level = newLevel
-        if let storageKey {
+    private func store(_ newLevel: TimelineZoomLevel, persist: Bool = true) {
+        if newLevel != level {
+            level = newLevel
+        }
+        if persist, let storageKey {
             defaults.set(newLevel.storedValue, forKey: storageKey)
         }
     }

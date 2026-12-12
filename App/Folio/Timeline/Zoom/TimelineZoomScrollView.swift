@@ -12,6 +12,7 @@ struct TimelineZoomScrollView<Content: View>: View {
 
     @State private var pinch = TimelinePinchState()
     @State private var position = ScrollPosition(idType: Int.self)
+    @GestureState private var isMagnifying = false
 
     private var hourHeight: CGFloat {
         zoom?.hourHeight ?? fixedHourHeight
@@ -46,12 +47,24 @@ struct TimelineZoomScrollView<Content: View>: View {
             scrollToInitialHourForScreenshot()
         }
         .onChange(of: hourHeight) { oldHeight, newHeight in
+            if pinch.anchoredHourHeight == newHeight {
+                pinch.anchoredHourHeight = nil
+                return
+            }
             keepAnchor(from: oldHeight, to: newHeight)
+        }
+        .onChange(of: isMagnifying) { _, active in
+            if !active, pinch.isActive {
+                finishPinch(magnification: nil)
+            }
         }
     }
 
     private var magnifyGesture: some Gesture {
         MagnifyGesture(minimumScaleDelta: 0.02)
+            .updating($isMagnifying) { _, state, _ in
+                state = true
+            }
             .onChanged { value in
                 guard let zoom else { return }
                 if !pinch.isActive {
@@ -59,24 +72,37 @@ struct TimelineZoomScrollView<Content: View>: View {
                 }
                 let liveHeight = zoom.clamped(hourHeight * value.magnification / pinch.baseMagnification)
                 if zoom.detailStep(for: liveHeight) != zoom.detailStep(for: hourHeight) {
+                    let previousHeight = hourHeight
                     pinch.baseMagnification = value.magnification
                     pinch.scale = 1
-                    zoom.setHourHeight(liveHeight)
+                    zoom.setHourHeight(liveHeight, persist: false)
+                    if hourHeight != previousHeight {
+                        keepAnchor(from: previousHeight, to: hourHeight)
+                        pinch.anchoredHourHeight = hourHeight
+                    }
                 } else {
                     pinch.scale = liveHeight / hourHeight
                 }
             }
             .onEnded { value in
-                guard let zoom, pinch.isActive else { return }
-                let previousHeight = hourHeight
-                pinch.scale = 1
-                pinch.isActive = false
-                zoom.isPinching = false
-                zoom.setHourHeight(hourHeight * value.magnification / pinch.baseMagnification)
-                if hourHeight == previousHeight {
-                    pinch.anchorContentY = nil
-                }
+                finishPinch(magnification: value.magnification)
             }
+    }
+
+    private func finishPinch(magnification: CGFloat?) {
+        guard let zoom, pinch.isActive else { return }
+        let previousHeight = hourHeight
+        let finalScale = magnification.map { $0 / pinch.baseMagnification } ?? pinch.scale
+        pinch.scale = 1
+        pinch.isActive = false
+        zoom.isPinching = false
+        zoom.setHourHeight(previousHeight * finalScale, persist: true)
+        if hourHeight != previousHeight {
+            keepAnchor(from: previousHeight, to: hourHeight)
+            pinch.anchoredHourHeight = hourHeight
+        } else {
+            pinch.anchorContentY = nil
+        }
     }
 
     /// The gesture sits on the scroll content, so its location is already in content coordinates.
