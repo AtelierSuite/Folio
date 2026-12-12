@@ -20,7 +20,7 @@ extension CalendarView {
         case .newReminder:
             composer = .newReminder
             return true
-        case .note, .dailyNote, .newNote:
+        case .note, .dailyNote, .newNote, .recap:
             return false
         }
     }

@@ -39,12 +39,13 @@ struct RootView: View {
         .onboarding()
         .promptsFlexTime()
         .handlesNotificationRoutes()
+        .presentsRecap()
         .environment(router)
         .opensCalendarDeepLinks(with: router)
         .stagesScreenshot(selectedTab: $selectedTab, router: router)
         .onChange(of: router.pendingDestination) { _, destination in
-            if let destination {
-                selectedTab = destination.tab
+            if let tab = destination?.tab {
+                selectedTab = tab
             }
         }
         .onChange(of: noteNavigator.requestedNoteURL, initial: true) { _, url in

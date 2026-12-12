@@ -30,6 +30,7 @@ struct FolioApp: App {
     @State private var undoCoordinator: UndoCoordinator
     @State private var undoToastHosts = UndoToastHosts()
     @State private var countdowns: EventCountdownManager
+    @State private var recapCenter: RecapCenter
     #if os(macOS)
     @NSApplicationDelegateAdaptor private var appDelegate: FolioAppDelegate
     @State private var menuBarAgenda = MenuBarAgenda()
@@ -60,11 +61,9 @@ struct FolioApp: App {
         _leaveAlerts = State(initialValue: leaveAlerts)
         _wakeUpAlarms = State(initialValue: wakeUpAlarms)
         _standaloneAlarms = State(initialValue: standaloneAlarms)
-        NotificationPresentationDelegate.install(responseHandler: NotificationResponseHandler(
-            reminders: calendarStore,
-            routing: notificationNavigator,
-            replan: { await notificationScheduler.replan() }
-        ))
+        let recapCenter = RecapCenter.makeForApp()
+        _recapCenter = State(initialValue: recapCenter)
+        Self.installNotificationResponses(calendarStore, notificationNavigator, notificationScheduler, recapCenter)
         _permissionCenter = State(initialValue: PermissionCenter(calendarStore: calendarStore, capabilities: .current))
         let notesLibrary = NotesLibrary(searchIndexer: NoteSpotlightIndexer(), index: .persistent())
         notificationScheduler.attachesLinkedNoteImages(from: notesLibrary)
@@ -88,18 +87,6 @@ struct FolioApp: App {
         #if os(macOS)
         _menuBarAgenda = State(initialValue: .started(with: calendarStore))
         #endif
-    }
-
-    private static func registerIntentDependencies(
-        _ countdowns: EventCountdownManager,
-        _ notesLibrary: NotesLibrary,
-        _ noteNavigator: NoteNavigator,
-        _ destinationRequests: AppDestinationRequests
-    ) {
-        AppDependencyManager.shared.add(dependency: countdowns)
-        AppDependencyManager.shared.add(dependency: notesLibrary)
-        AppDependencyManager.shared.add(dependency: noteNavigator)
-        AppDependencyManager.shared.add(dependency: destinationRequests)
     }
 
     var body: some Scene {
@@ -149,6 +136,8 @@ struct FolioApp: App {
                 .schedulesClothingAlerts(weatherStore)
                 .publishesEventNoteDigests(from: notesLibrary, events: calendarStore)
                 .environment(countdowns)
+                .environment(recapCenter)
+                .schedulesRecap(recapCenter, calendarStore: calendarStore, workWeek: workWeekPreferences)
                 .reconcilesCountdowns(countdowns, with: calendarStore)
                 .task(id: calendarStore.contentRevision) {
                     await noteLinkMaintenance.checkLinkedEvents()
@@ -167,7 +156,7 @@ struct FolioApp: App {
         #if os(macOS)
         .defaultSize(width: 1100, height: 760)
         #endif
-        .notificationRefreshTask(notificationScheduler, countdowns: countdowns)
+        .notificationRefreshTask(notificationScheduler, countdowns: countdowns, recap: recapCenter)
         .weatherRefreshTask(weatherStore)
         .commands {
             if PlatformCapabilities.current.supports(.calendarViewMenuCommands) {
@@ -195,6 +184,7 @@ struct FolioApp: App {
             .environment(workoutStore)
             .environment(flexTime)
             .environment(medicationStore)
+            .environment(recapCenter)
             .followsSystemTime(systemTime)
         }
         FolioMenuBarExtra(
@@ -205,15 +195,6 @@ struct FolioApp: App {
             systemTime: systemTime
         )
         #endif
-    }
-
-    /// UI tests pass `-UndoToastSeconds` so slow queries don't outlast the toast.
-    private static var undoToastDuration: Duration {
-        #if DEBUG
-        let seconds = UserDefaults.standard.double(forKey: "UndoToastSeconds")
-        if seconds > 0 { return .seconds(seconds) }
-        #endif
-        return UndoCoordinator.toastDuration
     }
 
     private func seedSampleDataIfRequested() async {
@@ -260,5 +241,42 @@ struct FolioApp: App {
         )
         await SleepSampleDataSeeder.seedIfRequested(into: sleepStore, arguments: arguments)
         #endif
+    }
+}
+
+extension FolioApp {
+    fileprivate static func registerIntentDependencies(
+        _ countdowns: EventCountdownManager,
+        _ notesLibrary: NotesLibrary,
+        _ noteNavigator: NoteNavigator,
+        _ destinationRequests: AppDestinationRequests
+    ) {
+        AppDependencyManager.shared.add(dependency: countdowns)
+        AppDependencyManager.shared.add(dependency: notesLibrary)
+        AppDependencyManager.shared.add(dependency: noteNavigator)
+        AppDependencyManager.shared.add(dependency: destinationRequests)
+    }
+
+    fileprivate static func installNotificationResponses(
+        _ calendarStore: CalendarStore,
+        _ navigator: NotificationNavigator,
+        _ scheduler: NotificationScheduler,
+        _ recap: RecapCenter
+    ) {
+        NotificationPresentationDelegate.install(responseHandler: NotificationResponseHandler(
+            reminders: calendarStore,
+            routing: navigator,
+            replan: { await scheduler.replan() },
+            remindRecapLater: { await recap.remindLater(dayKey: $0) }
+        ))
+    }
+
+    /// UI tests pass `-UndoToastSeconds` so slow queries don't outlast the toast.
+    fileprivate static var undoToastDuration: Duration {
+        #if DEBUG
+        let seconds = UserDefaults.standard.double(forKey: "UndoToastSeconds")
+        if seconds > 0 { return .seconds(seconds) }
+        #endif
+        return UndoCoordinator.toastDuration
     }
 }

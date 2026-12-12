@@ -20,7 +20,7 @@ public enum NotificationCategoryRegistry {
             intentIdentifiers: [],
             options: []
         )
-        return plain + perProvider + [medication]
+        return plain + perProvider + [medication, RecapNotification.category()]
     }
 
     static func makeCategory(

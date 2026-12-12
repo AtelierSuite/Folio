@@ -95,6 +95,8 @@ let icons: [Icon] = [
          base: .tinted(hex(0x2E2A5C), hex(0x12102E)), colors: [hex(0xFFE14D), hex(0xFF7AC6)], keyline: .circle),
     Icon(name: "reminderNotifications", glyph: .system("checklist"),
          base: .tinted(hex(0xC08CFF), hex(0x8A3FE0)), colors: [hex(0xFFE14D), white], keyline: .square),
+    Icon(name: "recap", glyph: .system("sun.horizon.fill"),
+         base: .tinted(hex(0xFF9F6B), hex(0x8E44AD)), colors: [hex(0xFFE14D), white], keyline: .landscape),
     Icon(name: "wakeUpAlarm", glyph: .system("alarm.fill"),
          base: .tinted(hex(0xFFB347), hex(0xFF5E62)), colors: [white], keyline: .circle),
     Icon(name: "travel", glyph: .system("map.fill"),

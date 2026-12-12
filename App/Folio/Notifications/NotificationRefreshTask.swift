@@ -17,13 +17,16 @@ nonisolated enum NotificationRefreshTask {
 extension Scene {
     func notificationRefreshTask(
         _ scheduler: NotificationScheduler,
-        countdowns: EventCountdownManager
+        countdowns: EventCountdownManager,
+        recap: RecapCenter
     ) -> some Scene {
         backgroundTask(.appRefresh(NotificationRefreshTask.identifier)) {
             NotificationRefreshTask.schedule()
             await scheduler.replan(stopsWhenCancelled: true)
             guard !Task.isCancelled else { return }
             await countdowns.reconcile()
+            guard !Task.isCancelled else { return }
+            await recap.reschedule()
         }
     }
 }
@@ -34,7 +37,8 @@ import SwiftUI
 extension Scene {
     func notificationRefreshTask(
         _ scheduler: NotificationScheduler,
-        countdowns: EventCountdownManager
+        countdowns: EventCountdownManager,
+        recap: RecapCenter
     ) -> some Scene {
         self
     }

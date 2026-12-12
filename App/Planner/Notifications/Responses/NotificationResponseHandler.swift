@@ -13,6 +13,7 @@ public final class NotificationResponseHandler {
     let clock: @Sendable () -> Date
     let snoozeDurations: @Sendable () -> NotificationSnoozeDurations
     let keepsEventAlerts: @Sendable () -> Bool
+    let remindRecapLater: @MainActor (String) async -> Void
 
     public init(
         snoozes: any NotificationSnoozeClient = UserNotificationSnoozeClient(),
@@ -25,7 +26,8 @@ public final class NotificationResponseHandler {
         snoozeDurations: @escaping @Sendable () -> NotificationSnoozeDurations = {
             NotificationSnoozeSettings().durations
         },
-        keepsEventAlerts: @escaping @Sendable () -> Bool = { NotificationSettings().keepsEventAlerts }
+        keepsEventAlerts: @escaping @Sendable () -> Bool = { NotificationSettings().keepsEventAlerts },
+        remindRecapLater: @escaping @MainActor (String) async -> Void = { _ in }
     ) {
         self.snoozes = snoozes
         self.keeper = keeper
@@ -36,6 +38,7 @@ public final class NotificationResponseHandler {
         self.clock = clock
         self.snoozeDurations = snoozeDurations
         self.keepsEventAlerts = keepsEventAlerts
+        self.remindRecapLater = remindRecapLater
     }
 
     public func handle(actionIdentifier: String, content: UNNotificationContent) async {
@@ -53,6 +56,8 @@ public final class NotificationResponseHandler {
         case .markDone(let item):
             try? await reminders.completeReminder(item.reference)
             await snoozes.removeSnoozes(withIdentifiers: [NotificationSnooze.identifier(for: item)])
+        case .remindRecapLater(let dayKey):
+            await remindRecapLater(dayKey)
         }
         await replan()
     }

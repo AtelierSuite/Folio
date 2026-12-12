@@ -18,6 +18,7 @@ struct SettingsCategoryView: View {
         case .notifications: NotificationSettingsView()
         case .eventNotifications: CalendarNotificationSettingsView(kind: .event)
         case .reminderNotifications: CalendarNotificationSettingsView(kind: .reminder)
+        case .recap: RecapSettingsView()
         case .wakeUpAlarm: WakeUpAlarmSettingsView()
         case .travel: TravelSettingsView()
         case .countdowns: CountdownSettingsView()

@@ -2,16 +2,12 @@ import Foundation
 
 /// `folio://` links for calendar destinations, used by widgets and controls:
 /// `folio://day/2026-10-29`, `folio://event/<id>?calendar=…&start=…`, `folio://new/event|reminder|note`
-/// and `folio://new/event?start=…&end=…`.
+/// `folio://new/event?start=…&end=…` and `folio://recap` or `folio://recap/2026-10-29`.
 public enum CalendarDeepLink {
     static let scheme = "folio"
 
     public static func url(forDay date: Date, calendar: Calendar = .current) -> URL {
-        let components = calendar.dateComponents([.year, .month, .day], from: date)
-        let day = String(
-            format: "%04d-%02d-%02d", components.year ?? 0, components.month ?? 0, components.day ?? 0
-        )
-        return makeURL(host: "day", path: "/\(day)")
+        makeURL(host: "day", path: "/\(dayPath(for: date, calendar: calendar))")
     }
 
     public static func url(for event: CalendarEvent) -> URL {
@@ -44,6 +40,10 @@ public enum CalendarDeepLink {
         ])
     }
 
+    public static func url(forRecapOn date: Date, calendar: Calendar = .current) -> URL {
+        makeURL(host: "recap", path: "/\(dayPath(for: date, calendar: calendar))")
+    }
+
     public static func destination(from url: URL, calendar: Calendar = .current) -> AppDestination? {
         guard url.scheme?.lowercased() == scheme,
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
@@ -55,6 +55,8 @@ public enum CalendarDeepLink {
             return eventDestination(localIdentifier: pathValue, queryItems: components.queryItems ?? [])
         case "new":
             return newItemDestination(kind: pathValue.lowercased(), queryItems: components.queryItems ?? [])
+        case "recap":
+            return pathValue.isEmpty ? .recap(.now) : day(from: pathValue, calendar: calendar).map { .recap($0) }
         default:
             return nil
         }
@@ -84,6 +86,11 @@ public enum CalendarDeepLink {
             startDate: start
         )
         return .calendarDay(start, item: reference)
+    }
+
+    private static func dayPath(for date: Date, calendar: Calendar) -> String {
+        let components = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", components.year ?? 0, components.month ?? 0, components.day ?? 0)
     }
 
     private static func day(from value: String, calendar: Calendar) -> Date? {

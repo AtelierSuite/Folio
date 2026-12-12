@@ -17,3 +17,14 @@ extension ReminderDraft {
         return draft
     }
 }
+
+extension ReminderDraft {
+    /// Moves the reminder to `day`, keeping its time of day when it has one.
+    public func moved(toDay day: Date, calendar: Calendar = .current) -> ReminderDraft {
+        let start = calendar.startOfDay(for: day)
+        guard hasDueTime, let dueDate else { return rescheduled(to: start, hasDueTime: false) }
+        let time = calendar.dateComponents([.hour, .minute], from: dueDate)
+        let moved = calendar.date(bySettingHour: time.hour ?? 0, minute: time.minute ?? 0, second: 0, of: start)
+        return rescheduled(to: moved ?? start, hasDueTime: true)
+    }
+}
