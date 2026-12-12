@@ -81,12 +81,10 @@ struct PollResponsesMatrixView: View {
                             let isBest = index == bestOptionIndex
                             VStack(spacing: 1) {
                                 Text(date.formatted(.dateTime.month(.defaultDigits).day()))
-                                    .font(.caption.weight(.semibold).monospacedDigit())
-                                    .foregroundStyle(isBest ? Color.accentColor : .primary)
                                 Text(date.formatted(date: .omitted, time: .shortened))
-                                    .font(.caption2.monospacedDigit())
-                                    .foregroundStyle(isBest ? Color.accentColor : .secondary)
                             }
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(isBest ? Color.accentColor : .secondary)
                             .frame(width: columnWidth, height: headerHeight)
                         }
                     }
