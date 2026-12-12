@@ -433,18 +433,38 @@ input[type="datetime-local"].input::-webkit-date-and-time-value {
   font-variant-numeric: tabular-nums;
 }
 
-.grid-wrap { overflow-x: auto; }
+.grid-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 table {
-  width: 100%;
-  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 13px;
 }
 th, td {
   text-align: center;
-  padding: 6px 4px;
+  padding: 6px 8px;
+  min-width: 56px;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th:first-child, td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: linear-gradient(var(--tint-wash), var(--tint-wash)), var(--sheet);
+  text-align: left;
+  padding-left: 0;
+  padding-right: 12px;
+  min-width: 84px;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: inset -1px 0 0 var(--hairline);
+}
 thead th {
   font-size: 12px;
   font-weight: 600;
@@ -452,8 +472,9 @@ thead th {
   padding-top: 0;
   border-bottom: 1px solid var(--hairline);
 }
-tbody tr { border-bottom: 1px solid var(--hairline); }
-tbody tr:hover { background: var(--ticket-hover); }
+tbody td { border-bottom: 1px solid var(--hairline); }
+tbody tr:hover td { background: var(--ticket-hover); }
+tbody tr:hover td:first-child { background: linear-gradient(var(--tint-wash), var(--tint-wash)), var(--sheet); }
 tbody td:first-child { font-weight: 500; }
 .mark-yes { color: var(--mark-yes); font-weight: 600; }
 .mark-maybe { color: var(--mark-maybe); font-weight: 500; }
