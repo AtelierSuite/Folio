@@ -22,10 +22,10 @@ struct PollSummaryView: View {
             if let confirmedHold {
                 confirmedSection(confirmedHold)
             } else {
-                optionsSection
                 PollResponsesSection(poll: poll) {
                     isAddingResponse = true
                 }
+                optionsSection
                 Section {
                     ShareLink(item: PollShareText.options(for: poll)) {
                         Label { Text(verbatim: "Share") } icon: { Image(systemName: "square.and.arrow.up") }

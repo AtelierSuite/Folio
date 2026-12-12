@@ -47,12 +47,15 @@ struct RemotePollSheet: View {
             if let confirmedID = poll.payload.confirmedOptionId,
                let confirmed = poll.payload.options.first(where: { $0.id == confirmedID }) {
                 confirmedSection(poll: poll, confirmed: confirmed)
+                if !poll.responses.isEmpty {
+                    responsesSection(for: poll)
+                }
             } else {
+                if !poll.responses.isEmpty {
+                    responsesSection(for: poll)
+                }
                 optionsSection(for: poll)
                 holdOptionsSection(for: poll)
-            }
-            if !poll.responses.isEmpty {
-                responsesSection(for: poll)
             }
             if let statusMessage {
                 Section {
