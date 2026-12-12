@@ -317,7 +317,7 @@ export const CLIENT_SCRIPT = `
                 <div class="draft-option-row">
                   <span class="option-num">\${esc(T.num(i))}</span>
                   <input class="input" type="datetime-local" data-opt-idx="\${i}" value="\${esc(val)}">
-                  \${draftOptions.length > 2 ? \`<button type="button" class="icon-btn" data-remove-idx="\${i}" aria-label="\${esc(T.removeOption)}">×</button>\` : ""}
+                  \${draftOptions.length > 2 ? \`<button type="button" class="icon-btn" data-remove-idx="\${i}" aria-label="\${esc(T.removeOption)}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>\` : ""}
                 </div>
               \`).join("")}
               <button type="button" class="button button-small button-quiet" id="add-opt-btn">\${esc(T.addOption)}</button>
