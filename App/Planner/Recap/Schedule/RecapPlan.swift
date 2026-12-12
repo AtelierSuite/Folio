@@ -48,7 +48,11 @@ public struct RecapPlan: Sendable, Equatable {
     }
 
     public func fireDate(on day: Date) -> Date? {
-        calendar.date(byAdding: .minute, value: minutes, to: calendar.startOfDay(for: day))
+        time(minutes, on: day)
+    }
+
+    private func time(_ minutesIntoDay: Int, on day: Date) -> Date? {
+        calendar.date(bySettingHour: minutesIntoDay / 60, minute: minutesIntoDay % 60, second: 0, of: day)
     }
 
     /// The upcoming days' recap times, today's included while it hasn't passed.
@@ -65,8 +69,7 @@ public struct RecapPlan: Sendable, Equatable {
 
     public func arrivalWindow(on day: Date) -> DateInterval? {
         guard trigger == .arrival, isRecapDay(day) else { return nil }
-        let start = calendar.startOfDay(for: day)
-        guard let earliest = calendar.date(byAdding: .minute, value: earliestMinutes, to: start),
+        guard let earliest = time(earliestMinutes, on: day),
               let latest = fireDate(on: day),
               earliest < latest else { return nil }
         return DateInterval(start: earliest, end: latest)
@@ -80,9 +83,8 @@ public struct RecapPlan: Sendable, Equatable {
     /// Whether the recap for the day containing `date` is due by now, for showing it in the app.
     public func isDue(at date: Date) -> Bool {
         guard isRecapDay(date) else { return false }
-        let start = calendar.startOfDay(for: date)
         let dueMinutes = trigger == .arrival ? min(earliestMinutes, minutes) : minutes
-        guard let due = calendar.date(byAdding: .minute, value: dueMinutes, to: start) else { return false }
+        guard let due = time(dueMinutes, on: date) else { return false }
         return date >= due
     }
 }

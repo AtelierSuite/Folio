@@ -56,4 +56,18 @@ struct RecapPlanTests {
         #expect(plan().isDue(at: Fixtures.date(2026, 10, 29, hour: 21)) == true)
         #expect(plan(trigger: .arrival).isDue(at: Fixtures.date(2026, 10, 29, hour: 18)) == true)
     }
+
+    @Test(arguments: [(3, 8), (11, 1)])
+    func theTimeHoldsOnDaylightSavingDays(month: Int, day: Int) throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+        let date = try #require(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 12)))
+        var plan = plan()
+        plan.calendar = calendar
+
+        let fireDate = try #require(plan.fireDate(on: date))
+
+        #expect(calendar.component(.hour, from: fireDate) == 21)
+        #expect(calendar.component(.minute, from: fireDate) == 0)
+    }
 }
