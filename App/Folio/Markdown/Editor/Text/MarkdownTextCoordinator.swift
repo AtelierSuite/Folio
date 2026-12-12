@@ -83,7 +83,7 @@ final class MarkdownTextCoordinator: NSObject {
         loadImages()
     }
 
-    private func publish() {
+    func publish() {
         guard let host else { return }
         let markdown = MarkdownAttributedText.markdown(from: host.markdownStorage)
         lastMarkdown = markdown

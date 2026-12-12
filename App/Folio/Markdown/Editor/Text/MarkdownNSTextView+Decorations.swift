@@ -2,16 +2,36 @@
 import AppKit
 
 extension MarkdownNSTextView {
-    func layoutListDecorations() {
-        decorationViews.forEach { $0.removeFromSuperview() }
+    private struct SymbolKey: Hashable {
+        let name: String
+        let pointSize: CGFloat
+    }
+
+    private static var symbolCache: [SymbolKey: NSImage] = [:]
+
+    func layoutListDecorations(force: Bool = false) {
         guard let textLayoutManager, !listDecorations.isEmpty else {
-            decorationViews = []
+            if !decorationViews.isEmpty {
+                decorationViews.forEach { $0.removeFromSuperview() }
+                decorationViews = []
+                displayedDecorations = []
+            }
             return
         }
-        textLayoutManager.ensureLayout(for: textLayoutManager.documentRange)
+        guard let viewportRange = textLayoutManager.textViewportLayoutController.viewportRange,
+              let characterRange = textLayoutManager.viewportCharacterRange() else {
+            return
+        }
+        let visibleDecorations = listDecorations.filter {
+            NSIntersectionRange($0.range, characterRange).length > 0
+        }
+        guard force || visibleDecorations != displayedDecorations else { return }
+        displayedDecorations = visibleDecorations
+        decorationViews.forEach { $0.removeFromSuperview() }
+        textLayoutManager.ensureLayout(for: viewportRange)
         let origin = textContainerOrigin
         let lineWidth = bounds.width - (textContainerInset.width * 2)
-        decorationViews = listDecorations.compactMap { decoration in
+        decorationViews = visibleDecorations.compactMap { decoration in
             guard let lineFrame = textLayoutManager.frame(ofCharacterRange: decoration.range) else { return nil }
             let view = decorationView(for: decoration)
             view.frame = decoration.frame(inLine: lineFrame, origin: origin, lineWidth: lineWidth)
@@ -21,20 +41,17 @@ extension MarkdownNSTextView {
     }
 
     private func decorationView(for decoration: MarkdownListDecoration) -> NSView {
-        let configuration = NSImage.SymbolConfiguration(
-            pointSize: MarkdownEditorStyle.bodyFont.pointSize,
-            weight: .regular
-        )
-        let image = NSImage(
-            systemSymbolName: decoration.symbolName,
-            accessibilityDescription: decoration.accessibilityLabel
-        )?.withSymbolConfiguration(configuration)
         if decoration.kind == .rule {
             let line = NSView()
             line.wantsLayer = true
             line.layer?.backgroundColor = MarkdownEditorStyle.separatorColor.cgColor
             return line
         }
+        let image = Self.cachedSymbol(
+            named: decoration.symbolName,
+            pointSize: MarkdownEditorStyle.bodyFont.pointSize,
+            accessibilityDescription: decoration.accessibilityLabel
+        )
         guard case .task = decoration.kind else {
             let imageView = NSImageView()
             imageView.image = image
@@ -49,6 +66,26 @@ extension MarkdownNSTextView {
         button.contentTintColor = decoration.tintColor
         button.setAccessibilityLabel(decoration.accessibilityLabel)
         return button
+    }
+
+    private static func cachedSymbol(
+        named name: String,
+        pointSize: CGFloat,
+        accessibilityDescription: String?
+    ) -> NSImage? {
+        let key = SymbolKey(name: name, pointSize: pointSize)
+        if let cached = symbolCache[key] {
+            return cached
+        }
+        let configuration = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .regular)
+        guard let image = NSImage(
+            systemSymbolName: name,
+            accessibilityDescription: accessibilityDescription
+        )?.withSymbolConfiguration(configuration) else {
+            return nil
+        }
+        symbolCache[key] = image
+        return image
     }
 }
 

@@ -13,4 +13,5 @@ protocol MarkdownTextHost: AnyObject {
     func prepareForProgrammaticEdit()
     func focusMarkdownText()
     func showListDecorations(_ decorations: [MarkdownListDecoration])
+    func relayoutListDecorations()
 }

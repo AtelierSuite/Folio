@@ -74,7 +74,7 @@ extension MarkdownTextCoordinator {
         restyle()
         host.markdownSelection = Self.clamped(selection, to: host.markdownStorage.length)
         registerUndo(restoring: snapshot, selection: previousSelection)
-        textDidChange()
+        publish()
     }
 
     private func registerUndo(restoring snapshot: NSAttributedString, selection: NSRange) {
@@ -95,7 +95,7 @@ extension MarkdownTextCoordinator {
         host.markdownStorage.setAttributedString(snapshot)
         restyle()
         host.markdownSelection = Self.clamped(selection, to: host.markdownStorage.length)
-        textDidChange()
+        publish()
     }
 
     /// Replaces only what changed, carrying images over to the attachment characters still in the new text.
