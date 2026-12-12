@@ -29,9 +29,9 @@ export const CLIENT_SCRIPT = `
         tzHint: "時刻はご利用の端末のタイムゾーンで表示されます。",
         responsesLabel: "回答",
         count: n => \`\${n}件\`,
-        total: "◯ 合計",
+        total: "合計",
         marks: { yes: "◯", maybe: "△", no: "×" },
-        num: i => ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩"][i] || \`\${i + 1}\`,
+        num: i => String(i + 1),
         duration: s => s < 3600 ? \`\${s / 60}分\` : s % 3600 === 0 ? \`\${s / 3600}時間\` : \`\${Math.floor(s / 3600)}時間\${(s % 3600) / 60}分\`,
         metaDuration: "所要時間",
         metaLocation: "場所",
@@ -218,6 +218,16 @@ export const CLIENT_SCRIPT = `
     anchor.click();
     anchor.remove();
     URL.revokeObjectURL(url);
+  }
+
+  const MARK_SVGS = {
+    yes: '<svg class="mark-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="5.25"/></svg>',
+    maybe: '<svg class="mark-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.75L13.5 12.75H2.5Z"/></svg>',
+    no: '<svg class="mark-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.75 3.75L12.25 12.25M12.25 3.75L3.75 12.25"/></svg>'
+  };
+
+  function renderMark(val) {
+    return isJa ? MARK_SVGS[val] : esc(T.marks[val]);
   }
 
   const APPLE_SVG = '<svg viewBox="9.9 8.7 17.9 21.8" aria-hidden="true"><path d="M24.76888,20.30068a4.94881,4.94881,0,0,1,2.35656-4.15206,5.06566,5.06566,0,0,0-3.99116-2.15768c-1.67924-.17626-3.30719,1.00483-4.1629,1.00483-.87227,0-2.18977-.98733-3.6085-.95814a5.31529,5.31529,0,0,0-4.47292,2.72787c-1.934,3.34842-.49141,8.26947,1.3612,10.97608.9269,1.32535,2.01018,2.8058,3.42763,2.7533,1.38706-.05753,1.9051-.88448,3.5794-.88448,1.65876,0,2.14479.88448,3.591.8511,1.48838-.02416,2.42613-1.33124,3.32051-2.66914a10.962,10.962,0,0,0,1.51842-3.09251A4.78205,4.78205,0,0,1,24.76888,20.30068Z"/><path d="M22.03725,12.21089a4.87248,4.87248,0,0,0,1.11452-3.49062,4.95746,4.95746,0,0,0-3.20758,1.65961,4.63634,4.63634,0,0,0-1.14371,3.36139A4.09905,4.09905,0,0,0,22.03725,12.21089Z"/></svg>';
@@ -501,7 +511,7 @@ export const CLIENT_SCRIPT = `
                       </div>
                       <div class="seg" role="radiogroup">
                         \${["yes", "maybe", "no"].map(val => \`
-                          <button type="button" aria-selected="\${draftAnswers[opt.id] === val}" data-opt-id="\${esc(opt.id)}" data-val="\${val}">\${esc(T.marks[val])}</button>
+                          <button type="button" aria-selected="\${draftAnswers[opt.id] === val}" data-opt-id="\${esc(opt.id)}" data-val="\${val}" aria-label="\${esc(T.marks[val])}">\${renderMark(val)}</button>
                         \`).join("")}
                       </div>
                     </div>
@@ -532,14 +542,14 @@ export const CLIENT_SCRIPT = `
                         <td>\${esc(r.name)}</td>
                         \${pollData.options.map(opt => {
                           const a = r.answers[opt.id];
-                          return a ? \`<td class="mark-\${a}">\${esc(T.marks[a])}</td>\` : \`<td class="mark-no">–</td>\`;
+                          return a ? \`<td class="mark-\${a}">\${renderMark(a)}</td>\` : \`<td class="mark-no">–</td>\`;
                         }).join("")}
                       </tr>
                     \`).join("")}
                   </tbody>
                   <tfoot>
                     <tr>
-                      <td>\${esc(T.total)}</td>
+                      <td>\${isJa ? \`<span class="mark-yes">\${MARK_SVGS.yes}</span> \${esc(T.total)}\` : esc(T.total)}</td>
                       \${pollData.options.map(opt => {
                         const count = responses.filter(r => r.answers[opt.id] === "yes").length;
                         return opt.id === bestId

@@ -33,6 +33,9 @@ export const KTGK_STYLES = `
   --warn-fill: rgba(255, 204, 0, 0.1);
   --warn-edge: rgba(255, 204, 0, 0.32);
   --warn-text: #ffe9a3;
+  --mark-yes: #30d158;
+  --mark-maybe: #ff9f0a;
+  --mark-no: #ff453a;
   --shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.5);
   --shadow-icon: 0 4px 12px rgba(0, 0, 0, 0.2);
   --space-2: 2px;
@@ -86,6 +89,9 @@ export const KTGK_STYLES = `
     --warn-fill: rgba(255, 204, 0, 0.16);
     --warn-edge: rgba(200, 150, 0, 0.45);
     --warn-text: #6b4e00;
+    --mark-yes: #248a3d;
+    --mark-maybe: #b25000;
+    --mark-no: #d70015;
     --shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.14);
   }
 }
@@ -422,9 +428,19 @@ thead th {
 tbody tr { border-bottom: 1px solid var(--hairline); }
 tbody tr:hover { background: var(--ticket-hover); }
 tbody td:first-child { font-weight: 500; }
-.mark-yes { color: var(--text); font-weight: 600; }
-.mark-maybe { color: var(--text-2); }
-.mark-no { color: var(--text-3); }
+.mark-yes { color: var(--mark-yes); font-weight: 600; }
+.mark-maybe { color: var(--mark-maybe); font-weight: 500; }
+.mark-no { color: var(--mark-no); font-weight: 500; }
+.mark-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  vertical-align: -2px;
+}
+.seg button[data-val="yes"] { color: var(--mark-yes); }
+.seg button[data-val="maybe"] { color: var(--mark-maybe); }
+.seg button[data-val="no"] { color: var(--mark-no); }
+.seg button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); }
 tfoot td { padding-top: 8px; padding-bottom: 0; font-size: 12px; color: var(--text-3); }
 
 .badge {
