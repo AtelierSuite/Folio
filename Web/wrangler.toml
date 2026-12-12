@@ -1,0 +1,14 @@
+name = "folio-poll"
+main = "src/index.ts"
+compatibility_date = "2025-04-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "folio-polls"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[triggers]
+crons = ["0 3 * * *"]
+
+[vars]
+APP_STORE_URL = "https://apps.apple.com/search?term=Atelier+Folio"
