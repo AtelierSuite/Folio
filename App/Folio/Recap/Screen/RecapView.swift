@@ -30,12 +30,19 @@ struct RecapView: View {
                 RecapDayAccessory(date: navigation.selectedDate, recap: recap) { path.append($0) }
             }
             .environment(navigation)
-            .navigationTitle(title)
-            .navigationSubtitle(subtitle)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            #else
+            .navigationTitle(title)
+            .navigationSubtitle(subtitle)
             #endif
             .toolbar {
+                #if os(iOS)
+                ToolbarItem(placement: .topBarLeading) {
+                    RecapTitleHeader(title: title, subtitle: subtitle)
+                }
+                .sharedBackgroundVisibility(.hidden)
+                #endif
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .confirm, action: finish)
                         .accessibilityIdentifier("Recap.Done")
