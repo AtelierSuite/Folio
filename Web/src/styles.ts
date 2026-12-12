@@ -1,5 +1,6 @@
 export const KTGK_STYLES = `
 :root {
+  color-scheme: dark;
   --ground: #000000;
   --ground-raised: #121212;
   --sheet: #141414;
@@ -55,6 +56,7 @@ export const KTGK_STYLES = `
 
 @media (prefers-color-scheme: light) {
   :root {
+    color-scheme: light;
     --ground: #f6f6f6;
     --ground-raised: #fbfbfb;
     --sheet: #fbfbfb;
@@ -125,7 +127,6 @@ html, body {
 @media (max-width: 640px) {
   .page { padding: 0; gap: 0; }
   .sheet { border: 0; border-radius: 0; box-shadow: none; }
-  .page-footer { padding: var(--space-14) var(--space-10) var(--space-16); border-top: 1px solid var(--hairline); }
 }
 
 .title-bar {
@@ -357,14 +358,15 @@ html, body {
   background: var(--field);
   color: var(--text-2);
   font: inherit;
-  font-size: 14px;
+  font-size: 20px;
+  font-weight: 400;
   line-height: 1;
   cursor: default;
   transition: background-color 70ms, color 70ms;
 }
 @media (max-width: 640px) {
   .draft-option-row .input { height: 40px; }
-  .icon-btn { width: 40px; height: 40px; }
+  .icon-btn { width: 40px; height: 40px; font-size: 22px; }
 }
 .icon-btn:hover { background: var(--field-hover); color: var(--text); }
 
@@ -448,9 +450,15 @@ tfoot td { padding-top: 8px; padding-bottom: 0; font-size: 12px; color: var(--te
   justify-content: center;
   flex-wrap: wrap;
   gap: var(--space-14);
-  padding: var(--space-4) var(--space-4);
+  padding: var(--space-10) var(--space-4);
   font-size: 12px;
   color: var(--text-2);
+}
+@media (max-width: 640px) {
+  .page-footer {
+    padding: var(--space-16) var(--space-10);
+    border-top: 1px solid var(--hairline);
+  }
 }
 .page-footer-brand {
   display: inline-flex;

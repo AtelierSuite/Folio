@@ -17,6 +17,7 @@ export function renderHtmlPage(options: {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
 <meta property="og:title" content="Atelier Folio">
 <meta property="og:description" content="End-to-end encrypted schedule poll">
