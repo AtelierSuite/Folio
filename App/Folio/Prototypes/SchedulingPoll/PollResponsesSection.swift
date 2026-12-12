@@ -11,6 +11,7 @@ struct PollResponsesMatrixCard: View {
     let bestOptionIndex: Int?
     let rows: [PollResponseMatrixRow]
     let totals: [Int]
+    var inlineInForm = false
     var onConfirmOption: ((Int) -> Void)?
 
     private let headerHeight: CGFloat = 36
@@ -40,12 +41,12 @@ struct PollResponsesMatrixCard: View {
 
                 scrollingDateColumns
             }
-            .padding(.vertical, 12)
-            .background(cardBackground, in: .rect(cornerRadius: 22))
-            .clipShape(.rect(cornerRadius: 22))
+            .padding(.vertical, inlineInForm ? 8 : 12)
+            .background(cardBackground, in: .rect(cornerRadius: inlineInForm ? 0 : 22))
+            .clipShape(.rect(cornerRadius: inlineInForm ? 0 : 22))
         }
         .coordinateSpace(name: "pollMatrixScroll")
-        .contentMargins(.horizontal, 16, for: .scrollContent)
+        .contentMargins(.horizontal, inlineInForm ? 0 : 16, for: .scrollContent)
     }
 
     private var frozenLeadingColumn: some View {
