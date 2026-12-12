@@ -254,12 +254,14 @@ html, body {
 input[type="datetime-local"].input {
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
 }
 input[type="datetime-local"].input::-webkit-date-and-time-value {
   text-align: left;
   margin: 0;
 }
 input[type="datetime-local"].input::-webkit-datetime-edit {
+  flex: 1;
   display: inline-flex;
   align-items: center;
   padding: 0;
