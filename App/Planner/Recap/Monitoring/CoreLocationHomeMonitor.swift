@@ -65,11 +65,13 @@ public final class CoreLocationHomeMonitor: NSObject, RecapHomeMonitoring {
             return
         }
         let center = CLLocationCoordinate2D(latitude: coordinate.latitude, longitude: coordinate.longitude)
-        if let condition = await monitor.record(for: Self.conditionIdentifier)?.condition
-            as? CLMonitor.CircularGeographicCondition,
+        if let record = await monitor.record(for: Self.conditionIdentifier),
+           record.lastEvent.state != .unmonitored,
+           let condition = record.condition as? CLMonitor.CircularGeographicCondition,
            condition.center.latitude == center.latitude, condition.center.longitude == center.longitude {
             return
         }
+        await monitor.remove(Self.conditionIdentifier)
         await monitor.add(
             CLMonitor.CircularGeographicCondition(center: center, radius: Self.radius),
             identifier: Self.conditionIdentifier
