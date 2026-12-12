@@ -36,7 +36,7 @@ struct InvitationsView: View {
                 }
         }
         .eventDetailSheet(item: $selectedEvent)
-        .task(id: store.contentRevision) {
+        .task(id: store.invitationRevision) {
             hasHiddenInvitations = await !store.hiddenInvitations().isEmpty
             invitations = await store.pendingInvitations()
         }

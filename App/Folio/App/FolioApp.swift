@@ -31,6 +31,7 @@ struct FolioApp: App {
     @State private var undoToastHosts = UndoToastHosts()
     @State private var countdowns: EventCountdownManager
     @State private var recapCenter: RecapCenter
+    @State private var backgroundObserver = AppBackgroundObserver()
     #if os(macOS)
     @NSApplicationDelegateAdaptor private var appDelegate: FolioAppDelegate
     @State private var menuBarAgenda = MenuBarAgenda()
@@ -93,7 +94,6 @@ struct FolioApp: App {
         WindowGroup(id: Self.mainWindowIdentifier) {
             RootView()
                 .reloadsSyncedSettings(from: settingsSync)
-                .updatesSearchIndex()
                 .environment(\.platformCapabilities, .current)
                 .environment(calendarStore)
                 .environment(notesLibrary)
@@ -130,19 +130,23 @@ struct FolioApp: App {
                 .followsSystemTime(systemTime)
                 .environment(undoCoordinator)
                 .environment(undoToastHosts)
-                .reloadsWidgets(on: calendarStore)
                 .followsFocusFilter(calendarStore)
                 .schedulesWeatherRefresh(weatherStore)
                 .schedulesClothingAlerts(weatherStore)
-                .publishesEventNoteDigests(from: notesLibrary, events: calendarStore)
                 .environment(countdowns)
                 .environment(recapCenter)
-                .schedulesRecap(recapCenter, calendarStore: calendarStore, workWeek: workWeekPreferences)
-                .reconcilesCountdowns(countdowns, with: calendarStore)
-                .task(id: calendarStore.contentRevision) {
-                    await noteLinkMaintenance.checkLinkedEvents()
-                }
+                .schedulesRecap(recapCenter)
+                .reconcilesCountdowns(countdowns)
                 .task {
+                    backgroundObserver.startIfNeeded(AppBackgroundObserver.Dependencies(
+                        calendarStore: calendarStore,
+                        notesLibrary: notesLibrary,
+                        searchIndexer: searchIndexer,
+                        noteLinkMaintenance: noteLinkMaintenance,
+                        countdowns: countdowns,
+                        recapCenter: recapCenter,
+                        workWeek: workWeekPreferences
+                    ))
                     await calendarStore.loadCalendarsIfNeeded()
                     calendarStore.startObservingChanges()
                     systemTime.startObserving {
