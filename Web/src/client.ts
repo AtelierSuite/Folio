@@ -249,7 +249,7 @@ export const CLIENT_SCRIPT = `
   }
 
   function renderCreatePage() {
-    document.title = \`\${T.createTitle} — Atelier Folio\`;
+    document.title = \`\${T.createTitle} | Atelier Folio\`;
     const now = new Date();
     now.setMinutes(0, 0, 0);
     const opt1 = new Date(now.getTime() + 24 * 3600 * 1000);
@@ -473,7 +473,7 @@ export const CLIENT_SCRIPT = `
     }
 
     function draw() {
-      document.title = \`\${pollData.title} — Atelier Folio\`;
+      document.title = \`\${pollData.title} | Atelier Folio\`;
       const folioUrl = \`folio://poll/\${encodeURIComponent(pollId)}#\${keyStr}\`;
       const confirmedOpt = pollData.confirmedOptionId
         ? pollData.options.find(o => o.id === pollData.confirmedOptionId)
