@@ -116,6 +116,19 @@ struct RecapCenterTests {
         #expect(!center.isDueToday(at: Fixtures.date(2026, 10, 29, hour: 21)))
     }
 
+    @Test func reviewingAnEarlierDayKeepsTodayReviewed() async throws {
+        let center = try center()
+        await center.setEnabled(true)
+        clock.move(to: Fixtures.date(2026, 10, 29, hour: 22))
+
+        center.markReviewed(clock.now)
+        center.markReviewed(Fixtures.date(2026, 10, 28, hour: 12))
+        await center.reschedule()
+
+        #expect(!center.isDueToday(at: clock.now))
+        #expect(poster.removedDelivered.contains("folio.recap.time.2026-10-28"))
+    }
+
     @Test func remindLaterSendsTheDayAgainInAnHour() async throws {
         let center = try center()
 

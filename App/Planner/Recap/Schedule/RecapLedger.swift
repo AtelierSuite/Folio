@@ -23,7 +23,9 @@ public struct RecapLedger: @unchecked Sendable {
         defaults.string(forKey: Self.reviewedDayKey) == dayKey
     }
 
+    /// Keeps the latest day, so reviewing an earlier day doesn't undo today's review. Day keys sort by date.
     public func recordReviewed(on dayKey: String) {
+        guard dayKey > (defaults.string(forKey: Self.reviewedDayKey) ?? "") else { return }
         defaults.set(dayKey, forKey: Self.reviewedDayKey)
     }
 

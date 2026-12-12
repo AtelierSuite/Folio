@@ -26,7 +26,9 @@ extension RecapCenter {
     public func markReviewed(_ date: Date) {
         let dayKey = Self.dayKey(for: date, in: calendar)
         ledger.recordReviewed(on: dayKey)
-        reviewedDayKey = dayKey
+        if dayKey > (reviewedDayKey ?? "") {
+            reviewedDayKey = dayKey
+        }
         let identifiers = RecapNotification.identifiers(for: dayKey)
         poster.removePending(identifiers)
         poster.removeDelivered(identifiers)
