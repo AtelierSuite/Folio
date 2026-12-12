@@ -156,14 +156,21 @@ struct EventDetailView: View {
                 if hasNewIdentifier { return }
             }
         }
-        let loadedDuplicates = await store.duplicates(of: event)
-        guard !Task.isCancelled else { return }
-        duplicates = loadedDuplicates
+        let currentEvent = event
+        async let loadedDuplicates = store.duplicates(of: currentEvent)
         do {
-            draft = try await store.eventDraft(for: event)
+            async let loadedDraft = store.eventDraft(for: currentEvent)
+            let resolvedDraft = try await loadedDraft
+            let resolvedDuplicates = await loadedDuplicates
+            guard !Task.isCancelled else { return }
+            duplicates = resolvedDuplicates
+            draft = resolvedDraft
         } catch {
-            let isGone = await store.event(matching: event.reference, near: event.startDate) == nil
-            if isGone && !Task.isCancelled && pendingRefresh == nil {
+            let resolvedDuplicates = await loadedDuplicates
+            let isGone = await store.event(matching: currentEvent.reference, near: currentEvent.startDate) == nil
+            guard !Task.isCancelled else { return }
+            duplicates = resolvedDuplicates
+            if isGone && pendingRefresh == nil {
                 dismiss()
             }
         }
