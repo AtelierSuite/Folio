@@ -1177,61 +1177,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn du Folio an diesen Tagen zum ersten Mal öffnest, bietet es an, die Termine des Tages zu verschieben, falls du für den ersten zu spät aufgestanden bist. Wochenenden sind die Tage außerhalb deiner Arbeitswoche. Feiertage sind nur bekannt, wenn „Feiertage rot anzeigen“ in Kalender aktiviert ist."
+            "value": "Wenn du Folio an diesen Tagen zum ersten Mal öffnest, bietet es an, die Termine des Tages zu verschieben, falls du für den ersten zu spät aufgestanden bist. Ruhetage sind die Tage außerhalb deiner Arbeitswoche. Feiertage sind nur bekannt, wenn „Feiertage rot anzeigen“ in Kalender aktiviert ist."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The first time you open Folio on these days, it offers to delay the day’s events if you got up too late for the first one. Weekends are the days outside your working week. Public holidays are only known while Show Holidays in Red is on in Calendars."
+            "value": "The first time you open Folio on these days, it offers to delay the day’s events if you got up too late for the first one. Rest days are the days outside your working week. Public holidays are only known while Show Holidays in Red is on in Calendars."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La première fois que vous ouvrez Folio ces jours-là, il propose de décaler les événements du jour si vous vous êtes levé trop tard pour le premier. Les week-ends sont les jours hors de votre semaine de travail. Les jours fériés ne sont connus que si « Afficher les jours fériés en rouge » est activé dans Calendriers."
+            "value": "La première fois que vous ouvrez Folio ces jours-là, il propose de décaler les événements du jour si vous vous êtes levé trop tard pour le premier. Les jours de repos sont les jours hors de votre semaine de travail. Les jours fériés ne sont connus que si « Afficher les jours fériés en rouge » est activé dans Calendriers."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La prima volta che apri Folio in questi giorni, ti propone di posticipare gli eventi della giornata se ti sei alzato troppo tardi per il primo. I fine settimana sono i giorni fuori dalla tua settimana lavorativa. Le festività sono note solo se “Mostra festività in rosso” è attivo in Calendari."
+            "value": "La prima volta che apri Folio in questi giorni, ti propone di posticipare gli eventi della giornata se ti sei alzato troppo tardi per il primo. I giorni di riposo sono i giorni fuori dalla tua settimana lavorativa. Le festività sono note solo se “Mostra festività in rosso” è attivo in Calendari."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "これらの日に初めてFolioを開いたとき、最初の予定に間に合わない時刻に起きていた場合は、その日の予定を遅らせるか確認します。週末は勤務日以外の日です。祝日は「カレンダー」で「祝日を赤で表示」がオンの場合にのみ判別されます。"
+            "value": "これらの日に初めてFolioを開いたとき、最初の予定に間に合わない時刻に起きていた場合は、その日の予定を遅らせるか確認します。休日は勤務日以外の日です。祝日は「カレンダー」で「祝日を赤で表示」がオンの場合にのみ判別されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이러한 날에 Folio를 처음 열 때 첫 일정에 맞추기에 너무 늦게 일어났다면 그날의 일정을 늦출지 묻습니다. 주말은 근무 요일 이외의 날입니다. 공휴일은 캘린더에서 ‘공휴일을 빨간색으로 표시’가 켜져 있을 때만 인식됩니다."
+            "value": "이러한 날에 Folio를 처음 열 때 첫 일정에 맞추기에 너무 늦게 일어났다면 그날의 일정을 늦출지 묻습니다. 휴무일은 근무 요일 이외의 날입니다. 공휴일은 캘린더에서 ‘공휴일을 빨간색으로 표시’가 켜져 있을 때만 인식됩니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De eerste keer dat je Folio op deze dagen opent, biedt het aan de afspraken van die dag uit te stellen als je te laat bent opgestaan voor de eerste. Weekenden zijn de dagen buiten je werkweek. Feestdagen zijn alleen bekend als ‘Toon feestdagen in rood’ aanstaat in Agenda’s."
+            "value": "De eerste keer dat je Folio op deze dagen opent, biedt het aan de afspraken van die dag uit te stellen als je te laat bent opgestaan voor de eerste. Rustdagen zijn de dagen buiten je werkweek. Feestdagen zijn alleen bekend als ‘Toon feestdagen in rood’ aanstaat in Agenda’s."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lần đầu bạn mở Folio vào những ngày này, ứng dụng sẽ đề xuất lùi các sự kiện trong ngày nếu bạn dậy quá muộn so với sự kiện đầu tiên. Cuối tuần là những ngày ngoài tuần làm việc của bạn. Ngày lễ chỉ được nhận biết khi bật “Hiển thị ngày lễ màu đỏ” trong Lịch."
+            "value": "Lần đầu bạn mở Folio vào những ngày này, ứng dụng sẽ đề xuất lùi các sự kiện trong ngày nếu bạn dậy quá muộn so với sự kiện đầu tiên. Ngày nghỉ là những ngày ngoài tuần làm việc của bạn. Ngày lễ chỉ được nhận biết khi bật “Hiển thị ngày lễ màu đỏ” trong Lịch."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在这些日期首次打开 Folio 时，如果你起床太晚而赶不上第一个日程，Folio 会询问是否推迟当天的日程。周末是工作周以外的日子。只有在“日历”中打开“以红色显示节假日”时才能识别公共假日。"
+            "value": "在这些日期首次打开 Folio 时，如果你起床太晚而赶不上第一个日程，Folio 会询问是否推迟当天的日程。休息日是工作周以外的日子。只有在“日历”中打开“以红色显示节假日”时才能识别公共假日。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在這些日期首次打開 Folio 時，如果你起床太晚而趕不上第一個行程，Folio 會詢問是否延後當天的行程。週末是工作週以外的日子。只有在「行事曆」中開啟「以紅色顯示假日」時才能辨識國定假日。"
+            "value": "在這些日期首次打開 Folio 時，如果你起床太晚而趕不上第一個行程，Folio 會詢問是否延後當天的行程。休息日是工作週以外的日子。只有在「行事曆」中開啟「以紅色顯示假日」時才能辨識國定假日。"
           }
         }
       }
@@ -1892,61 +1892,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wochenenden"
+            "value": "Ruhetage"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weekends"
+            "value": "Rest Days"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Week-ends"
+            "value": "Jours de repos"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fine settimana"
+            "value": "Giorni di riposo"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "週末"
+            "value": "休日"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "주말"
+            "value": "휴무일"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weekenden"
+            "value": "Rustdagen"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuối tuần"
+            "value": "Ngày nghỉ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "周末"
+            "value": "休息日"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "週末"
+            "value": "休息日"
           }
         }
       }
