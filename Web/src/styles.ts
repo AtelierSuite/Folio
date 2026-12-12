@@ -336,14 +336,17 @@ html, body {
 
 .draft-option-row {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: var(--space-6);
   margin-bottom: var(--space-6);
 }
+.draft-option-row .option-num {
+  align-self: center;
+}
 .draft-option-row .input { flex: 1; }
 .icon-btn {
-  width: var(--control-height);
-  height: var(--control-height);
+  min-width: var(--control-height);
+  aspect-ratio: 1;
   flex: none;
   display: inline-flex;
   align-items: center;
