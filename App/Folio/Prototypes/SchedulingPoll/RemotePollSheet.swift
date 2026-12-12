@@ -166,7 +166,7 @@ struct RemotePollSheet: View {
             Task { await holdAllOptions(poll: poll) }
         } label: {
             Label {
-                Text(verbatim: "Reserve On Calendar")
+                Text(verbatim: "Reserve on Calendar")
             } icon: {
                 Image(systemName: "calendar.badge.plus")
             }
