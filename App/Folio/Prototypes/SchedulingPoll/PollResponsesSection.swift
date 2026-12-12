@@ -113,7 +113,7 @@ struct PollResponsesMatrixCard: View {
                         Text(date.formatted(.dateTime.month(.defaultDigits).day()))
                         Text(date.formatted(date: .omitted, time: .shortened))
                     }
-                    .font(.caption.monospacedDigit())
+                    .font(.caption.monospacedDigit().weight(isBest ? .semibold : .regular))
                     .foregroundStyle(isBest ? Color.accentColor : .secondary)
                     .frame(width: columnWidth, height: headerHeight)
                 }
