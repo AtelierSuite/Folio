@@ -14,7 +14,12 @@ private struct RecapPresenter: ViewModifier {
     func body(content: Content) -> some View {
         content
             .handlesAppDestinations { destination in
-                guard case .recap(let date) = destination else { return false }
+                guard case .recap(let date) = destination else {
+                    if destination.tab != nil {
+                        request = nil
+                    }
+                    return false
+                }
                 request = RecapRequest(date: date)
                 return true
             }
