@@ -1,4 +1,4 @@
-name = "folio-poll"
+name = "folio"
 main = "src/index.ts"
 compatibility_date = "2025-04-01"
 
@@ -9,7 +9,7 @@ routes = [
 [[d1_databases]]
 binding = "DB"
 database_name = "folio-polls"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "314b0038-13f7-45d9-af93-312145b49db9"
 
 [triggers]
 crons = ["0 3 * * *"]
