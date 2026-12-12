@@ -11,11 +11,10 @@ struct PollOptionsSection: View {
         Section {
             ForEach(Array(poll.options.enumerated()), id: \.element.id) { index, option in
                 DatePicker(
+                    optionLabel(for: index),
                     selection: binding(for: option.id),
                     displayedComponents: [.date, .hourAndMinute]
-                ) {
-                    PollOptionNumber(index: index)
-                }
+                )
             }
             .onDelete { offsets in
                 withAnimation(.snappy) {
@@ -50,6 +49,13 @@ struct PollOptionsSection: View {
                 Text(verbatim: "Duration")
             }
         }
+    }
+
+    private func optionLabel(for index: Int) -> String {
+        if Locale.current.language.languageCode == .japanese {
+            return "候補 \(index + 1)"
+        }
+        return "Option \(index + 1)"
     }
 
     private func binding(for optionID: UUID) -> Binding<Date> {
@@ -91,9 +97,10 @@ struct PollOptionNumber: View {
 
     var body: some View {
         Text(verbatim: Self.symbol(for: index))
-            .font(.subheadline.weight(.semibold).monospacedDigit())
+            .font(.caption.weight(.semibold).monospacedDigit())
             .foregroundStyle(.secondary)
-            .frame(minWidth: 18, alignment: .leading)
+            .frame(minWidth: 22, minHeight: 22)
+            .background(.quaternary, in: .capsule)
     }
 
     static func symbol(for index: Int) -> String {
