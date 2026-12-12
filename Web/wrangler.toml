@@ -14,5 +14,13 @@ database_id = "314b0038-13f7-45d9-af93-312145b49db9"
 [triggers]
 crons = ["0 3 * * *"]
 
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+
 [vars]
 APP_STORE_URL = "https://apps.apple.com/search?term=Atelier+Folio"

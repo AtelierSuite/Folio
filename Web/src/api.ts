@@ -318,6 +318,7 @@ export async function handleDeletePoll(pollId: string, request: Request, env: En
   return new Response(null, { status: 204 });
 }
 
-export async function purgeExpiredPolls(db: D1Database, nowSeconds = Math.floor(Date.now() / 1000)): Promise<void> {
-  await db.prepare("DELETE FROM polls WHERE expires_at <= ?").bind(nowSeconds).run();
+export async function purgeExpiredPolls(db: D1Database, nowSeconds = Math.floor(Date.now() / 1000)): Promise<number> {
+  const result = await db.prepare("DELETE FROM polls WHERE expires_at <= ?").bind(nowSeconds).run();
+  return result.meta?.changes ?? 0;
 }
