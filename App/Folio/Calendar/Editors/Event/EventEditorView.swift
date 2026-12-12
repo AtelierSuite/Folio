@@ -19,11 +19,13 @@ struct EventEditorView: View {
     @State private var isSaving = false
     @State private var isChoosingSpan = false
     @State private var errorMessage: String?
+    @AppStorage(SchedulingPollSettings.isEnabledKey)
+    private var isSchedulingPollEnabled = SchedulingPollSettings.defaultIsEnabled
     @State private var poll = PollDraft()
     @State private var createdPoll: SchedulingPoll?
 
     private var pollBinding: Binding<PollDraft>? {
-        SchedulingPollPrototype.isEnabled && editedEvent == nil ? $poll : nil
+        isSchedulingPollEnabled && editedEvent == nil ? $poll : nil
     }
 
     init(initialDate: Date, onSave: @escaping (CalendarItemReference, EventDraft) -> Void = { _, _ in }) {
