@@ -30,6 +30,7 @@ struct RecapView: View {
                 RecapDayAccessory(date: navigation.selectedDate, recap: recap) { path.append($0) }
             }
             .environment(navigation)
+            .calendarPermissionGate()
             .navigationTitle(title)
             .navigationSubtitle(subtitle)
             #if os(iOS)
