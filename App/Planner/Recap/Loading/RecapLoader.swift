@@ -12,7 +12,7 @@ public struct RecapLoader: Sendable {
         source: any CalendarDataSource = EventKitDataSource.shared,
         visibilityStorage: CalendarVisibilityStorage = CalendarVisibilityStorage(),
         focusFilterStorage: FocusFilterStorage = FocusFilterStorage(),
-        calendar: Calendar = .current
+        calendar: Calendar = .autoupdatingCurrent
     ) {
         self.source = source
         events = EventLookup(source: source, visibilityStorage: visibilityStorage, calendar: calendar)
