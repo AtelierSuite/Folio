@@ -34,7 +34,13 @@ struct TimelineEventCardView: View {
                 .padding(.vertical, presentation.showsPadding ? textMetrics.verticalPadding / 2 : 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .foregroundStyle(color)
-                .background(color.opacity(0.22), in: shape)
+                .background {
+                    if entry.isTentativeHold {
+                        DiagonalHatchBackground(color: color)
+                    } else {
+                        shape.fill(color.opacity(0.22))
+                    }
+                }
                 .overlay(alignment: .leading) {
                     Rectangle()
                         .fill(color)

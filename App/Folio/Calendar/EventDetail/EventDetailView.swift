@@ -38,6 +38,7 @@ struct EventDetailView: View {
                 if let location = draft?.location {
                     EventDetailLocationSection(location: location)
                 }
+                EventDetailPollSection(event: event)
                 EventDetailInfoSection(event: event, draft: draft, calendar: eventCalendar)
                 EventDetailDuplicatesSection(duplicates: duplicates, onSelect: show)
                 EventDetailAttendeesSection(event: event)

@@ -23,7 +23,8 @@ extension TimelineEntry {
             meetingLink: event.meetingLink,
             invitationStyle: event.invitationCardStyle,
             duplicateCount: duplicateCount,
-            isBirthday: event.isBirthday
+            isBirthday: event.isBirthday,
+            isTentativeHold: event.url.flatMap(PollDeepLink.parse) != nil
         )
     }
 

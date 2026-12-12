@@ -10,6 +10,9 @@ struct EventEditorForm: View {
     let reference: CalendarItemReference?
     let calendars: [PlannerCalendar]
     let focusesTitle: Bool
+    var poll: Binding<PollDraft>?
+
+    private var isPolling: Bool { poll?.wrappedValue.isPolling == true }
 
     var body: some View {
         Form {
@@ -18,15 +21,29 @@ struct EventEditorForm: View {
                     .focusedOnAppear(focusesTitle)
                 EventLocationRow(location: $draft.location)
             }
-            EventLeaveAlertSection(choice: $leaveAlert, reference: reference, hasLocation: draft.location != nil)
-            EventArrivalAlertSection(choice: $arrivalAlert, reference: reference, hasLocation: draft.location != nil)
-            EventDateSection(draft: $draft)
-            EventRecurrenceSection(recurrence: $draft.recurrence, startDate: draft.startDate)
+            #if os(iOS)
+            .listSectionMargins(.bottom, poll == nil ? nil : 6)
+            #endif
+            if let poll {
+                PollModeSection(poll: poll, draft: $draft)
+            }
+            if let poll, isPolling {
+                PollOptionsSection(poll: poll, preferredStart: draft.startDate)
+            } else {
+                EventLeaveAlertSection(choice: $leaveAlert, reference: reference, hasLocation: draft.location != nil)
+                EventArrivalAlertSection(
+                    choice: $arrivalAlert, reference: reference, hasLocation: draft.location != nil
+                )
+                EventDateSection(draft: $draft)
+                EventRecurrenceSection(recurrence: $draft.recurrence, startDate: draft.startDate)
+            }
             Section {
                 EventCalendarPicker(selection: $draft.calendarIdentifier, calendars: calendars)
             }
-            EventAlertsSection(alerts: $draft.alerts, isAllDay: draft.isAllDay)
-            NotificationStyleSection(style: $alertStyle, calendarIdentifier: draft.calendarIdentifier)
+            if !isPolling {
+                EventAlertsSection(alerts: $draft.alerts, isAllDay: draft.isAllDay)
+                NotificationStyleSection(style: $alertStyle, calendarIdentifier: draft.calendarIdentifier)
+            }
             EventDetailsSection(urlText: $urlText, notes: $draft.notes)
         }
         .formStyle(.grouped)

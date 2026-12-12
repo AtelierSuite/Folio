@@ -19,7 +19,14 @@ private struct TimelineCardFillModifier<CardShape: InsettableShape>: ViewModifie
         } else {
             content
                 .foregroundStyle(Color(entry.color))
-                .background(Color(entry.color).opacity(0.3), in: shape)
+                .background {
+                    if entry.isTentativeHold {
+                        DiagonalHatchBackground(color: Color(entry.color))
+                            .clipShape(shape)
+                    } else {
+                        shape.fill(Color(entry.color).opacity(0.3))
+                    }
+                }
                 .invitationCardStyle(entry.invitationStyle, color: Color(entry.color), in: shape)
         }
     }

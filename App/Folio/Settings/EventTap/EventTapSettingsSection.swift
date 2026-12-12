@@ -4,6 +4,8 @@ import SwiftUI
 struct EventTapSettingsSection: View {
     @AppStorage(EventTapSettings.behaviorKey, store: AppGroup.userDefaults)
     private var behavior = EventTapSettings.defaultBehavior
+    @AppStorage(SchedulingPollSettings.isEnabledKey)
+    private var isSchedulingPollEnabled = SchedulingPollSettings.defaultIsEnabled
 
     var body: some View {
         Section {
@@ -13,10 +15,13 @@ struct EventTapSettingsSection: View {
                 }
             }
             .accessibilityIdentifier("EventTapBehaviorPicker")
+            Toggle(
+                String(localized: "Mode.ProposeTimes", table: "SchedulingPoll"),
+                isOn: $isSchedulingPollEnabled
+            )
+            .accessibilityIdentifier("SchedulingPollEnabledToggle")
         } header: {
             Text(String(localized: "Settings.Header", table: "EventActions"))
-        } footer: {
-            Text(String(localized: "Settings.TapBehavior.Footer", table: "EventActions"))
         }
     }
 }

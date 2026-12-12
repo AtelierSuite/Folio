@@ -42,6 +42,7 @@ struct RootView: View {
         .presentsRecap()
         .environment(router)
         .opensCalendarDeepLinks(with: router)
+        .opensPollDeepLinks()
         .stagesScreenshot(selectedTab: $selectedTab, router: router)
         .onChange(of: router.pendingDestination) { _, destination in
             if let tab = destination?.tab {
