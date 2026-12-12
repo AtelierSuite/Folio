@@ -5,7 +5,7 @@ export const CLIENT_SCRIPT = `
 
   const T = isJa
     ? {
-        createTitle: "日程調整を作成",
+        createTitle: "日程調整",
         createBtn: "作成",
         creating: "作成中...",
         titleLabel: "タイトル",
@@ -58,7 +58,7 @@ export const CLIENT_SCRIPT = `
         loadError: "読み込みに失敗しました。"
       }
     : {
-        createTitle: "New Schedule Poll",
+        createTitle: "Schedule Poll",
         createBtn: "Create",
         creating: "Creating...",
         titleLabel: "Title",
