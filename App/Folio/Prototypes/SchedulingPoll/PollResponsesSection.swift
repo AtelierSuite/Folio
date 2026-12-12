@@ -17,7 +17,7 @@ struct PollResponsesMatrixCard: View {
     private let headerHeight: CGFloat = 36
     private let rowHeight: CGFloat = 32
     private let actionRowHeight: CGFloat = 36
-    private let columnWidth: CGFloat = 56
+    private let columnWidth: CGFloat = 62
     private let nameColumnWidth: CGFloat = 88
 
     private var cardBackground: Color {
@@ -29,7 +29,7 @@ struct PollResponsesMatrixCard: View {
     }
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        ScrollView(.horizontal) {
             HStack(alignment: .top, spacing: 0) {
                 frozenLeadingColumn
                     .background(cardBackground)
@@ -46,6 +46,7 @@ struct PollResponsesMatrixCard: View {
             .clipShape(.rect(cornerRadius: inlineInForm ? 0 : 22))
         }
         .coordinateSpace(name: "pollMatrixScroll")
+        .scrollIndicators(.visible, axes: .horizontal)
         .contentMargins(.horizontal, inlineInForm ? 0 : 16, for: .scrollContent)
     }
 
