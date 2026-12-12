@@ -49,9 +49,10 @@ struct TimelineGridContentView: View {
                 frames: frames,
                 isScrollDisabled: isPinching,
                 onScrollPhaseChange: onScrollPhaseChange
-            ) { page in
+            ) { page, pageWidth in
                 TimelinePageGridView(
                     layout: pages.dayRange(of: page).map(cardsLayout.page) ?? cardsLayout.page(0..<0),
+                    pageWidth: pageWidth,
                     hourHeight: hourHeight,
                     layers: layers,
                     metrics: metrics,

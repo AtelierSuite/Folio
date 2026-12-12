@@ -3,6 +3,7 @@ import SwiftUI
 
 struct TimelineCardsView: View {
     let layout: TimelineLayout
+    let width: CGFloat
     let hourHeight: CGFloat
     let minimumCardHeight: CGFloat
     var draggedEntryIdentifier: String?
@@ -11,7 +12,6 @@ struct TimelineCardsView: View {
     @ScaledMetric(relativeTo: .caption) private var titlePointSize = TimelineMetrics.cardTitlePointSize
     @ScaledMetric(relativeTo: .caption2) private var detailPointSize = TimelineMetrics.cardDetailPointSize
     @ScaledMetric(relativeTo: .caption2) private var joinButtonWidth = TimelineMetrics.joinButtonWidth
-    @State private var width: CGFloat = 0
 
     /// The card's own `padding(1)` on each side.
     private let cardInset: CGFloat = 2
@@ -64,6 +64,5 @@ struct TimelineCardsView: View {
                 .timelineSlot(slot)
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 }

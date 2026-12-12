@@ -6,15 +6,17 @@ import SwiftUI
 struct TimelineDragPreviewView: View {
     @Environment(TimelineDragController.self) private var drag: TimelineDragController?
     let days: TimelineDays
+    let width: CGFloat
     let hourHeight: CGFloat
     let minimumCardHeight: CGFloat
 
     var body: some View {
-        if let session = drag?.session, let proposal = session.proposal {
+        if let session = drag?.session, let proposal = session.proposal, days.span?.intersects(proposal) == true {
             let timeZone = days.calendar.timeZone
             let engine = TimelineLayoutEngine(days: days, floatingSourceTimeZone: timeZone)
             TimelineCardsView(
                 layout: engine.layout([session.previewEntry(for: proposal, in: timeZone)]),
+                width: width,
                 hourHeight: hourHeight,
                 minimumCardHeight: minimumCardHeight
             )
