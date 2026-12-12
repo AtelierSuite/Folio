@@ -111,6 +111,11 @@ extension NotesLibrary {
     /// The start of a note's text, read from its file when shown; downloading it first if needed.
     public func preview(of url: URL) async -> String {
         guard let note = try? await read(url) else { return "" }
-        return String(MarkdownDocument(parsing: note.text).plainText.prefix(LinkedNote.previewLength))
+        return await Self.plainTextPreview(of: note.text)
+    }
+
+    @concurrent
+    private nonisolated static func plainTextPreview(of text: String) async -> String {
+        String(MarkdownDocument(parsing: text).plainText.prefix(LinkedNote.previewLength))
     }
 }

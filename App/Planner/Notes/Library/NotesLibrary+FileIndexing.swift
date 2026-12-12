@@ -29,25 +29,35 @@ extension NotesLibrary {
         let listed = notes.map { ListedNote(path: $0.relativePath, file: $0, isTrashed: false) }
             + trashedNotes.map { ListedNote(path: trashPrefix + $0.relativePath, file: $0, isTrashed: true) }
         let states = index.fileStates(in: location)
+        var updates: [String: NoteFileState] = [:]
         for note in listed {
             if let state = states[note.path], state.modifiedDate == note.file.modifiedDate,
                state.isTrashed == note.isTrashed {
                 continue
             }
             guard !Task.isCancelled, let read = await store.readIfDownloaded(note.file) else { continue }
-            index.recordFile(note.path, in: location, state: NoteFileState(
+            let referencedNames = await Self.referencedNames(in: read.text)
+            guard !Task.isCancelled else { return }
+            updates[note.path] = NoteFileState(
                 modifiedDate: read.modifiedDate,
                 isTrashed: note.isTrashed,
-                referencedNames: MarkdownFileNames.names(in: read.text).sorted()
-            ))
+                referencedNames: referencedNames
+            )
         }
+        index.recordFiles(updates, in: location)
         index.keepFiles(Set(listed.map(\.path)), in: location)
+        let updatedStates = index.fileStates(in: location)
         let isComplete = listed.allSatisfy { note in
-            note.file.isDownloaded && index.fileStates(in: location)[note.path] != nil
+            note.file.isDownloaded && updatedStates[note.path] != nil
         }
         if isComplete {
             await removeUnusedAssets(in: store, location: location, now: now)
         }
+    }
+
+    @concurrent
+    private nonisolated static func referencedNames(in text: String) async -> [String] {
+        MarkdownFileNames.names(in: text).sorted()
     }
 
     private func removeUnusedAssets(in store: NoteFileStore, location: String, now: Date) async {
