@@ -222,14 +222,13 @@ export const CLIENT_SCRIPT = `
 
   const APPLE_SVG = '<svg viewBox="9.9 8.7 17.9 21.8" aria-hidden="true"><path d="M24.76888,20.30068a4.94881,4.94881,0,0,1,2.35656-4.15206,5.06566,5.06566,0,0,0-3.99116-2.15768c-1.67924-.17626-3.30719,1.00483-4.1629,1.00483-.87227,0-2.18977-.98733-3.6085-.95814a5.31529,5.31529,0,0,0-4.47292,2.72787c-1.934,3.34842-.49141,8.26947,1.3612,10.97608.9269,1.32535,2.01018,2.8058,3.42763,2.7533,1.38706-.05753,1.9051-.88448,3.5794-.88448,1.65876,0,2.14479.88448,3.591.8511,1.48838-.02416,2.42613-1.33124,3.32051-2.66914a10.962,10.962,0,0,0,1.51842-3.09251A4.78205,4.78205,0,0,1,24.76888,20.30068Z"/><path d="M22.03725,12.21089a4.87248,4.87248,0,0,0,1.11452-3.49062,4.95746,4.95746,0,0,0-3.20758,1.65961,4.63634,4.63634,0,0,0-1.14371,3.36139A4.09905,4.09905,0,0,0,22.03725,12.21089Z"/></svg>';
 
-  function renderFooter(showNewLink) {
+  function renderFooter() {
     return \`
       <footer class="page-footer">
         <div class="page-footer-brand">
           <span>\${esc(T.getFolio)}</span>
         </div>
         <div class="page-footer-right">
-          \${showNewLink ? \`<a class="page-footer-link" href="/">\${esc(T.newPoll)}</a>\` : ""}
           <a class="app-store-badge" href="\${esc(appStoreUrl)}" target="_blank" rel="noopener" aria-label="\${esc(T.appStoreAria)}">
             \${APPLE_SVG}
             <span class="app-store-badge-label">\${T.appStoreLabelHtml}</span>
@@ -303,7 +302,7 @@ export const CLIENT_SCRIPT = `
             </div>
           </div>
         </div>
-        \${renderFooter(false)}
+        \${renderFooter()}
       \`;
 
       document.getElementById("title-input").addEventListener("input", e => { title = e.target.value; });
@@ -572,7 +571,7 @@ export const CLIENT_SCRIPT = `
             \` : ""}
           </div>
         </div>
-        \${renderFooter(true)}
+        \${renderFooter()}
       \`;
 
       document.getElementById("copy-btn")?.addEventListener("click", async e => {
@@ -671,7 +670,7 @@ export const CLIENT_SCRIPT = `
           <div class="notice">\${esc(message)}</div>
         </div>
       </div>
-      \${renderFooter(false)}
+      \${renderFooter()}
     \`;
   }
 
