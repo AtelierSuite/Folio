@@ -439,9 +439,9 @@ tfoot td { padding-top: 8px; padding-bottom: 0; font-size: 12px; color: var(--te
   max-width: var(--sheet-width);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: var(--space-10);
+  gap: var(--space-14);
   padding: var(--space-4) var(--space-4);
   font-size: 12px;
   color: var(--text-2);
