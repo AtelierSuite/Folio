@@ -6,7 +6,7 @@ import SwiftUI
 struct LocationPickerSheet<Header: View>: View {
     var title = String(localized: "Field.Location", table: "EventEditor")
     var prompt = String(localized: "Location.SearchPrompt", table: "EventEditor")
-    /// Prefills the search and decides whether removal is offered.
+    /// Prefills the search when free text is allowed, and decides whether removal is offered.
     var selection: EventLocation?
     var offersSavedLocations = true
     /// Offers the typed text as a location of its own.
@@ -118,7 +118,9 @@ struct LocationPickerSheet<Header: View>: View {
         .frame(minWidth: 420, minHeight: 480)
         #endif
         .onAppear {
-            search.query = selection?.title ?? ""
+            if allowsText {
+                search.query = selection?.title ?? ""
+            }
         }
         .task {
             isSearchFocused = true
