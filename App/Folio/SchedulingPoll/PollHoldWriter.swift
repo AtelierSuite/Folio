@@ -9,7 +9,7 @@ enum PollHoldWriter {
         in store: CalendarStore,
         existingLink: PollLink? = nil
     ) async throws -> SchedulingPoll {
-        let starts = poll.startDates.sorted()
+        let starts = poll.distinctStartDates
         var remoteLink = existingLink
         var hostToken: String?
 
@@ -18,13 +18,11 @@ enum PollHoldWriter {
                    title: draft.title,
                    location: draft.location?.title,
                    duration: poll.duration,
-                   startDates: starts
+                   startDates: starts,
+                   expiryDaysAfterLast: poll.expiryDays
                ) {
                 remoteLink = published.link
                 hostToken = published.hostToken
-            } else {
-                let generatedId = String(UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(12))
-                remoteLink = PollLink(id: generatedId, key: PollCrypto.generateKey())
             }
         }
 

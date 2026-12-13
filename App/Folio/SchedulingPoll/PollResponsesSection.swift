@@ -1,4 +1,15 @@
+import Planner
 import SwiftUI
+
+extension PollAnswer {
+    var localizedLabel: String {
+        switch self {
+        case .available: String(localized: "Answer.Yes", table: "SchedulingPoll")
+        case .maybe: String(localized: "Answer.Maybe", table: "SchedulingPoll")
+        case .unavailable: String(localized: "Answer.No", table: "SchedulingPoll")
+        }
+    }
+}
 
 struct PollResponseMatrixRow: Identifiable {
     let id: String
