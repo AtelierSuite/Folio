@@ -76,7 +76,7 @@ enum PollHoldWriter {
         var confirmed = poll
         confirmed.confirmedHoldID = hold.id
         SchedulingPollStore.shared.save(confirmed)
-        if let link = poll.remoteLink, let hostToken = poll.hostToken {
+        if let link = poll.remoteLink, let hostToken = SchedulingPollStore.shared.hostToken(for: poll) {
             try? await PollWebClient.confirmPoll(
                 link: link,
                 hostToken: hostToken,
@@ -86,9 +86,35 @@ enum PollHoldWriter {
         return confirmed
     }
 
+    static func applyRemoteConfirmation(
+        _ hold: PollHold,
+        in poll: SchedulingPoll,
+        store: CalendarStore
+    ) async throws -> SchedulingPoll {
+        if let event = await store.event(matching: hold.reference, near: hold.startDate) {
+            var draft = try await store.eventDraft(for: event)
+            draft.title = poll.title
+            draft.alerts = [.defaultAlert(isAllDay: false)]
+            if let existingURL = draft.url, PollDeepLink.parse(existingURL) != nil {
+                draft.url = nil
+            }
+            try await store.updateEvent(event, with: draft)
+        }
+        for other in poll.holds where other.id != hold.id {
+            if let event = await store.event(matching: other.reference, near: other.startDate) {
+                try await store.deleteEvent(event)
+            }
+        }
+        var confirmed = poll
+        confirmed.confirmedHoldID = hold.id
+        SchedulingPollStore.shared.save(confirmed)
+        return confirmed
+    }
+
     static func deletePoll(
         _ poll: SchedulingPoll,
         deleting triggerEvent: CalendarEvent? = nil,
+        deleteRemote: Bool = true,
         store: CalendarStore
     ) async throws {
         var deletedTriggerEvent = false
@@ -103,10 +129,31 @@ enum PollHoldWriter {
         if let triggerEvent, !deletedTriggerEvent {
             try await store.deleteEvent(triggerEvent)
         }
+        let hostToken = SchedulingPollStore.shared.hostToken(for: poll)
         SchedulingPollStore.shared.remove(poll)
-        if let link = poll.remoteLink, let hostToken = poll.hostToken {
+        if deleteRemote, let link = poll.remoteLink, let hostToken {
             try? await PollWebClient.deletePoll(link: link, hostToken: hostToken)
         }
+    }
+
+    static func deleteSyncedHoldEvent(
+        _ event: CalendarEvent,
+        link: PollLink,
+        hostToken: String,
+        store: CalendarStore
+    ) async throws {
+        if let remote = try? await PollWebClient.fetchPoll(link: link) {
+            let reconstructed = await SchedulingPollStore.shared.reconstructPoll(
+                from: remote,
+                hostToken: hostToken,
+                store: store
+            )
+            try await deletePoll(reconstructed, deleting: event, store: store)
+            return
+        }
+        try await store.deleteEvent(event)
+        PollHostTokenStore.delete(forPollID: link.id)
+        try? await PollWebClient.deletePoll(link: link, hostToken: hostToken)
     }
 
     private static func holdTitle(_ title: String) -> String {
