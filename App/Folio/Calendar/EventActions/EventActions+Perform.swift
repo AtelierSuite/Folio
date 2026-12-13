@@ -32,6 +32,7 @@ extension EventActions {
         case .hideInvitation:
             store.setHidden(true, invitation: event)
         case .edit:
+            guard !SchedulingPollStore.shared.isActiveHoldEvent(event) else { return }
             run {
                 let draft = try await store.eventDraft(for: event)
                 controller.editorRequest = EventEditorRequest(event: event, draft: draft)

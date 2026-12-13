@@ -11,6 +11,7 @@ struct EventDetailView: View {
     @State private var isEditing = false
     @State private var errorMessage: String?
     @State private var pendingRefresh: PendingRefresh?
+    @State private var networkMonitor = PollNetworkMonitor.shared
 
     init(event: CalendarEvent) {
         _event = State(initialValue: event)
@@ -18,6 +19,14 @@ struct EventDetailView: View {
 
     private var eventCalendar: PlannerCalendar? {
         store.calendar(withIdentifier: event.calendarIdentifier)
+    }
+
+    private var isActiveHoldEvent: Bool {
+        SchedulingPollStore.shared.isActiveHoldEvent(event)
+    }
+
+    private var isDeleteDisabled: Bool {
+        isActiveHoldEvent && event.url.flatMap(PollDeepLink.parse) != nil && !networkMonitor.isOnline
     }
 
     var body: some View {
@@ -98,6 +107,7 @@ struct EventDetailView: View {
         EventDetailDeleteButton(event: event) { span in
             Task { await delete(span: span) }
         }
+        .disabled(isDeleteDisabled)
     }
 
     @ToolbarContentBuilder
@@ -109,7 +119,7 @@ struct EventDetailView: View {
             }
         }
         // A sheet on macOS puts the cancellation item before the confirmation item, so Edit takes that slot.
-        if !event.isReadOnly {
+        if !event.isReadOnly && !isActiveHoldEvent {
             ToolbarItem(placement: .cancellationAction) {
                 editButton
                     .keyboardShortcut("e", modifiers: .command)
@@ -119,7 +129,7 @@ struct EventDetailView: View {
             doneButton
         }
         #else
-        if !event.isReadOnly {
+        if !event.isReadOnly && !isActiveHoldEvent {
             ToolbarItem(placement: .primaryAction) {
                 editButton
             }

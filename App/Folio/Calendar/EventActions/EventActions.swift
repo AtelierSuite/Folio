@@ -27,7 +27,7 @@ struct EventActions {
     func sections(for event: CalendarEvent) -> [[EventMenuItem]] {
         let canRespond = capabilities.supports(.invitationResponses) || CalendarAppLink.url(for: event) != nil
         let supportsCountdowns = capabilities.supports(.liveActivityCountdown)
-        return EventMenu.sections(for: event, context: EventMenuContext(
+        let sections = EventMenu.sections(for: event, context: EventMenuContext(
             eventCalendar: store.calendar(withIdentifier: event.calendarIdentifier),
             writableCalendars: store.writableEventCalendars,
             hasLinkedNote: library.linkedNote(for: event) != nil,
@@ -36,6 +36,16 @@ struct EventActions {
             canRespondToInvitations: canRespond,
             canConvertToReminder: store.defaultReminderListIdentifier != nil
         ))
+        guard SchedulingPollStore.shared.isActiveHoldEvent(event) else { return sections }
+        let isOfflineRemoteHold = event.url.flatMap(PollDeepLink.parse) != nil && !PollNetworkMonitor.shared.isOnline
+        return sections.compactMap { section in
+            let filtered = section.filter { item in
+                if item == .edit { return false }
+                if isOfflineRemoteHold && item == .delete { return false }
+                return true
+            }
+            return filtered.isEmpty ? nil : filtered
+        }
     }
 
     func isSelected(_ event: CalendarEvent) -> Bool {

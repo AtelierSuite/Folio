@@ -11,6 +11,8 @@ struct PollSummaryView: View {
     @State private var isConfirming = false
     @State private var isSubmittingResponse = false
     @State private var isAddingResponse = false
+    @State private var isConfirmingDelete = false
+    @State private var isDeleting = false
 
     init(poll: SchedulingPoll) {
         _poll = State(initialValue: poll)
@@ -31,6 +33,7 @@ struct PollSummaryView: View {
             } else {
                 responsesSection
                 actionsSection
+                deleteSection
             }
         }
         .formStyle(.grouped)
@@ -77,6 +80,17 @@ struct PollSummaryView: View {
         } message: {
             Text(errorMessage ?? "")
         }
+        .alert(
+            String(localized: "Alert.DeletePoll.Title", table: "SchedulingPoll"),
+            isPresented: $isConfirmingDelete
+        ) {
+            Button(role: .cancel) {}
+            Button(String(localized: "Action.DeletePoll", table: "SchedulingPoll"), role: .destructive) {
+                Task { await deletePoll() }
+            }
+        } message: {
+            Text(String(localized: "Alert.DeletePoll.Message", table: "SchedulingPoll"))
+        }
     }
 
     private var responsesSection: some View {
@@ -116,6 +130,15 @@ struct PollSummaryView: View {
             ShareLink(item: PollShareText.options(for: poll)) {
                 Label(String(localized: "Action.Share", table: "SchedulingPoll"), systemImage: "square.and.arrow.up")
             }
+        }
+    }
+
+    private var deleteSection: some View {
+        Section {
+            Button(String(localized: "Action.DeletePoll", table: "SchedulingPoll"), role: .destructive) {
+                isConfirmingDelete = true
+            }
+            .disabled(isDeleting || isOfflineForRemote)
         }
     }
 
@@ -161,6 +184,18 @@ struct PollSummaryView: View {
         defer { isSubmittingResponse = false }
         do {
             poll = try await PollHoldWriter.submitManualResponse(respondent, to: poll)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func deletePoll() async {
+        guard !isDeleting else { return }
+        isDeleting = true
+        defer { isDeleting = false }
+        do {
+            try await PollHoldWriter.deletePoll(poll, store: store)
+            dismiss()
         } catch {
             errorMessage = error.localizedDescription
         }
