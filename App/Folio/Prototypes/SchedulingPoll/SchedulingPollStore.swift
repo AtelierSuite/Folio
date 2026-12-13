@@ -19,6 +19,10 @@ final class SchedulingPollStore {
         polls.last { $0.contains(reference) }
     }
 
+    func activePoll(containing reference: CalendarItemReference) -> SchedulingPoll? {
+        polls.last { $0.confirmedHoldID == nil && $0.contains(reference) }
+    }
+
     func poll(withID identifier: UUID) -> SchedulingPoll? {
         polls.first { $0.id == identifier }
     }
@@ -29,6 +33,15 @@ final class SchedulingPollStore {
         } else {
             polls.append(poll)
         }
+        persist()
+    }
+
+    func remove(_ poll: SchedulingPoll) {
+        polls.removeAll { $0.id == poll.id }
+        persist()
+    }
+
+    private func persist() {
         if let data = try? JSONEncoder().encode(polls) {
             UserDefaults.standard.set(data, forKey: Self.storageKey)
         }

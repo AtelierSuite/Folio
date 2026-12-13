@@ -77,7 +77,14 @@ extension EventActions {
     }
 
     func delete(_ event: CalendarEvent, span: EventEditSpan) {
-        run { try await undoCoordinator.deleteEvent(event, span: span) }
+        run {
+            if let poll = SchedulingPollStore.shared.activePoll(containing: event.reference) {
+                await undoCoordinator.commitPending()
+                try await PollHoldWriter.deletePoll(poll, deleting: event, store: store)
+            } else {
+                try await undoCoordinator.deleteEvent(event, span: span)
+            }
+        }
     }
 
     /// Apple's event view answers invitations where it exists; elsewhere Calendar does.

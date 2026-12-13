@@ -204,6 +204,21 @@ enum PollWebClient {
             throw PollWebClientError.serverError(httpResponse.statusCode)
         }
     }
+
+    static func deletePoll(link: PollLink, hostToken: String) async throws {
+        var request = URLRequest(url: baseURL.appending(path: "api/polls/\(link.id)"))
+        request.httpMethod = "DELETE"
+        request.setValue("Bearer \(hostToken)", forHTTPHeaderField: "Authorization")
+
+        let (_, response) = try await URLSession.shared.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw PollWebClientError.serverError(0)
+        }
+        if httpResponse.statusCode == 404 || httpResponse.statusCode == 410 { return }
+        guard (200...299).contains(httpResponse.statusCode) else {
+            throw PollWebClientError.serverError(httpResponse.statusCode)
+        }
+    }
 }
 
 private struct CreatePollRequest: Encodable {

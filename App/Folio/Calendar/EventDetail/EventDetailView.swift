@@ -184,7 +184,12 @@ struct EventDetailView: View {
 
     private func delete(span: EventEditSpan) async {
         do {
-            try await undoCoordinator.deleteEvent(event, span: span)
+            if let poll = SchedulingPollStore.shared.activePoll(containing: event.reference) {
+                await undoCoordinator.commitPending()
+                try await PollHoldWriter.deletePoll(poll, deleting: event, store: store)
+            } else {
+                try await undoCoordinator.deleteEvent(event, span: span)
+            }
             dismiss()
         } catch {
             errorMessage = error.localizedDescription

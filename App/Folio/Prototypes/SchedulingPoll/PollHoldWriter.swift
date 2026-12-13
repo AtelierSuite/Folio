@@ -88,6 +88,29 @@ enum PollHoldWriter {
         return confirmed
     }
 
+    static func deletePoll(
+        _ poll: SchedulingPoll,
+        deleting triggerEvent: CalendarEvent? = nil,
+        store: CalendarStore
+    ) async throws {
+        var deletedTriggerEvent = false
+        for hold in poll.holds {
+            if let holdEvent = await store.event(matching: hold.reference, near: hold.startDate) {
+                try await store.deleteEvent(holdEvent)
+                if holdEvent.reference.localIdentifier == triggerEvent?.reference.localIdentifier {
+                    deletedTriggerEvent = true
+                }
+            }
+        }
+        if let triggerEvent, !deletedTriggerEvent {
+            try await store.deleteEvent(triggerEvent)
+        }
+        SchedulingPollStore.shared.remove(poll)
+        if let link = poll.remoteLink, let hostToken = poll.hostToken {
+            try? await PollWebClient.deletePoll(link: link, hostToken: hostToken)
+        }
+    }
+
     private static func holdTitle(_ title: String) -> String {
         String(
             localized: "Hold.TitleFormat",
