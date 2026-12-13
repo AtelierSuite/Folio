@@ -14,6 +14,9 @@ import { FOLIO_ICON_SVG } from "./icon.ts";
 function routeLabel(pathname: string): string {
   if (pathname === "/" || pathname === "/new") return pathname;
   if (pathname === "/favicon.svg" || pathname === "/favicon.ico") return "/favicon";
+  if (pathname === "/.well-known/apple-app-site-association" || pathname === "/apple-app-site-association") {
+    return "/.well-known/apple-app-site-association";
+  }
   if (pathname === "/api/polls") return "/api/polls";
   if (/^\/p\/[0-9A-Za-z]{8,32}\/?$/.test(pathname)) return "/p/:id";
   if (/^\/api\/polls\/[0-9A-Za-z]{8,32}$/.test(pathname)) return "/api/polls/:id";
@@ -39,6 +42,31 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
         "cache-control": "public, max-age=86400",
       },
     });
+  }
+
+  if (
+    method === "GET" &&
+    (pathname === "/.well-known/apple-app-site-association" || pathname === "/apple-app-site-association")
+  ) {
+    return new Response(
+      JSON.stringify({
+        applinks: {
+          details: [
+            {
+              appIDs: ["YYM4Z6MU8F.com.tsubuzaki.Folio"],
+              components: [{ "/": "/p/*" }],
+            },
+          ],
+        },
+      }),
+      {
+        status: 200,
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "public, max-age=3600",
+        },
+      }
+    );
   }
 
   if (method === "GET" && (pathname === "/" || pathname === "/new")) {
