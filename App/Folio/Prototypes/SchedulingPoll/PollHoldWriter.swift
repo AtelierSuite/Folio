@@ -78,6 +78,13 @@ enum PollHoldWriter {
         var confirmed = poll
         confirmed.confirmedHoldID = hold.id
         SchedulingPollStore.shared.save(confirmed)
+        if let link = poll.remoteLink, let hostToken = poll.hostToken {
+            try? await PollWebClient.confirmPoll(
+                link: link,
+                hostToken: hostToken,
+                confirmedStartDate: hold.startDate
+            )
+        }
         return confirmed
     }
 

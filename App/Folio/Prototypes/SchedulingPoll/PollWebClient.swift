@@ -146,7 +146,8 @@ enum PollWebClient {
     static func fetchPoll(link: PollLink) async throws -> DecryptedRemotePoll {
         let baseURL = Self.baseURL
         let url = baseURL.appending(path: "api/polls/\(link.id)")
-        let (data, response) = try await URLSession.shared.data(from: url)
+        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+        let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw PollWebClientError.serverError(0) }
         if http.statusCode == 410 { throw PollWebClientError.expired }
         if http.statusCode == 404 { throw PollWebClientError.notFound }
@@ -167,11 +168,52 @@ enum PollWebClient {
             expiresAt: Date(timeIntervalSince1970: TimeInterval(wire.expiresAt))
         )
     }
+
+    static func confirmPoll(
+        link: PollLink,
+        hostToken: String,
+        confirmedStartDate: Date
+    ) async throws {
+        let remote = try await fetchPoll(link: link)
+        guard let matchingOption = remote.payload.options.first(where: {
+            abs($0.startDate.timeIntervalSince(confirmedStartDate)) < 60
+        }) else {
+            return
+        }
+        var updatedPayload = remote.payload
+        updatedPayload.confirmedOptionId = matchingOption.id
+        let ciphertext = try PollCrypto.encrypt(updatedPayload, key: link.key)
+        let shortExpiry = Int(Date.now.addingTimeInterval(48 * 3_600).timeIntervalSince1970.rounded())
+
+        var request = URLRequest(url: baseURL.appending(path: "api/polls/\(link.id)"))
+        request.httpMethod = "PATCH"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("Bearer \(hostToken)", forHTTPHeaderField: "Authorization")
+        request.httpBody = try JSONEncoder().encode(UpdatePollRequest(
+            ciphertext: ciphertext,
+            expiresAt: shortExpiry
+        ))
+
+        let (_, response) = try await URLSession.shared.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw PollWebClientError.serverError(0)
+        }
+        if httpResponse.statusCode == 410 { throw PollWebClientError.expired }
+        if httpResponse.statusCode == 404 { throw PollWebClientError.notFound }
+        guard (200...299).contains(httpResponse.statusCode) else {
+            throw PollWebClientError.serverError(httpResponse.statusCode)
+        }
+    }
 }
 
 private struct CreatePollRequest: Encodable {
     let ciphertext: String
     let hostToken: String
+    let expiresAt: Int
+}
+
+private struct UpdatePollRequest: Encodable {
+    let ciphertext: String
     let expiresAt: Int
 }
 
