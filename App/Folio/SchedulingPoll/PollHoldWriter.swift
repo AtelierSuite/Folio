@@ -1,6 +1,12 @@
 import Foundation
 import Planner
 
+enum PollRemoteSyncResult {
+    case unchanged
+    case updated(SchedulingPoll)
+    case deletedRemotely
+}
+
 @MainActor
 enum PollHoldWriter {
     static func createHolds(
@@ -154,6 +160,65 @@ enum PollHoldWriter {
         try await store.deleteEvent(event)
         PollHostTokenStore.delete(forPollID: link.id)
         try? await PollWebClient.deletePoll(link: link, hostToken: hostToken)
+    }
+
+    static func submitManualResponse(
+        _ respondent: PollRespondent,
+        to poll: SchedulingPoll
+    ) async throws -> SchedulingPoll {
+        var updated = poll
+        if let link = poll.remoteLink {
+            let remote = try await PollWebClient.fetchPoll(link: link)
+            var wireAnswers: [String: PollAnswer] = [:]
+            for (holdID, answer) in respondent.answers {
+                guard let hold = poll.holds.first(where: { $0.id == holdID }),
+                      let option = remote.payload.options.first(where: {
+                          abs($0.startDate.timeIntervalSince(hold.startDate)) < 60
+                      }) else { continue }
+                wireAnswers[option.id] = answer
+            }
+            try await PollWebClient.submitResponse(
+                link: link,
+                name: respondent.name,
+                answers: wireAnswers,
+                voterToken: PollCrypto.generateToken()
+            )
+            let refreshed = try await PollWebClient.fetchPoll(link: link)
+            updated.respondents = SchedulingPollStore.shared.mapResponses(from: refreshed, holds: updated.holds)
+        } else {
+            updated.respondents.append(respondent)
+        }
+        SchedulingPollStore.shared.save(updated)
+        return updated
+    }
+
+    static func syncRemoteState(
+        for poll: SchedulingPoll,
+        store: CalendarStore
+    ) async -> PollRemoteSyncResult {
+        guard let link = poll.remoteLink else { return .unchanged }
+        do {
+            let remote = try await PollWebClient.fetchPoll(link: link)
+            var updated = poll
+            updated.respondents = SchedulingPollStore.shared.mapResponses(from: remote, holds: updated.holds)
+            if updated.confirmedHoldID == nil,
+               let confirmedHold = SchedulingPollStore.shared.confirmedHold(from: remote, holds: updated.holds) {
+                if let applied = try? await applyRemoteConfirmation(confirmedHold, in: updated, store: store) {
+                    return .updated(applied)
+                }
+                updated.confirmedHoldID = confirmedHold.id
+            }
+            SchedulingPollStore.shared.save(updated)
+            return .updated(updated)
+        } catch PollWebClientError.notFound, PollWebClientError.expired {
+            if poll.confirmedHoldID == nil {
+                try? await deletePoll(poll, deleteRemote: false, store: store)
+                return .deletedRemotely
+            }
+            return .unchanged
+        } catch {
+            return .unchanged
+        }
     }
 
     private static func holdTitle(_ title: String) -> String {

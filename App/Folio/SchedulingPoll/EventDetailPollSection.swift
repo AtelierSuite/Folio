@@ -3,6 +3,7 @@ import SwiftUI
 
 struct EventDetailPollSection: View {
     @Environment(CalendarStore.self) private var store
+    @State private var networkMonitor = PollNetworkMonitor.shared
     let event: CalendarEvent
 
     @State private var localPoll: SchedulingPoll?
@@ -10,16 +11,21 @@ struct EventDetailPollSection: View {
     @State private var isLoadingRemote = false
     @State private var holdToConfirm: PollHold?
     @State private var isConfirming = false
+    @State private var isSubmittingResponse = false
     @State private var isAddingResponse = false
     @State private var errorMessage: String?
 
     init(event: CalendarEvent) {
         self.event = event
-        _localPoll = State(initialValue: SchedulingPollStore.shared.poll(containing: event.reference))
+        _localPoll = State(initialValue: SchedulingPollStore.shared.poll(for: event))
     }
 
     private var remoteLink: PollLink? {
         localPoll?.remoteLink ?? event.url.flatMap(PollDeepLink.parse)
+    }
+
+    private func isOfflineForRemote(_ poll: SchedulingPoll) -> Bool {
+        poll.remoteLink != nil && !networkMonitor.isOnline
     }
 
     var body: some View {
@@ -42,10 +48,7 @@ struct EventDetailPollSection: View {
         .sheet(isPresented: $isAddingResponse) {
             if let poll = localPoll {
                 AddPollResponseSheet(holds: poll.holds) { respondent in
-                    var updated = poll
-                    updated.respondents.append(respondent)
-                    localPoll = updated
-                    SchedulingPollStore.shared.save(updated)
+                    Task { await addResponse(respondent, to: poll) }
                 }
             }
         }
@@ -92,9 +95,10 @@ struct EventDetailPollSection: View {
                             answers: poll.holds.map { respondent.answers[$0.id] }
                         )
                     },
-                    totals: poll.holds.map { poll.count(of: .available, for: $0) }
+                    totals: poll.holds.map { poll.count(of: .available, for: $0) },
+                    isConfirmDisabled: isConfirming || isOfflineForRemote(poll)
                 ) { index in
-                    guard !isConfirming, poll.holds.indices.contains(index) else { return }
+                    guard !isConfirming, !isOfflineForRemote(poll), poll.holds.indices.contains(index) else { return }
                     holdToConfirm = poll.holds[index]
                 }
                 .listRowInsets(EdgeInsets())
@@ -104,6 +108,7 @@ struct EventDetailPollSection: View {
                 } label: {
                     Label(String(localized: "Action.AddResponse", table: "SchedulingPoll"), systemImage: "plus")
                 }
+                .disabled(isSubmittingResponse || isOfflineForRemote(poll))
 
                 ShareLink(item: PollShareText.options(for: poll)) {
                     Label(
@@ -168,28 +173,40 @@ struct EventDetailPollSection: View {
     }
 
     private func loadPoll() async {
-        localPoll = SchedulingPollStore.shared.poll(containing: event.reference)
+        localPoll = SchedulingPollStore.shared.poll(for: event)
+        if let poll = localPoll {
+            switch await PollHoldWriter.syncRemoteState(for: poll, store: store) {
+            case .unchanged:
+                break
+            case let .updated(updated):
+                localPoll = updated
+            case .deletedRemotely:
+                localPoll = nil
+            }
+            return
+        }
         guard let link = remoteLink,
               let fetched = try? await PollWebClient.fetchPoll(link: link) else { return }
-        if var poll = localPoll {
-            let optionDates = Dictionary(uniqueKeysWithValues: fetched.payload.options.map { ($0.id, $0.startDate) })
-            let mapped: [PollRespondent] = fetched.responses.map { response in
-                var answers: [UUID: PollAnswer] = [:]
-                for (optionID, answer) in response.answers {
-                    if let date = optionDates[optionID],
-                       let hold = poll.holds.first(where: { abs($0.startDate.timeIntervalSince(date)) < 60 }) {
-                        answers[hold.id] = answer
-                    }
-                }
-                return PollRespondent(id: UUID(), name: response.name, answers: answers)
-            }
-            if !mapped.isEmpty {
-                poll.respondents = mapped
-                localPoll = poll
-                SchedulingPollStore.shared.save(poll)
-            }
+        if let hostToken = PollHostTokenStore.token(forPollID: link.id) {
+            let reconstructed = await SchedulingPollStore.shared.reconstructPoll(
+                from: fetched,
+                hostToken: hostToken,
+                store: store
+            )
+            localPoll = reconstructed
         } else {
             remotePoll = fetched
+        }
+    }
+
+    private func addResponse(_ respondent: PollRespondent, to poll: SchedulingPoll) async {
+        guard !isSubmittingResponse else { return }
+        isSubmittingResponse = true
+        defer { isSubmittingResponse = false }
+        do {
+            localPoll = try await PollHoldWriter.submitManualResponse(respondent, to: poll)
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 

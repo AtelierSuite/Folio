@@ -22,6 +22,7 @@ struct PollResponsesMatrixCard: View {
     let bestOptionIndex: Int?
     let rows: [PollResponseMatrixRow]
     let totals: [Int]
+    var isConfirmDisabled = false
     var onConfirmOption: ((Int) -> Void)?
 
     private let headerHeight: CGFloat = 36
@@ -176,6 +177,8 @@ struct PollResponsesMatrixCard: View {
                                 .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
+                        .disabled(isConfirmDisabled)
+                        .opacity(isConfirmDisabled ? 0.4 : 1)
                     }
                 }
             }
