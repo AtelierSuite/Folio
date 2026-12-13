@@ -1,4 +1,15 @@
+import Planner
 import SwiftUI
+
+extension PollAnswer {
+    var localizedLabel: String {
+        switch self {
+        case .available: String(localized: "Answer.Yes", table: "SchedulingPoll")
+        case .maybe: String(localized: "Answer.Maybe", table: "SchedulingPoll")
+        case .unavailable: String(localized: "Answer.No", table: "SchedulingPoll")
+        }
+    }
+}
 
 struct PollResponseMatrixRow: Identifiable {
     let id: String
@@ -11,7 +22,7 @@ struct PollResponsesMatrixCard: View {
     let bestOptionIndex: Int?
     let rows: [PollResponseMatrixRow]
     let totals: [Int]
-    var inlineInForm = false
+    var isConfirmDisabled = false
     var onConfirmOption: ((Int) -> Void)?
 
     private let headerHeight: CGFloat = 36
@@ -41,15 +52,13 @@ struct PollResponsesMatrixCard: View {
 
                 scrollingDateColumns
             }
-            .padding(.vertical, inlineInForm ? 8 : 12)
-            .background(cardBackground, in: .rect(cornerRadius: inlineInForm ? 0 : 22))
-            .clipShape(.rect(cornerRadius: inlineInForm ? 0 : 22))
+            .padding(.vertical, 8)
+            .background(cardBackground)
         }
         .coordinateSpace(name: "pollMatrixScroll")
         .scrollIndicators(.visible, axes: .horizontal)
-        .contentMargins(.horizontal, inlineInForm ? 0 : 16, for: .scrollContent)
         .overlay(alignment: .trailing) {
-            if inlineInForm && optionDates.count > 3 {
+            if optionDates.count > 3 {
                 LinearGradient(
                     colors: [cardBackground.opacity(0), cardBackground.opacity(0.85)],
                     startPoint: .leading,
@@ -168,6 +177,8 @@ struct PollResponsesMatrixCard: View {
                                 .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
+                        .disabled(isConfirmDisabled)
+                        .opacity(isConfirmDisabled ? 0.4 : 1)
                     }
                 }
             }

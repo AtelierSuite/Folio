@@ -11,6 +11,7 @@ struct EventDetailView: View {
     @State private var isEditing = false
     @State private var errorMessage: String?
     @State private var pendingRefresh: PendingRefresh?
+    @State private var networkMonitor = PollNetworkMonitor.shared
 
     init(event: CalendarEvent) {
         _event = State(initialValue: event)
@@ -18,6 +19,14 @@ struct EventDetailView: View {
 
     private var eventCalendar: PlannerCalendar? {
         store.calendar(withIdentifier: event.calendarIdentifier)
+    }
+
+    private var isActiveHoldEvent: Bool {
+        SchedulingPollStore.shared.isActiveHoldEvent(event)
+    }
+
+    private var isDeleteDisabled: Bool {
+        isActiveHoldEvent && event.url.flatMap(PollDeepLink.parse) != nil && !networkMonitor.isOnline
     }
 
     var body: some View {
@@ -98,6 +107,7 @@ struct EventDetailView: View {
         EventDetailDeleteButton(event: event) { span in
             Task { await delete(span: span) }
         }
+        .disabled(isDeleteDisabled)
     }
 
     @ToolbarContentBuilder
@@ -109,7 +119,7 @@ struct EventDetailView: View {
             }
         }
         // A sheet on macOS puts the cancellation item before the confirmation item, so Edit takes that slot.
-        if !event.isReadOnly {
+        if !event.isReadOnly && !isActiveHoldEvent {
             ToolbarItem(placement: .cancellationAction) {
                 editButton
                     .keyboardShortcut("e", modifiers: .command)
@@ -119,7 +129,7 @@ struct EventDetailView: View {
             doneButton
         }
         #else
-        if !event.isReadOnly {
+        if !event.isReadOnly && !isActiveHoldEvent {
             ToolbarItem(placement: .primaryAction) {
                 editButton
             }
@@ -184,7 +194,16 @@ struct EventDetailView: View {
 
     private func delete(span: EventEditSpan) async {
         do {
-            try await undoCoordinator.deleteEvent(event, span: span)
+            if let poll = SchedulingPollStore.shared.activePoll(for: event) {
+                await undoCoordinator.commitPending()
+                try await PollHoldWriter.deletePoll(poll, deleting: event, store: store)
+            } else if let link = event.url.flatMap(PollDeepLink.parse),
+                      let hostToken = PollHostTokenStore.token(forPollID: link.id) {
+                await undoCoordinator.commitPending()
+                try await PollHoldWriter.deleteSyncedHoldEvent(event, link: link, hostToken: hostToken, store: store)
+            } else {
+                try await undoCoordinator.deleteEvent(event, span: span)
+            }
             dismiss()
         } catch {
             errorMessage = error.localizedDescription

@@ -54,11 +54,30 @@ struct PollOptionsSection: View {
             } label: {
                 Text(String(localized: "Field.Duration", table: "SchedulingPoll"))
             }
+
+            Picker(selection: $poll.expiryDays) {
+                ForEach(PollDraft.expiryDayOptions, id: \.self) { days in
+                    Text(expiryLabel(for: days)).tag(days)
+                }
+            } label: {
+                Text(String(localized: "Field.Expiry", table: "SchedulingPoll"))
+            }
         }
     }
 
     private func optionLabel(for index: Int) -> String {
         String(localized: "Option.Label", defaultValue: "Option \(index + 1)", table: "SchedulingPoll")
+    }
+
+    private func expiryLabel(for days: Int) -> String {
+        if days == 1 {
+            return String(localized: "Expiry.OneDay", table: "SchedulingPoll")
+        }
+        return String(
+            localized: "Expiry.DaysFormat",
+            defaultValue: "\(days) days after last option",
+            table: "SchedulingPoll"
+        )
     }
 
     private func binding(for optionID: UUID) -> Binding<Date> {

@@ -32,6 +32,7 @@ extension EventActions {
         case .hideInvitation:
             store.setHidden(true, invitation: event)
         case .edit:
+            guard !SchedulingPollStore.shared.isActiveHoldEvent(event) else { return }
             run {
                 let draft = try await store.eventDraft(for: event)
                 controller.editorRequest = EventEditorRequest(event: event, draft: draft)
@@ -77,7 +78,18 @@ extension EventActions {
     }
 
     func delete(_ event: CalendarEvent, span: EventEditSpan) {
-        run { try await undoCoordinator.deleteEvent(event, span: span) }
+        run {
+            if let poll = SchedulingPollStore.shared.activePoll(for: event) {
+                await undoCoordinator.commitPending()
+                try await PollHoldWriter.deletePoll(poll, deleting: event, store: store)
+            } else if let link = event.url.flatMap(PollDeepLink.parse),
+                      let hostToken = PollHostTokenStore.token(forPollID: link.id) {
+                await undoCoordinator.commitPending()
+                try await PollHoldWriter.deleteSyncedHoldEvent(event, link: link, hostToken: hostToken, store: store)
+            } else {
+                try await undoCoordinator.deleteEvent(event, span: span)
+            }
+        }
     }
 
     /// Apple's event view answers invitations where it exists; elsewhere Calendar does.

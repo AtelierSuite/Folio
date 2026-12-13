@@ -2,31 +2,38 @@ import Planner
 import SwiftUI
 
 struct RemotePollSheet: View {
+    private static let guestNameDefaultsKey = "SchedulingPoll.GuestVoterName"
+
     @Environment(CalendarStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @State private var networkMonitor = PollNetworkMonitor.shared
     let link: PollLink
 
     @State private var remotePoll: DecryptedRemotePoll?
     @State private var isLoading = true
     @State private var isWritingCalendar = false
+    @State private var isSubmittingVote = false
     @State private var optionToAdd: RemotePollOption?
     @State private var errorMessage: String?
     @State private var statusMessage: String?
+    @State private var savedGuestName: String
+    @State private var draftGuestName: String
+    @State private var draftAnswers: [String: PollAnswer] = [:]
+    @State private var hasSubmittedVote = false
 
-    private var pageBackground: Color {
-        #if os(iOS)
-        Color(uiColor: .systemGroupedBackground)
-        #else
-        Color(nsColor: .windowBackgroundColor)
-        #endif
+    init(link: PollLink) {
+        self.link = link
+        let storedName = UserDefaults.standard.string(forKey: Self.guestNameDefaultsKey) ?? ""
+        _savedGuestName = State(initialValue: storedName)
+        _draftGuestName = State(initialValue: storedName)
     }
 
-    private var cardBackground: Color {
-        #if os(iOS)
-        Color(uiColor: .secondarySystemGroupedBackground)
-        #else
-        Color(nsColor: .controlBackgroundColor)
-        #endif
+    private var voterTokenDefaultsKey: String { "SchedulingPoll.VoterToken.\(link.id)" }
+    private var voterResponseDefaultsKey: String { "SchedulingPoll.VoterResponseID.\(link.id)" }
+
+    private var activeGuestName: String {
+        let source = savedGuestName.isEmpty ? draftGuestName : savedGuestName
+        return source.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     var body: some View {
@@ -74,33 +81,75 @@ struct RemotePollSheet: View {
     }
 
     private func content(for poll: DecryptedRemotePoll) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                if let confirmedID = poll.payload.confirmedOptionId,
-                   let confirmed = poll.payload.options.first(where: { $0.id == confirmedID }) {
-                    confirmedSection(poll: poll, confirmed: confirmed)
-                }
+        Form {
+            if let confirmedID = poll.payload.confirmedOptionId,
+               let confirmed = poll.payload.options.first(where: { $0.id == confirmedID }) {
+                confirmedSection(poll: poll, confirmed: confirmed)
+            } else {
+                votingSection(for: poll)
+            }
 
-                responsesSection(for: poll)
+            responsesSection(for: poll)
 
-                if poll.payload.confirmedOptionId == nil {
-                    holdOptionsSection(for: poll)
-                }
+            if poll.payload.confirmedOptionId == nil {
+                holdOptionsSection(for: poll)
+            }
 
-                if let statusMessage {
+            if let statusMessage {
+                Section {
                     Text(statusMessage)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                        .padding(.horizontal, 32)
                 }
             }
-            .padding(.vertical, 16)
         }
-        .background(pageBackground)
+        .formStyle(.grouped)
+    }
+
+    private func votingSection(for poll: DecryptedRemotePoll) -> some View {
+        Section {
+            if savedGuestName.isEmpty {
+                TextField(String(localized: "AddResponse.Name", table: "SchedulingPoll"), text: $draftGuestName)
+            } else {
+                LabeledContent(String(localized: "AddResponse.Name", table: "SchedulingPoll"), value: savedGuestName)
+            }
+
+            ForEach(poll.payload.options) { option in
+                HStack {
+                    Text(option.startDate.formatted(.dateTime.weekday(.abbreviated).month().day().hour().minute()))
+                        .font(.subheadline)
+                    Spacer()
+                    Picker(selection: answerBinding(for: option.id)) {
+                        ForEach(PollAnswer.allCases, id: \.self) { answer in
+                            Text(answer.localizedLabel).tag(answer)
+                        }
+                    } label: {
+                        EmptyView()
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(maxWidth: 160)
+                }
+            }
+
+            Button {
+                Task { await submitVote(for: poll) }
+            } label: {
+                Label(
+                    String(
+                        localized: hasSubmittedVote ? "Action.UpdateVote" : "Action.SubmitVote",
+                        table: "SchedulingPoll"
+                    ),
+                    systemImage: "paperplane"
+                )
+            }
+            .disabled(isSubmittingVote || !networkMonitor.isOnline || activeGuestName.isEmpty)
+        } header: {
+            Text(String(localized: "Guest.Vote", table: "SchedulingPoll"))
+        }
     }
 
     private func confirmedSection(poll: DecryptedRemotePoll, confirmed: RemotePollOption) -> some View {
-        VStack(spacing: 0) {
+        Section {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Confirmed.Title", table: "SchedulingPoll"))
@@ -112,10 +161,6 @@ struct RemotePollSheet: View {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-
-            Divider().padding(.leading, 16)
 
             Button {
                 Task { await addConfirmedEvent(poll: poll, option: confirmed) }
@@ -124,25 +169,14 @@ struct RemotePollSheet: View {
                     String(localized: "Action.AddToCalendar", table: "SchedulingPoll"),
                     systemImage: "calendar.badge.plus"
                 )
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 13)
-                    .contentShape(.rect)
             }
             .disabled(isWritingCalendar)
         }
-        .background(cardBackground, in: .rect(cornerRadius: 22))
-        .padding(.horizontal, 16)
     }
 
     private func responsesSection(for poll: DecryptedRemotePoll) -> some View {
         let bestIndex = bestOptionIndex(in: poll)
-        return VStack(alignment: .leading, spacing: 8) {
-            Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 32)
-
+        return Section {
             PollResponsesMatrixCard(
                 optionDates: poll.payload.options.map(\.startDate),
                 bestOptionIndex: bestIndex,
@@ -159,38 +193,103 @@ struct RemotePollSheet: View {
                     optionToAdd = poll.payload.options[index]
                 } : nil
             )
+            .listRowInsets(EdgeInsets())
+        } header: {
+            Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
         }
     }
 
     private func holdOptionsSection(for poll: DecryptedRemotePoll) -> some View {
-        Button {
-            Task { await holdAllOptions(poll: poll) }
-        } label: {
-            Label(
-                String(localized: "Action.ReserveOnCalendar", table: "SchedulingPoll"),
-                systemImage: "calendar.badge.plus"
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 13)
-            .contentShape(.rect)
+        Section {
+            Button {
+                Task { await holdAllOptions(poll: poll) }
+            } label: {
+                Label(
+                    String(localized: "Action.ReserveOnCalendar", table: "SchedulingPoll"),
+                    systemImage: "calendar.badge.plus"
+                )
+            }
+            .disabled(isWritingCalendar)
         }
-        .disabled(isWritingCalendar)
-        .background(cardBackground, in: .rect(cornerRadius: 22))
-        .padding(.horizontal, 16)
     }
 
-    private func load() async {
+    private func answerBinding(for optionID: String) -> Binding<PollAnswer> {
+        Binding(
+            get: { draftAnswers[optionID] ?? .available },
+            set: { draftAnswers[optionID] = $0 }
+        )
+    }
+}
+
+private extension RemotePollSheet {
+    func load() async {
         isLoading = true
         defer { isLoading = false }
         do {
+            let fetched = try await PollWebClient.fetchPoll(link: link)
+            remotePoll = fetched
+            hydrateGuestDraft(from: fetched)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func hydrateGuestDraft(from poll: DecryptedRemotePoll) {
+        let responseID = UserDefaults.standard.string(forKey: voterResponseDefaultsKey)
+        if let responseID, let mine = poll.responses.first(where: { $0.id == responseID }) {
+            hasSubmittedVote = true
+            draftAnswers = mine.answers
+            if savedGuestName.isEmpty {
+                savedGuestName = mine.name
+                draftGuestName = mine.name
+                UserDefaults.standard.set(mine.name, forKey: Self.guestNameDefaultsKey)
+            }
+        }
+        for option in poll.payload.options where draftAnswers[option.id] == nil {
+            draftAnswers[option.id] = .available
+        }
+    }
+
+    func submitVote(for poll: DecryptedRemotePoll) async {
+        let name = activeGuestName
+        guard !name.isEmpty, !isSubmittingVote else { return }
+        isSubmittingVote = true
+        defer { isSubmittingVote = false }
+
+        let voterToken: String
+        if let existing = UserDefaults.standard.string(forKey: voterTokenDefaultsKey) {
+            voterToken = existing
+        } else {
+            voterToken = PollCrypto.generateToken()
+            UserDefaults.standard.set(voterToken, forKey: voterTokenDefaultsKey)
+        }
+
+        var resolvedAnswers: [String: PollAnswer] = [:]
+        for option in poll.payload.options {
+            resolvedAnswers[option.id] = draftAnswers[option.id] ?? .available
+        }
+
+        do {
+            let responseID = try await PollWebClient.submitResponse(
+                link: link,
+                name: name,
+                answers: resolvedAnswers,
+                voterToken: voterToken
+            )
+            if savedGuestName.isEmpty {
+                savedGuestName = name
+                UserDefaults.standard.set(name, forKey: Self.guestNameDefaultsKey)
+            }
+            UserDefaults.standard.set(responseID, forKey: voterResponseDefaultsKey)
+            hasSubmittedVote = true
+            statusMessage = String(localized: "Guest.VoteSaved", table: "SchedulingPoll")
             remotePoll = try await PollWebClient.fetchPoll(link: link)
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    private func addConfirmedEvent(poll: DecryptedRemotePoll, option: RemotePollOption) async {
+    func addConfirmedEvent(poll: DecryptedRemotePoll, option: RemotePollOption) async {
         guard let calendarId = store.defaultEventCalendarIdentifier else { return }
         isWritingCalendar = true
         defer { isWritingCalendar = false }
@@ -213,7 +312,7 @@ struct RemotePollSheet: View {
         }
     }
 
-    private func holdAllOptions(poll: DecryptedRemotePoll) async {
+    func holdAllOptions(poll: DecryptedRemotePoll) async {
         guard let calendarId = store.defaultEventCalendarIdentifier else { return }
         isWritingCalendar = true
         defer { isWritingCalendar = false }
@@ -247,9 +346,7 @@ struct RemotePollSheet: View {
             errorMessage = error.localizedDescription
         }
     }
-}
 
-private extension RemotePollSheet {
     func yesCount(for option: RemotePollOption, in poll: DecryptedRemotePoll) -> Int {
         poll.responses.filter { $0.answers[option.id] == .available }.count
     }
