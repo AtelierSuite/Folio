@@ -13,22 +13,6 @@ struct RemotePollSheet: View {
     @State private var errorMessage: String?
     @State private var statusMessage: String?
 
-    private var pageBackground: Color {
-        #if os(iOS)
-        Color(uiColor: .systemGroupedBackground)
-        #else
-        Color(nsColor: .windowBackgroundColor)
-        #endif
-    }
-
-    private var cardBackground: Color {
-        #if os(iOS)
-        Color(uiColor: .secondarySystemGroupedBackground)
-        #else
-        Color(nsColor: .controlBackgroundColor)
-        #endif
-    }
-
     var body: some View {
         NavigationStack {
             Group {
@@ -74,33 +58,31 @@ struct RemotePollSheet: View {
     }
 
     private func content(for poll: DecryptedRemotePoll) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                if let confirmedID = poll.payload.confirmedOptionId,
-                   let confirmed = poll.payload.options.first(where: { $0.id == confirmedID }) {
-                    confirmedSection(poll: poll, confirmed: confirmed)
-                }
+        Form {
+            if let confirmedID = poll.payload.confirmedOptionId,
+               let confirmed = poll.payload.options.first(where: { $0.id == confirmedID }) {
+                confirmedSection(poll: poll, confirmed: confirmed)
+            }
 
-                responsesSection(for: poll)
+            responsesSection(for: poll)
 
-                if poll.payload.confirmedOptionId == nil {
-                    holdOptionsSection(for: poll)
-                }
+            if poll.payload.confirmedOptionId == nil {
+                holdOptionsSection(for: poll)
+            }
 
-                if let statusMessage {
+            if let statusMessage {
+                Section {
                     Text(statusMessage)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                        .padding(.horizontal, 32)
                 }
             }
-            .padding(.vertical, 16)
         }
-        .background(pageBackground)
+        .formStyle(.grouped)
     }
 
     private func confirmedSection(poll: DecryptedRemotePoll, confirmed: RemotePollOption) -> some View {
-        VStack(spacing: 0) {
+        Section {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Confirmed.Title", table: "SchedulingPoll"))
@@ -112,10 +94,6 @@ struct RemotePollSheet: View {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-
-            Divider().padding(.leading, 16)
 
             Button {
                 Task { await addConfirmedEvent(poll: poll, option: confirmed) }
@@ -124,25 +102,14 @@ struct RemotePollSheet: View {
                     String(localized: "Action.AddToCalendar", table: "SchedulingPoll"),
                     systemImage: "calendar.badge.plus"
                 )
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 13)
-                    .contentShape(.rect)
             }
             .disabled(isWritingCalendar)
         }
-        .background(cardBackground, in: .rect(cornerRadius: 22))
-        .padding(.horizontal, 16)
     }
 
     private func responsesSection(for poll: DecryptedRemotePoll) -> some View {
         let bestIndex = bestOptionIndex(in: poll)
-        return VStack(alignment: .leading, spacing: 8) {
-            Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 32)
-
+        return Section {
             PollResponsesMatrixCard(
                 optionDates: poll.payload.options.map(\.startDate),
                 bestOptionIndex: bestIndex,
@@ -159,25 +126,24 @@ struct RemotePollSheet: View {
                     optionToAdd = poll.payload.options[index]
                 } : nil
             )
+            .listRowInsets(EdgeInsets())
+        } header: {
+            Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
         }
     }
 
     private func holdOptionsSection(for poll: DecryptedRemotePoll) -> some View {
-        Button {
-            Task { await holdAllOptions(poll: poll) }
-        } label: {
-            Label(
-                String(localized: "Action.ReserveOnCalendar", table: "SchedulingPoll"),
-                systemImage: "calendar.badge.plus"
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 13)
-            .contentShape(.rect)
+        Section {
+            Button {
+                Task { await holdAllOptions(poll: poll) }
+            } label: {
+                Label(
+                    String(localized: "Action.ReserveOnCalendar", table: "SchedulingPoll"),
+                    systemImage: "calendar.badge.plus"
+                )
+            }
+            .disabled(isWritingCalendar)
         }
-        .disabled(isWritingCalendar)
-        .background(cardBackground, in: .rect(cornerRadius: 22))
-        .padding(.horizontal, 16)
     }
 
     private func load() async {

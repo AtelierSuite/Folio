@@ -92,8 +92,7 @@ struct EventDetailPollSection: View {
                             answers: poll.holds.map { respondent.answers[$0.id] }
                         )
                     },
-                    totals: poll.holds.map { poll.count(of: .available, for: $0) },
-                    inlineInForm: true
+                    totals: poll.holds.map { poll.count(of: .available, for: $0) }
                 ) { index in
                     guard !isConfirming, poll.holds.indices.contains(index) else { return }
                     holdToConfirm = poll.holds[index]
@@ -156,8 +155,7 @@ struct EventDetailPollSection: View {
                 },
                 totals: poll.payload.options.map { option in
                     poll.responses.filter { $0.answers[option.id] == .available }.count
-                },
-                inlineInForm: true
+                }
             )
             .listRowInsets(EdgeInsets())
 

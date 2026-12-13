@@ -17,35 +17,16 @@ struct PollSummaryView: View {
         poll.holds.first { $0.id == poll.confirmedHoldID }
     }
 
-    private var pageBackground: Color {
-        #if os(iOS)
-        Color(uiColor: .systemGroupedBackground)
-        #else
-        Color(nsColor: .windowBackgroundColor)
-        #endif
-    }
-
-    private var cardBackground: Color {
-        #if os(iOS)
-        Color(uiColor: .secondarySystemGroupedBackground)
-        #else
-        Color(nsColor: .controlBackgroundColor)
-        #endif
-    }
-
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                if let confirmedHold {
-                    confirmedSection(confirmedHold)
-                } else {
-                    responsesSection
-                    actionsSection
-                }
+        Form {
+            if let confirmedHold {
+                confirmedSection(confirmedHold)
+            } else {
+                responsesSection
+                actionsSection
             }
-            .padding(.vertical, 16)
         }
-        .background(pageBackground)
+        .formStyle(.grouped)
         .navigationTitle(poll.title)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -92,12 +73,7 @@ struct PollSummaryView: View {
     }
 
     private var responsesSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 32)
-
+        Section {
             PollResponsesMatrixCard(
                 optionDates: poll.holds.map(\.startDate),
                 bestOptionIndex: poll.holds.firstIndex { $0.id == poll.bestHoldID },
@@ -113,75 +89,49 @@ struct PollSummaryView: View {
                 guard !isConfirming, poll.holds.indices.contains(index) else { return }
                 holdToConfirm = poll.holds[index]
             }
-
+            .listRowInsets(EdgeInsets())
+        } header: {
+            Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
+        } footer: {
             Text(String(localized: "Responses.Footer", table: "SchedulingPoll"))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 32)
         }
     }
 
     private var actionsSection: some View {
-        VStack(spacing: 0) {
+        Section {
             Button {
                 isAddingResponse = true
             } label: {
                 Label(String(localized: "Action.AddResponse", table: "SchedulingPoll"), systemImage: "plus")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 13)
-                    .contentShape(.rect)
             }
-            Divider().padding(.leading, 16)
             ShareLink(item: PollShareText.options(for: poll)) {
                 Label(String(localized: "Action.Share", table: "SchedulingPoll"), systemImage: "square.and.arrow.up")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 13)
-                    .contentShape(.rect)
             }
         }
-        .background(cardBackground, in: .rect(cornerRadius: 22))
-        .padding(.horizontal, 16)
     }
 
     private func confirmedSection(_ hold: PollHold) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(spacing: 0) {
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(String(localized: "Confirmed.Title", table: "SchedulingPoll"))
-                            .font(.headline)
-                        Text(hold.startDate.formatted(date: .complete, time: .shortened))
-                            .foregroundStyle(.secondary)
-                    }
-                } icon: {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
+        Section {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(localized: "Confirmed.Title", table: "SchedulingPoll"))
+                        .font(.headline)
+                    Text(hold.startDate.formatted(date: .complete, time: .shortened))
+                        .foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16)
-
-                Divider().padding(.leading, 16)
-
-                ShareLink(item: PollShareText.confirmation(for: poll, hold: hold)) {
-                    Label(
-                        String(localized: "Action.Share", table: "SchedulingPoll"),
-                        systemImage: "square.and.arrow.up"
-                    )
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 13)
-                        .contentShape(.rect)
-                }
+            } icon: {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
             }
-            .background(cardBackground, in: .rect(cornerRadius: 22))
-            .padding(.horizontal, 16)
 
+            ShareLink(item: PollShareText.confirmation(for: poll, hold: hold)) {
+                Label(
+                    String(localized: "Action.Share", table: "SchedulingPoll"),
+                    systemImage: "square.and.arrow.up"
+                )
+            }
+        } footer: {
             Text(String(localized: "Confirmed.Footer", table: "SchedulingPoll"))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 32)
         }
     }
 

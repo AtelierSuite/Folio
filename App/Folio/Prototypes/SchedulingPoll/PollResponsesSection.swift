@@ -11,7 +11,6 @@ struct PollResponsesMatrixCard: View {
     let bestOptionIndex: Int?
     let rows: [PollResponseMatrixRow]
     let totals: [Int]
-    var inlineInForm = false
     var onConfirmOption: ((Int) -> Void)?
 
     private let headerHeight: CGFloat = 36
@@ -41,15 +40,13 @@ struct PollResponsesMatrixCard: View {
 
                 scrollingDateColumns
             }
-            .padding(.vertical, inlineInForm ? 8 : 12)
-            .background(cardBackground, in: .rect(cornerRadius: inlineInForm ? 0 : 22))
-            .clipShape(.rect(cornerRadius: inlineInForm ? 0 : 22))
+            .padding(.vertical, 8)
+            .background(cardBackground)
         }
         .coordinateSpace(name: "pollMatrixScroll")
         .scrollIndicators(.visible, axes: .horizontal)
-        .contentMargins(.horizontal, inlineInForm ? 0 : 16, for: .scrollContent)
         .overlay(alignment: .trailing) {
-            if inlineInForm && optionDates.count > 3 {
+            if optionDates.count > 3 {
                 LinearGradient(
                     colors: [cardBackground.opacity(0), cardBackground.opacity(0.85)],
                     startPoint: .leading,
