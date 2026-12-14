@@ -16,6 +16,7 @@ struct ClothingGuideCard: View {
                 footer
             }
         }
+        .lineLimit(nil)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 16)
         .padding(.top, 16)
