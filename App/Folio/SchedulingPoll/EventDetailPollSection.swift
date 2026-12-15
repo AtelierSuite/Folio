@@ -45,13 +45,58 @@ struct EventDetailPollSection: View {
         .task(id: event.id) {
             await loadPoll()
         }
-        .sheet(isPresented: $isAddingResponse) {
-            if let poll = localPoll {
-                AddPollResponseSheet(holds: poll.holds) { respondent in
-                    Task { await addResponse(respondent, to: poll) }
+    }
+
+    @ViewBuilder
+    private func localPollSections(_ poll: SchedulingPoll) -> some View {
+        if let confirmed = poll.holds.first(where: { $0.id == poll.confirmedHoldID }) {
+            confirmedLocalSection(poll, confirmed: confirmed)
+        } else {
+            Section {
+                localPollMatrixCard(poll)
+
+                Button {
+                    isAddingResponse = true
+                } label: {
+                    Label(String(localized: "Action.AddResponse", table: "SchedulingPoll"), systemImage: "plus")
                 }
+                .disabled(isSubmittingResponse || isOfflineForRemote(poll))
+                .sheet(isPresented: $isAddingResponse) {
+                    AddPollResponseSheet(holds: poll.holds) { respondent in
+                        Task { await addResponse(respondent, to: poll) }
+                    }
+                }
+
+                ShareLink(item: PollShareText.options(for: poll)) {
+                    Label(
+                        String(localized: "Action.Share", table: "SchedulingPoll"),
+                        systemImage: "square.and.arrow.up"
+                    )
+                }
+            } header: {
+                Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
             }
         }
+    }
+
+    private func localPollMatrixCard(_ poll: SchedulingPoll) -> some View {
+        PollResponsesMatrixCard(
+            optionDates: poll.holds.map(\.startDate),
+            bestOptionIndex: poll.holds.firstIndex { $0.id == poll.bestHoldID },
+            rows: poll.respondents.map { respondent in
+                PollResponseMatrixRow(
+                    id: respondent.id.uuidString,
+                    name: respondent.name,
+                    answers: poll.holds.map { respondent.answers[$0.id] }
+                )
+            },
+            totals: poll.holds.map { poll.count(of: .available, for: $0) },
+            isConfirmDisabled: isConfirming || isOfflineForRemote(poll)
+        ) { index in
+            guard !isConfirming, !isOfflineForRemote(poll), poll.holds.indices.contains(index) else { return }
+            holdToConfirm = poll.holds[index]
+        }
+        .listRowInsets(EdgeInsets())
         .alert(
             String(localized: "Alert.Confirm.Title", table: "SchedulingPoll"),
             isPresented: Binding(get: { holdToConfirm != nil }, set: { if !$0 { holdToConfirm = nil } }),
@@ -76,49 +121,6 @@ struct EventDetailPollSection: View {
             Button(role: .cancel) {}
         } message: {
             Text(errorMessage ?? "")
-        }
-    }
-
-    @ViewBuilder
-    private func localPollSections(_ poll: SchedulingPoll) -> some View {
-        if let confirmed = poll.holds.first(where: { $0.id == poll.confirmedHoldID }) {
-            confirmedLocalSection(poll, confirmed: confirmed)
-        } else {
-            Section {
-                PollResponsesMatrixCard(
-                    optionDates: poll.holds.map(\.startDate),
-                    bestOptionIndex: poll.holds.firstIndex { $0.id == poll.bestHoldID },
-                    rows: poll.respondents.map { respondent in
-                        PollResponseMatrixRow(
-                            id: respondent.id.uuidString,
-                            name: respondent.name,
-                            answers: poll.holds.map { respondent.answers[$0.id] }
-                        )
-                    },
-                    totals: poll.holds.map { poll.count(of: .available, for: $0) },
-                    isConfirmDisabled: isConfirming || isOfflineForRemote(poll)
-                ) { index in
-                    guard !isConfirming, !isOfflineForRemote(poll), poll.holds.indices.contains(index) else { return }
-                    holdToConfirm = poll.holds[index]
-                }
-                .listRowInsets(EdgeInsets())
-
-                Button {
-                    isAddingResponse = true
-                } label: {
-                    Label(String(localized: "Action.AddResponse", table: "SchedulingPoll"), systemImage: "plus")
-                }
-                .disabled(isSubmittingResponse || isOfflineForRemote(poll))
-
-                ShareLink(item: PollShareText.options(for: poll)) {
-                    Label(
-                        String(localized: "Action.Share", table: "SchedulingPoll"),
-                        systemImage: "square.and.arrow.up"
-                    )
-                }
-            } header: {
-                Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
-            }
         }
     }
 
