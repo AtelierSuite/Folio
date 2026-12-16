@@ -40,7 +40,7 @@ struct TimelinePageHeaderView: View {
     var showsDayLabels = true
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
             ForEach(intervals, id: \.start) { day in
                 switch style {
                 case .stacked:

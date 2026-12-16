@@ -13,19 +13,11 @@ struct TimelineDayHeaderWeather: View {
     var body: some View {
         if let day = snapshot.day(startingAt: dayStart), let daily = day.daily {
             let hasGuide = ClothingAdvisor(calendar: calendar).guide(for: day) != nil
+            let humidity = showsHumidityAlerts ? snapshot.allDayHumidity[dayStart] : nil
             Button {
                 isShowingGuide = true
             } label: {
-                HStack(spacing: 2) {
-                    badge(daily)
-                    if showsHumidityAlerts, let alert = snapshot.allDayHumidity[dayStart] {
-                        HumidityIcon(alert: alert)
-                            .font(font)
-                            .foregroundStyle(alert.tint)
-                            .accessibilityLabel(alert.allDayLabel)
-                            .accessibilityIdentifier("AllDayHumidity")
-                    }
-                }
+                weatherLabel(daily: daily, humidity: humidity)
             }
             .buttonStyle(.plain)
             .disabled(!hasGuide)
@@ -36,6 +28,49 @@ struct TimelineDayHeaderWeather: View {
                     .presentationCompactAdaptation(.popover)
             }
         }
+    }
+
+    @ViewBuilder
+    private func weatherLabel(daily: DailyWeather, humidity: HumidityAlert?) -> some View {
+        if let alert = humidity {
+            if dropsTemperaturesToFit {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 2) {
+                        DailyWeatherBadge(daily: daily, font: font)
+                        humidityIcon(alert, font: font)
+                    }
+                    HStack(spacing: 2) {
+                        DailyWeatherBadge(daily: daily, font: font, showsTemperatures: false)
+                        humidityIcon(alert, font: .caption2)
+                    }
+                    HStack(spacing: 1) {
+                        DailyWeatherBadge(daily: daily, font: .caption, showsTemperatures: false)
+                        humidityIcon(alert, font: DailyWeatherBadge.compactFont)
+                    }
+                }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 2) {
+                        DailyWeatherBadge(daily: daily, font: font)
+                        humidityIcon(alert, font: font)
+                    }
+                    VStack(spacing: 1) {
+                        DailyWeatherBadge(daily: daily, font: font)
+                        humidityIcon(alert, font: font)
+                    }
+                }
+            }
+        } else {
+            badge(daily)
+        }
+    }
+
+    private func humidityIcon(_ alert: HumidityAlert, font: Font) -> some View {
+        HumidityIcon(alert: alert)
+            .font(font)
+            .foregroundStyle(alert.tint)
+            .accessibilityLabel(alert.allDayLabel)
+            .accessibilityIdentifier("AllDayHumidity")
     }
 
     @ViewBuilder
