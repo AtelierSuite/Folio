@@ -13,9 +13,8 @@ struct TimelineDayHeaderWeather: View {
     @State private var isShowingHumidity = false
 
     private static let fadeDuration = 0.5
-    private static let initialWeatherHold: Duration = .seconds(2)
-    private static let humidityHold: Duration = .seconds(3.5)
-    private static let weatherHold: Duration = .seconds(5.5)
+    private static let initialHold: Duration = .seconds(2.5)
+    private static let cycleStep: Duration = .seconds(3)
 
     var body: some View {
         if let day = snapshot.day(startingAt: dayStart), let daily = day.daily {
@@ -33,19 +32,12 @@ struct TimelineDayHeaderWeather: View {
             .task(id: humidity) {
                 isShowingHumidity = false
                 guard humidity != nil, !reduceMotion else { return }
-                var nextWeatherHold = Self.initialWeatherHold
+                try? await Task.sleep(for: Self.initialHold)
                 while !Task.isCancelled {
-                    try? await Task.sleep(for: nextWeatherHold)
-                    guard !Task.isCancelled else { break }
                     withAnimation(.easeInOut(duration: Self.fadeDuration)) {
-                        isShowingHumidity = true
+                        isShowingHumidity.toggle()
                     }
-                    try? await Task.sleep(for: Self.humidityHold)
-                    guard !Task.isCancelled else { break }
-                    withAnimation(.easeInOut(duration: Self.fadeDuration)) {
-                        isShowingHumidity = false
-                    }
-                    nextWeatherHold = Self.weatherHold
+                    try? await Task.sleep(for: Self.cycleStep)
                 }
             }
             .popover(isPresented: $isShowingGuide) {
