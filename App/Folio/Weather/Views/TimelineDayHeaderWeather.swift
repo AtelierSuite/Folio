@@ -4,6 +4,7 @@ import SwiftUI
 struct TimelineDayHeaderWeather: View {
     @Environment(\.weatherSnapshot) private var snapshot
     @Environment(\.calendar) private var calendar
+    @AppStorage(WeatherTimelineSettings.showsHumidityAlertsKey) private var showsHumidityAlerts = true
     let dayStart: Date
     var font: Font = DailyWeatherBadge.compactFont
     var dropsTemperaturesToFit = false
@@ -15,7 +16,16 @@ struct TimelineDayHeaderWeather: View {
             Button {
                 isShowingGuide = true
             } label: {
-                badge(daily)
+                HStack(spacing: 2) {
+                    badge(daily)
+                    if showsHumidityAlerts, let alert = snapshot.allDayHumidity[dayStart] {
+                        HumidityIcon(alert: alert)
+                            .font(font)
+                            .foregroundStyle(alert.tint)
+                            .accessibilityLabel(alert.allDayLabel)
+                            .accessibilityIdentifier("AllDayHumidity")
+                    }
+                }
             }
             .buttonStyle(.plain)
             .disabled(!hasGuide)
