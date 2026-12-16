@@ -16,7 +16,12 @@ struct HumidityIcon: View {
     let alert: HumidityAlert
 
     var body: some View {
-        Image(systemName: alert == .high ? "drop.fill" : "drop")
-            .accessibilityHidden(true)
+        HStack(spacing: -1) {
+            Image(systemName: alert == .high ? "drop.fill" : "drop")
+            Image(systemName: alert == .high ? "arrow.up" : "arrow.down")
+                .imageScale(.small)
+                .fontWeight(.semibold)
+        }
+        .accessibilityHidden(true)
     }
 }
