@@ -8,13 +8,15 @@ struct DailyWeatherBadge: View {
     var axis: Axis = .horizontal
     var font = compactFont
     var showsTemperatures = true
+    var humidityAlert: HumidityAlert?
+    var showsHumidityIcon = false
 
     var body: some View {
         let layout = axis == .horizontal
             ? AnyLayout(HStackLayout(spacing: 2))
             : AnyLayout(VStackLayout(alignment: .trailing, spacing: 0))
         layout {
-            WeatherSymbolImage(daily.symbolName)
+            symbol
             if showsTemperatures {
                 Text(WeatherFormatting.highLow(daily))
                     .monospacedDigit()
@@ -25,6 +27,27 @@ struct DailyWeatherBadge: View {
         }
         .font(font)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(WeatherFormatting.accessibilityLabel(daily))
+        .accessibilityLabel(accessibilityLabel)
+    }
+
+    @ViewBuilder
+    private var symbol: some View {
+        if let alert = humidityAlert {
+            ZStack {
+                WeatherSymbolImage(daily.symbolName)
+                    .opacity(showsHumidityIcon ? 0 : 1)
+                HumidityIcon(alert: alert)
+                    .foregroundStyle(alert.tint)
+                    .opacity(showsHumidityIcon ? 1 : 0)
+            }
+        } else {
+            WeatherSymbolImage(daily.symbolName)
+        }
+    }
+
+    private var accessibilityLabel: String {
+        let weather = WeatherFormatting.accessibilityLabel(daily)
+        guard let alert = humidityAlert else { return weather }
+        return "\(weather), \(alert.allDayLabel)"
     }
 }

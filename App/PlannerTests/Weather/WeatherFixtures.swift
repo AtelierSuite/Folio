@@ -35,6 +35,7 @@ final class CountingWeatherProvider: WeatherProvider, @unchecked Sendable {
     private let lock = NSLock()
     private var recordedRequests: [DateInterval] = []
     var precipitationChance = 0.0
+    var humidity: Double?
     var fails = false
 
     var requests: [DateInterval] {
@@ -46,9 +47,9 @@ final class CountingWeatherProvider: WeatherProvider, @unchecked Sendable {
         in interval: DateInterval,
         detail: WeatherDetail
     ) async throws -> WeatherForecast {
-        let (chance, shouldFail) = lock.withLock {
+        let (chance, relativeHumidity, shouldFail) = lock.withLock {
             recordedRequests.append(interval)
-            return (precipitationChance, fails)
+            return (precipitationChance, humidity, fails)
         }
         if shouldFail { throw URLError(.notConnectedToInternet) }
         var daily: [DailyWeather] = []
@@ -64,7 +65,8 @@ final class CountingWeatherProvider: WeatherProvider, @unchecked Sendable {
                 hourly += (0..<24).map { hour in
                     HourlyWeather(
                         date: dayStart.addingTimeInterval(Double(hour) * 3600), symbolName: "sun.max",
-                        temperatureCelsius: 15, precipitationChance: chance, isDaylight: hour >= 6 && hour < 18
+                        temperatureCelsius: 15, precipitationChance: chance, isDaylight: hour >= 6 && hour < 18,
+                        humidity: relativeHumidity
                     )
                 }
             }

@@ -8,6 +8,7 @@ struct CalendarTimelineOverlays {
     var shadesNight = true
     var showsHourlyForecast = true
     var showsRainAlerts = true
+    var showsHumidityAlerts = true
     var showsEnergyLevel = false
     var energyLevelBleedsUnderEvents = true
 
@@ -36,7 +37,10 @@ struct CalendarTimelineOverlays {
         guard capabilities.supports(.weather), weather.hasWeather else { return [] }
         let night: [TimelineLayer] = shadesNight ? [.weatherNight(weather)] : []
         let band: [TimelineLayer] = showsHourlyForecast ? [.weatherBand(weather)] : []
-        let rain: [TimelineLayer] = showsRainAlerts ? [.rainHighlights(weather.rainHighlights)] : []
-        return night + band + rain
+        guard showsRainAlerts || showsHumidityAlerts else { return night + band }
+        let alerts = TimelineLayer.weatherHighlights(
+            weather.eventHighlights, showsRain: showsRainAlerts, showsHumidity: showsHumidityAlerts
+        )
+        return night + band + [alerts]
     }
 }

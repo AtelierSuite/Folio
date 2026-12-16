@@ -12,6 +12,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
     @AppStorage(WeatherTimelineSettings.shadesNightKey) var shadesNight = true
     @AppStorage(WeatherTimelineSettings.showsHourlyForecastKey) var showsHourlyForecast = true
     @AppStorage(WeatherTimelineSettings.showsRainAlertsKey) var showsRainAlerts = true
+    @AppStorage(WeatherTimelineSettings.showsHumidityAlertsKey) var showsHumidityAlerts = true
     @AppStorage(EnergyLevelSettings.isShownKey) var showsEnergyLevel = false
     @AppStorage(EnergyLevelSettings.bleedsUnderEventsKey) var energyLevelBleedsUnderEvents = true
     @AppStorage(SecondaryTimeZoneSettings.isEnabledKey, store: AppGroup.userDefaults)
@@ -95,6 +96,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
                     shadesNight: shadesNight,
                     showsHourlyForecast: showsHourlyForecast,
                     showsRainAlerts: showsRainAlerts,
+                    showsHumidityAlerts: showsHumidityAlerts,
                     showsEnergyLevel: showsEnergyLevel,
                     energyLevelBleedsUnderEvents: energyLevelBleedsUnderEvents
                 ).layers(for: strip.days)

@@ -7,6 +7,7 @@ struct WeatherSettingsSection: View {
     @AppStorage(WeatherTimelineSettings.shadesNightKey) private var shadesNight = true
     @AppStorage(WeatherTimelineSettings.showsHourlyForecastKey) private var showsHourlyForecast = true
     @AppStorage(WeatherTimelineSettings.showsRainAlertsKey) private var showsRainAlerts = true
+    @AppStorage(WeatherTimelineSettings.showsHumidityAlertsKey) private var showsHumidityAlerts = true
     @State private var isChoosingLocation = false
 
     var body: some View {
@@ -53,6 +54,8 @@ struct WeatherSettingsSection: View {
                     .accessibilityIdentifier("WeatherHourlyForecastToggle")
                 Toggle(String(localized: "Settings.ShowRainAlerts", table: "Weather"), isOn: $showsRainAlerts)
                     .accessibilityIdentifier("WeatherRainAlertsToggle")
+                Toggle(String(localized: "Settings.ShowHumidityAlerts", table: "Weather"), isOn: $showsHumidityAlerts)
+                    .accessibilityIdentifier("WeatherHumidityAlertsToggle")
             } footer: {
                 WeatherSettingsFooter()
             }

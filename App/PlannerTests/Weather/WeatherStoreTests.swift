@@ -65,6 +65,26 @@ struct WeatherStoreTests {
         #expect(await store.homeCoordinate() == WeatherFixtures.tokyo)
     }
 
+    @Test func allDayDryAirOnlyReplacesBadgesAtTheHeaderLocation() async throws {
+        let provider = CountingWeatherProvider()
+        provider.humidity = 0.25
+        let directory = try TemporaryDirectory()
+        let store = try makeStore(provider: provider, directory: directory)
+        store.choose(WeatherPlace(name: "Tokyo", coordinate: WeatherFixtures.tokyo))
+        let start = Fixtures.date(2026, 10, 29, hour: 15)
+        let day = Fixtures.date(2026, 10, 29)
+        let nearby = WeatherFixtures.event(local: "nearby", start: start, coordinate: WeatherFixtures.tokyo)
+        let other = WeatherFixtures.event(local: "other", start: start, coordinate: WeatherFixtures.shibuya)
+        let snapshot = await store.snapshot(
+            for: WeatherFixtures.days(from: day, count: 1),
+            calendar: Fixtures.calendar, events: [nearby, other], detail: .dailyAndHourly
+        )
+        #expect(snapshot.allDayHumidity[day] == .low)
+        #expect(snapshot.eventHighlights.map(\.eventID) == [other.id])
+        #expect(snapshot.eventHighlights.first?.humidity == 0.25)
+        #expect(provider.requests.count == 2)
+    }
+
     @Test func rainyEventsAreHighlighted() async throws {
         let provider = CountingWeatherProvider()
         provider.precipitationChance = 0.7
@@ -79,7 +99,7 @@ struct WeatherStoreTests {
             calendar: Fixtures.calendar, events: [walk], detail: .dailyAndHourly
         )
         #expect(snapshot.hasWeather)
-        #expect(snapshot.rainHighlights.map(\.eventID) == [walk.id])
+        #expect(snapshot.eventHighlights.filter { $0.precipitationChance != nil }.map(\.eventID) == [walk.id])
         #expect(snapshot.attribution == .placeholder)
         #expect(provider.requests.count == 2)
     }

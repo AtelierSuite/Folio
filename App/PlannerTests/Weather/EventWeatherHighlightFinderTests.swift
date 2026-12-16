@@ -2,7 +2,9 @@ import Foundation
 import Testing
 @testable import Planner
 
-struct RainHighlightFinderTests {
+struct EventWeatherHighlightFinderTests {
+    private let finder = EventWeatherHighlightFinder()
+
     private func hour(chance: Double, at date: Date) -> HourlyWeather {
         HourlyWeather(
             date: date, symbolName: "cloud.rain", temperatureCelsius: 15,
@@ -15,7 +17,7 @@ struct RainHighlightFinderTests {
         let event = WeatherFixtures.event(
             local: "walk", start: start, coordinate: WeatherFixtures.shibuya, location: "Shibuya\nTokyo, Japan"
         )
-        let highlights = RainHighlightFinder().highlights(for: [event]) { _, date in hour(chance: 0.7, at: date) }
+        let highlights = finder.highlights(for: [event]) { _, date in hour(chance: 0.7, at: date) }
         #expect(highlights.map(\.precipitationChance) == [0.7])
         #expect(highlights.first?.placeName == "Shibuya")
         #expect(highlights.first?.eventID == event.id)
@@ -25,7 +27,7 @@ struct RainHighlightFinderTests {
         let event = WeatherFixtures.event(
             local: "walk", start: Fixtures.date(2026, 10, 29, hour: 15), coordinate: WeatherFixtures.shibuya
         )
-        let highlights = RainHighlightFinder().highlights(for: [event]) { _, date in hour(chance: 0.2, at: date) }
+        let highlights = finder.highlights(for: [event]) { _, date in hour(chance: 0.2, at: date) }
         #expect(highlights.isEmpty)
     }
 
@@ -35,7 +37,7 @@ struct RainHighlightFinderTests {
             WeatherFixtures.event(local: "noPlace", start: start, coordinate: nil, location: "Somewhere"),
             WeatherFixtures.event(local: "allDay", start: start, coordinate: WeatherFixtures.shibuya, isAllDay: true)
         ]
-        let highlights = RainHighlightFinder().highlights(for: events) { _, date in hour(chance: 0.9, at: date) }
+        let highlights = finder.highlights(for: events) { _, date in hour(chance: 0.9, at: date) }
         #expect(highlights.isEmpty)
     }
 
