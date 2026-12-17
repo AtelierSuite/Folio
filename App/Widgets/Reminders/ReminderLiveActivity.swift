@@ -51,25 +51,20 @@ private struct ReminderActivityRows: View {
                     .disabled(entry.isReadOnly)
                     .accessibilityLabel(String(localized: "Reminder.MarkCompleted", table: "Widgets"))
                     .accessibilityValue(Text(verbatim: entry.title))
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(verbatim: entry.title)
-                            .font(.subheadline.weight(.medium))
-                            .lineLimit(entries.count == 1 ? 2 : 1)
-                            .truncationMode(.tail)
-                        HStack {
-                            Text(entry.due, style: .time)
-                            if overflow > 0, entry.id == entries.last?.id {
-                                Spacer()
-                                Text(verbatim: "+\(overflow)")
-                                    .fontWeight(.semibold)
-                                    .padding(.trailing, rowLimit == 2 ? 16 : 0)
-                            }
-                        }
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                    Text(verbatim: entry.title)
+                        .font(.subheadline.weight(.medium))
+                        .lineLimit(entries.count == 1 ? 2 : 1)
+                        .truncationMode(.tail)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if overflow > 0, entry.id == entries.last?.id {
+                        Text(verbatim: "+\(overflow)")
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .fixedSize()
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(.primary.opacity(0.14), in: Capsule())
+                            .padding(.trailing, rowLimit == 2 ? 6 : 0)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
