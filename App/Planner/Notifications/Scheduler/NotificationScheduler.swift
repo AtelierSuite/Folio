@@ -36,6 +36,7 @@ public final class NotificationScheduler {
     @ObservationIgnored var changeObservation: Task<Void, Never>?
     @ObservationIgnored var debouncedReplan: Task<Void, Never>?
     @ObservationIgnored var periodicReplanning: Task<Void, Never>?
+    @ObservationIgnored public var reconcileReminderActivities: (@MainActor ([ReminderItem]) async -> Void)?
     @ObservationIgnored public var didReplan: (@MainActor () async -> Void)?
     @ObservationIgnored var eventImages: (@MainActor ([CalendarEvent]) async -> [CalendarItemReference: URL])?
 
@@ -129,9 +130,9 @@ public final class NotificationScheduler {
         let now = clock()
         await dismissEndedNotifications(at: now)
         await dismissCompletedReminderNotifications()
-        let plan = isEnabled && authorization.allowsScheduling
+        let (plan, reminders) = isEnabled && authorization.allowsScheduling
             ? await plan(after: now, budget: budget)
-            : .empty
+            : (NotificationPlan.empty, [])
         let alarms = await replanAlarms(plan.alarms, liveSources: plan.liveAlarmSources)
         let notifications = plan.notifications(adding: alarms.fallbacks, budget: budget)
         let diff = NotificationPlanDiff(planned: notifications, pendingIdentifiers: pendingIdentifiers)
@@ -150,10 +151,11 @@ public final class NotificationScheduler {
             nextFireDate: plan.nextFireDate
         )
         guard !Task.isCancelled else { return }
+        await reconcileReminderActivities?(reminders)
         await didReplan?()
     }
 
-    private func plan(after now: Date, budget: Int) async -> NotificationPlan {
+    private func plan(after now: Date, budget: Int) async -> (NotificationPlan, [ReminderItem]) {
         let hiddenCalendars = visibilityStorage.hiddenCalendarIdentifiers
         let hiddenInvitations = visibilityStorage.hiddenInvitationIdentifiers
         let events = includesEvents
@@ -174,13 +176,15 @@ public final class NotificationScheduler {
         if needsSoundInstallation {
             planner.soundResolver = { _ in .system }
         }
-        return planner.plan(
+        let visibleReminders = reminders.filter { !hiddenCalendars.contains($0.listIdentifier) }
+        let plan = planner.plan(
             events: visibleEvents,
-            reminders: reminders.filter { !hiddenCalendars.contains($0.listIdentifier) },
+            reminders: visibleReminders,
             after: now,
             budget: budget,
             alarmBudget: alarmAuthorization.allowsScheduling ? NotificationPlanner.alarmLimit : nil,
             eventImages: images
         )
+        return (plan, visibleReminders)
     }
 }
