@@ -17,7 +17,7 @@ struct ReminderLiveActivity: Widget {
             let group = context.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
-                    ReminderActivityRows(group: group)
+                    ReminderActivityRows(group: group, rowLimit: 2)
                 }
             } compactLeading: {
                 Image(systemName: "checklist")
@@ -33,10 +33,13 @@ struct ReminderLiveActivity: Widget {
 
 private struct ReminderActivityRows: View {
     let group: ReminderActivityPlan.Group
+    var rowLimit = 3
 
     var body: some View {
+        let entries = group.entries.prefix(rowLimit)
+        let overflow = group.overflow + group.entries.count - entries.count
         VStack(spacing: 8) {
-            ForEach(group.entries) { entry in
+            ForEach(entries) { entry in
                 HStack(spacing: 10) {
                     Button(intent: CompleteActivityReminderIntent(identifier: entry.id)) {
                         Image(systemName: "circle")
@@ -51,14 +54,15 @@ private struct ReminderActivityRows: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: entry.title)
                             .font(.subheadline.weight(.medium))
-                            .lineLimit(group.entries.count == 1 ? 2 : 1)
+                            .lineLimit(entries.count == 1 ? 2 : 1)
                             .truncationMode(.tail)
                         HStack {
                             Text(entry.due, style: .time)
-                            if group.overflow > 0, entry.id == group.entries.last?.id {
+                            if overflow > 0, entry.id == entries.last?.id {
                                 Spacer()
-                                Text(verbatim: "+\(group.overflow)")
+                                Text(verbatim: "+\(overflow)")
                                     .fontWeight(.semibold)
+                                    .padding(.trailing, rowLimit == 2 ? 16 : 0)
                             }
                         }
                         .font(.caption.monospacedDigit())
@@ -69,7 +73,7 @@ private struct ReminderActivityRows: View {
                 }
             }
         }
-        .dynamicTypeSize(...(group.entries.count == 3 ? DynamicTypeSize.xLarge : .xxLarge))
+        .dynamicTypeSize(...(entries.count == 3 ? DynamicTypeSize.xLarge : .xxLarge))
     }
 }
 #endif
