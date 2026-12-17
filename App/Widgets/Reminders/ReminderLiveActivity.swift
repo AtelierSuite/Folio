@@ -10,6 +10,7 @@ struct ReminderLiveActivity: Widget {
         ActivityConfiguration(for: ReminderActivityAttributes.self) { context in
             ReminderActivityRows(group: context.state)
                 .padding()
+                .activityBackgroundTint(.clear)
                 .widgetURL(CalendarDeepLink.url(forDay: context.state.start))
         } dynamicIsland: { context in
             let group = context.state
