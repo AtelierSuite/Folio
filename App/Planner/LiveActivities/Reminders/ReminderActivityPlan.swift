@@ -9,6 +9,18 @@ public struct ReminderActivityPlan: Sendable {
         public let title: String
         public let due: Date
         public let isReadOnly: Bool
+
+        static func displayTitle(_ title: String) -> String {
+            let line = title.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            // ActivityKit limits payload bytes, and a single emoji can contain many scalars.
+            guard line.utf8.count > 360 else { return line }
+            var prefix = ""
+            for character in line {
+                guard prefix.utf8.count + character.utf8.count <= 357 else { break }
+                prefix.append(character)
+            }
+            return prefix + "…"
+        }
     }
 
     public struct Group: Codable, Hashable, Sendable {
@@ -30,7 +42,7 @@ public struct ReminderActivityPlan: Sendable {
             guard !reminder.isCompleted, reminder.hasDueTime, let due = reminder.dueDate,
                   reminder.alarms.contains(where: { $0.fireDate(dueDate: due) == due }) else { return nil }
             return Entry(
-                id: reminder.id, title: String(reminder.title.prefix(90)), due: due, isReadOnly: reminder.isReadOnly
+                id: reminder.id, title: Entry.displayTitle(reminder.title), due: due, isReadOnly: reminder.isReadOnly
             )
         }.sorted { ($0.due, $0.id) < ($1.due, $1.id) }
 

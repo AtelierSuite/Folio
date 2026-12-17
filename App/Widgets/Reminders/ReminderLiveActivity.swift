@@ -9,7 +9,8 @@ struct ReminderLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ReminderActivityAttributes.self) { context in
             ReminderActivityRows(group: context.state)
-                .padding()
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
                 .activityBackgroundTint(.clear)
                 .widgetURL(CalendarDeepLink.url(forDay: context.state.start))
         } dynamicIsland: { context in
@@ -41,6 +42,7 @@ private struct ReminderActivityRows: View {
                         Image(systemName: "circle")
                             .font(.title2)
                             .frame(width: 32, height: 32)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .disabled(entry.isReadOnly)
@@ -49,19 +51,24 @@ private struct ReminderActivityRows: View {
                     Text(verbatim: entry.title)
                         .font(.subheadline.weight(.medium))
                         .lineLimit(1)
-                    Spacer(minLength: 0)
+                        .truncationMode(.tail)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     Text(entry.due, style: .time)
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
-                        .fixedSize()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .layoutPriority(1)
                 }
             }
             if group.overflow > 0 {
                 Text(verbatim: "+\(group.overflow)")
                     .font(.caption)
+                    .lineLimit(1)
                     .foregroundStyle(.secondary)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
 #endif

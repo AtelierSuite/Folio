@@ -35,6 +35,26 @@ struct ReminderActivityPlanTests {
         #expect(ReminderActivityPlan(reminders: [], now: now, activeStarts: [start]).groups.isEmpty)
     }
 
+    @Test func singleLineTitlesPreserveGraphemesAndFitActivityPayload() throws {
+        let title = "  Buy\ncoffee\tbeans  "
+        #expect(ReminderActivityPlan.Entry.displayTitle(title) == "Buy coffee beans")
+        let family = "👩‍👩‍👧‍👦"
+        let longTitle = String(repeating: family, count: 100)
+        let reminders = (1...4).map { index in
+            NotificationFixtures.reminder("id-\(index)", due: reminder(index).dueDate, title: longTitle)
+        }
+        let plan = ReminderActivityPlan(reminders: reminders, now: now, activeStarts: [])
+        let group = try #require(plan.groups.first)
+        #expect(group.entries.count == 3)
+        #expect(group.overflow == 1)
+        for entry in group.entries {
+            #expect(entry.title.utf8.count <= 360)
+            #expect(entry.title.hasSuffix(family + "…"))
+        }
+        let payload = try JSONEncoder().encode(group)
+        #expect(payload.count < 4096)
+    }
+
     @Test func boundsPresentationAndReservesCountdownCapacity() {
         let reminders = [1, 2, 3, 4, 5, 30, 60, 90, 120].map(reminder)
         let plan = ReminderActivityPlan(reminders: reminders, now: now, activeStarts: [])
