@@ -17,7 +17,7 @@ struct ReminderLiveActivity: Widget {
             let group = context.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
-                    ReminderActivityRows(group: group, rowLimit: 2)
+                    ReminderActivityRows(group: group, isDynamicIsland: true)
                 }
             } compactLeading: {
                 Image(systemName: "checklist")
@@ -33,18 +33,18 @@ struct ReminderLiveActivity: Widget {
 
 private struct ReminderActivityRows: View {
     let group: ReminderActivityPlan.Group
-    var rowLimit = 3
+    var isDynamicIsland = false
 
     var body: some View {
-        let entries = group.entries.prefix(rowLimit)
-        let overflow = group.overflow + group.entries.count - entries.count
-        VStack(spacing: 8) {
+        let entries = group.entries
+        let compactRows = isDynamicIsland && entries.count == 3
+        VStack(spacing: compactRows ? 0 : 8) {
             ForEach(entries) { entry in
                 HStack(spacing: 10) {
                     Button(intent: CompleteActivityReminderIntent(identifier: entry.id)) {
                         Image(systemName: "circle")
                             .font(.title2)
-                            .frame(width: 32, height: 36)
+                            .frame(width: 32, height: compactRows ? 34 : 36)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -56,14 +56,14 @@ private struct ReminderActivityRows: View {
                         .lineLimit(entries.count == 1 ? 2 : 1)
                         .truncationMode(.tail)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    if overflow > 0, entry.id == entries.last?.id {
-                        Text(verbatim: "+\(overflow)")
+                    if group.overflow > 0, entry.id == entries.last?.id {
+                        Text(verbatim: "+\(group.overflow)")
                             .font(.caption.weight(.semibold).monospacedDigit())
                             .fixedSize()
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
                             .background(.primary.opacity(0.14), in: Capsule())
-                            .padding(.trailing, rowLimit == 2 ? 6 : 0)
+                            .padding(.trailing, isDynamicIsland ? 10 : 0)
                     }
                 }
             }
