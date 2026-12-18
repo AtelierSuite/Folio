@@ -10,11 +10,11 @@ struct TimelineAllDayStripView: View {
     let metrics: TimelineMetrics
     let isScrolling: Bool
     var onSelectEntry: ((TimelineEntry) -> Void)?
-    @State private var settledLaneCount: Int?
+    @State private var settledLanes: [Int]?
 
     var body: some View {
-        let laneCount = isScrolling ? (settledLaneCount ?? laneCountOnScreen) : laneCountOnScreen
-        let visibleLaneCount = settledLaneCount ?? laneCount
+        let lanesOnScreen = lanesOnScreen
+        let visibleLaneCount = (settledLanes ?? lanesOnScreen).count
         let isHidden = visibleLaneCount == 0
         HStack(alignment: .top, spacing: 0) {
             if !isHidden {
@@ -24,10 +24,12 @@ struct TimelineAllDayStripView: View {
                     .frame(width: gutterWidth - 6, height: metrics.allDayLaneHeight, alignment: .trailing)
                     .padding(.trailing, 6)
                 ScrollView(.vertical) {
-                    TimelinePagedRow(frames: frames, pages: pages, scrolledPage: scrolledPage) { page in
+                    TimelinePagedSpan(frames: frames, pages: pages, scrolledPage: scrolledPage) { dayRange in
+                        let lanes = shownLanes(in: dayRange, lanesOnScreen: lanesOnScreen)
                         TimelineAllDayPageView(
-                            layout: pages.dayRange(of: page).map(layout.page) ?? layout.page(0..<0),
-                            laneCount: max(laneCount, 1),
+                            placements: layout.allDayPlacements(in: dayRange, lanes: lanes),
+                            dayCount: dayRange.count,
+                            laneCount: max(lanes.count, 1),
                             laneHeight: metrics.allDayLaneHeight,
                             onSelectEntry: onSelectEntry
                         )
@@ -39,37 +41,45 @@ struct TimelineAllDayStripView: View {
         .frame(height: min(CGFloat(visibleLaneCount), metrics.maximumVisibleAllDayLanes) * metrics.allDayLaneHeight)
         .clipped()
         .padding(.vertical, isHidden ? 0 : 2)
-        .onChange(of: laneCount, initial: true) { settleLaneCount(laneCount) }
-        .onChange(of: isScrolling) { settleLaneCount(laneCount) }
+        .onChange(of: lanesOnScreen, initial: true) { settleLanes(lanesOnScreen) }
+        .onChange(of: isScrolling) { settleLanes(lanesOnScreen) }
     }
 
-    /// The strip only resizes once a scroll comes to rest, so it doesn't jump as pages pass by.
-    private func settleLaneCount(_ laneCount: Int) {
-        guard !isScrolling, settledLaneCount != laneCount else { return }
-        if settledLaneCount == nil {
-            settledLaneCount = laneCount
+    /// The strip only resizes and closes up empty lanes once a scroll comes to rest, so it doesn't
+    /// jump as pages pass by.
+    private func settleLanes(_ lanes: [Int]) {
+        guard !isScrolling, settledLanes != lanes else { return }
+        if settledLanes == nil {
+            settledLanes = lanes
         } else {
-            withAnimation(.snappy) { settledLaneCount = laneCount }
+            withAnimation(.snappy) { settledLanes = lanes }
         }
     }
 
-    /// Lanes are counted over the days on screen, so the strip only grows for what can be seen.
-    private var laneCountOnScreen: Int {
-        guard let scrolledPage, let range = pages.dayRange(of: scrolledPage) else { return layout.allDayLaneCount }
-        return layout.allDayLaneCount(in: range.lowerBound..<(range.lowerBound + pages.columnsOnScreen))
+    /// Only the lanes used on the days on screen are kept, so the strip only grows for what can be seen.
+    private var lanesOnScreen: [Int] {
+        guard let scrolledPage, let range = pages.dayRange(of: scrolledPage) else {
+            return Array(0..<layout.allDayLaneCount)
+        }
+        return layout.allDayLanes(in: range.lowerBound..<(range.lowerBound + pages.columnsOnScreen))
+    }
+
+    private func shownLanes(in dayRange: Range<Int>, lanesOnScreen: [Int]) -> [Int] {
+        Set(settledLanes ?? lanesOnScreen).union(layout.allDayLanes(in: dayRange)).sorted()
     }
 }
 
 struct TimelineAllDayPageView: View {
     @Environment(TimelineDragController.self) private var drag: TimelineDragController?
-    let layout: TimelineLayout
+    let placements: [TimelineAllDayPlacement]
+    let dayCount: Int
     let laneCount: Int
     let laneHeight: CGFloat
     var onSelectEntry: ((TimelineEntry) -> Void)?
 
     var body: some View {
-        TimelineAllDayLayout(dayCount: layout.days.count, laneCount: laneCount, laneHeight: laneHeight) {
-            ForEach(layout.allDayPlacements) { placement in
+        TimelineAllDayLayout(dayCount: dayCount, laneCount: laneCount, laneHeight: laneHeight) {
+            ForEach(placements) { placement in
                 Group {
                     if placement.entry.kind == .reminder {
                         TimelineAllDayReminderCardView(placement: placement, onSelect: onSelectEntry)

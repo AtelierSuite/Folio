@@ -11,7 +11,7 @@ extension MonthDayBuckets {
         return lhs.id < rhs.id
     }
 
-    private static func rank(of item: MonthDayItem) -> Int {
+    static func rank(of item: MonthDayItem) -> Int {
         if item.entry.isBirthday { return -1 }
         return switch (item.isSpanning, item.entry.kind) {
         case (true, .event): 0

@@ -17,13 +17,20 @@ struct CalendarMonthDayCellView: View {
                 CalendarMonthWeatherSlot(date: day.date)
             }
             .allowsHitTesting(false)
-            CalendarMonthDayItemsView(items: items, day: day.date)
+            Color.clear
+                .anchorPreference(key: CalendarMonthItemAreasKey.self, value: .bounds) { [day.date: $0] }
         }
-        .padding(.horizontal, 2)
+        .padding(.horizontal, CalendarMonthItemAreas.cellInset)
         .padding(.vertical, 3)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(isSelected ? Color.accentColor.opacity(0.08) : Color.clear)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel { label in
+            label
+            ForEach(items) { item in
+                Text(item.entry.title)
+            }
+        }
         .accessibilityAddTraits(.isButton)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("MonthDay.\(day.identifierDate)")

@@ -29,16 +29,7 @@ struct CalendarMonthWeekRowView: View {
                         Rectangle().stroke(Color.accentColor, lineWidth: 2)
                     }
                 }
-                .calendarMonthDropDestination(isTargeted: Binding(
-                    get: { targetedDay == day.date },
-                    set: { isTargeted in
-                        if isTargeted {
-                            targetedDay = day.date
-                        } else if targetedDay == day.date {
-                            targetedDay = nil
-                        }
-                    }
-                )) { payload, frame in
+                .calendarMonthDropDestination(isTargeted: dropTarget(day)) { payload, frame in
                     onDrop(payload, day, frame)
                 }
                 .calendarMonthDayTaps(day) {
@@ -52,5 +43,31 @@ struct CalendarMonthWeekRowView: View {
                 }
             }
         }
+        .overlayPreferenceValue(CalendarMonthItemAreasKey.self) { anchors in
+            GeometryReader { proxy in
+                if let areas = CalendarMonthItemAreas(days: week.days, anchors: anchors, proxy: proxy) {
+                    CalendarMonthWeekItemsView(
+                        layout: MonthWeekLayout(week: week, buckets: buckets),
+                        days: week.days,
+                        areas: areas,
+                        dropTarget: dropTarget,
+                        onDrop: onDrop
+                    )
+                }
+            }
+        }
+    }
+
+    private func dropTarget(_ day: MonthDay) -> Binding<Bool> {
+        Binding(
+            get: { targetedDay == day.date },
+            set: { isTargeted in
+                if isTargeted {
+                    targetedDay = day.date
+                } else if targetedDay == day.date {
+                    targetedDay = nil
+                }
+            }
+        )
     }
 }

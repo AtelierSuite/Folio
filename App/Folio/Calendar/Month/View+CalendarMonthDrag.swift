@@ -12,6 +12,18 @@ extension View {
         }
     }
 
+    /// For a handle that draws nothing itself, so the drag shows `preview` instead.
+    @ViewBuilder
+    func calendarMonthDraggable(
+        _ entry: TimelineEntry, from day: Date, @ViewBuilder preview: () -> some View
+    ) -> some View {
+        if entry.isReadOnly {
+            self
+        } else {
+            draggable(CalendarItemDragPayload(entryIdentifier: entry.id, sourceDay: day).string, preview: preview)
+        }
+    }
+
     /// `onDrop` gets the day's frame in global coordinates, to ask about the drop from there.
     func calendarMonthDropDestination(
         isTargeted: Binding<Bool>,

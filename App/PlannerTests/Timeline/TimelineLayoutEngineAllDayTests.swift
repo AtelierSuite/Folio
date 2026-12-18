@@ -9,6 +9,43 @@ struct TimelineLayoutEngineAllDayTests {
         Support.entry(id, from: start, to: end, isAllDay: true)
     }
 
+    @Test func longEventCompactsOnlyWhenEnabledAndKeepsItsTimes() throws {
+        var engine = Support.engine(startingOn: Support.date(2026, 10, 26), count: 3)
+        let event = Support.entry("trip", from: Support.date(2026, 10, 26, 21), to: Support.date(2026, 10, 27, 21))
+        let normal = engine.layout([event])
+        #expect(normal.allDayPlacements.isEmpty)
+        #expect(normal.timedPlacements.count == 2)
+
+        engine.compactsMultiDayEvents = true
+        let compact = engine.layout([event])
+        #expect(compact.timedPlacements.isEmpty)
+        let placement = try #require(compact.allDayPlacements.first)
+        #expect(placement.entry == event)
+        #expect(placement.dayCount == 2)
+    }
+
+    @Test func compactionLeavesEventsShorterThanADayInTheGrid() {
+        var engine = Support.engine(startingOn: Support.date(2026, 10, 26), count: 3)
+        engine.compactsMultiDayEvents = true
+        let layout = engine.layout([
+            Support.entry("nightShift", from: Support.date(2026, 10, 26, 22), to: Support.date(2026, 10, 27, 7)),
+            Support.entry("almostADay", from: Support.date(2026, 10, 26, 9), to: Support.date(2026, 10, 27, 8, 59))
+        ])
+        #expect(layout.allDayPlacements.isEmpty)
+        #expect(Set(layout.timedPlacements.map { $0.entry.id }) == ["nightShift", "almostADay"])
+    }
+
+    @Test func compactionMeasuresADayByTheCalendarOverDaylightSaving() {
+        var engine = Support.engine(startingOn: Support.date(2026, 10, 31), count: 3)
+        engine.compactsMultiDayEvents = true
+        let layout = engine.layout([
+            Support.entry("fullDay", from: Support.date(2026, 11, 1, 1), to: Support.date(2026, 11, 2, 1)),
+            Support.entry("twentyFourHours", from: Support.date(2026, 10, 31, 23), to: Support.date(2026, 11, 1, 22))
+        ])
+        #expect(layout.allDayPlacements.map { $0.entry.id } == ["fullDay"])
+        #expect(Set(layout.timedPlacements.map { $0.entry.id }) == ["twentyFourHours"])
+    }
+
     @Test func multiDayEntrySpansItsDays() {
         let engine = Support.engine(startingOn: Support.date(2026, 10, 26), count: 7)
         let layout = engine.layout([

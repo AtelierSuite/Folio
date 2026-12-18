@@ -97,6 +97,7 @@ enum SyncedSettingsKeys {
     ]
 
     private static let appKeys = [
+        TimelineSettings.compactsMultiDayEventsKey,
         TimelineSettings.compressesTextKey,
         MonthSettings.showsWeekNumbersKey,
         DragSettings.snapMinutesKey,
