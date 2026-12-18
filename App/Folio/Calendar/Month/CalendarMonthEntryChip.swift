@@ -2,14 +2,14 @@ import Planner
 import SwiftUI
 
 struct CalendarMonthEntryChip: View {
-    let item: MonthDayItem
+    let entry: TimelineEntry
 
     var body: some View {
         Group {
-            if item.entry.kind == .reminder {
-                CalendarMonthReminderChip(entry: item.entry)
+            if entry.kind == .reminder {
+                CalendarMonthReminderChip(entry: entry)
             } else {
-                CalendarMonthEventChip(item: item)
+                CalendarMonthEventChip(entry: entry)
             }
         }
         .accessibilityElement(children: .combine)
