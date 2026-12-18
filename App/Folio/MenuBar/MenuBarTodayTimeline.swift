@@ -62,11 +62,10 @@ struct MenuBarTodayTimeline: View {
         async let reminders = store.backgroundReminders(in: span, calendar: strip.calendar)
         let (shownEvents, shownReminders) = await (events, reminders)
         guard !Task.isCancelled else { return }
-        let calendar = strip.calendar
         let engine = TimelineLayoutEngine(days: strip.days, compactsMultiDayEvents: compactsMultiDayEvents)
         let contents = await engine.contents(
             events: shownEvents,
-            otherEntries: shownReminders.compactMap { TimelineEntry(reminder: $0, calendar: calendar) }
+            reminders: shownReminders
         )
         guard !Task.isCancelled else { return }
         eventsByEntryIdentifier = Dictionary(shownEvents.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })

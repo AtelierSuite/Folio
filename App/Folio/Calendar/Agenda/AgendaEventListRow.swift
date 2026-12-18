@@ -5,6 +5,8 @@ struct AgendaEventListRow: View {
     @Environment(\.eventActions) private var actions
     let group: EventDuplicateGroup
     let showsDivider: Bool
+    let reminders: [ReminderItem]
+    let onOpenReminder: (ReminderItem) -> Void
 
     static let stripWidth: CGFloat = 6
     static let contentLeadingInset: CGFloat = stripWidth + 14
@@ -18,6 +20,28 @@ struct AgendaEventListRow: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header.padding(.vertical, 10)
+            ForEach(reminders) { reminder in
+                AgendaReminderRow(reminder: reminder, showsDueTime: false) { onOpenReminder(reminder) }
+                    .frame(minHeight: 44)
+            }
+        }
+        .padding(.leading, Self.contentLeadingInset)
+        .padding(.trailing, 16)
+        .background(alignment: .leading) {
+            Rectangle()
+                .fill(event.color.color.opacity(isPending ? 0.35 : 1))
+                .frame(width: Self.stripWidth)
+        }
+        .overlay(alignment: .bottom) {
+            if showsDivider {
+                AgendaRowDivider(leadingInset: Self.contentLeadingInset)
+            }
+        }
+    }
+
+    private var header: some View {
         HStack(spacing: 8) {
             AgendaEventRow(event: event, duplicateCount: group.count)
                 .accessibilityElement(children: .combine)
@@ -26,19 +50,6 @@ struct AgendaEventListRow: View {
                 JoinMeetingButton(link: meetingLink, style: .capsule)
             }
         }
-        .padding(.leading, Self.contentLeadingInset)
-        .padding(.trailing, 16)
-        .padding(.vertical, 10)
-        .background(alignment: .leading) {
-            Rectangle()
-                .fill(event.color.color.opacity(isPending ? 0.35 : 1))
-                .frame(width: Self.stripWidth)
-        }
         .invitationStatusStyle(event.invitationCardStyle)
-        .overlay(alignment: .bottom) {
-            if showsDivider {
-                AgendaRowDivider(leadingInset: Self.contentLeadingInset)
-            }
-        }
     }
 }

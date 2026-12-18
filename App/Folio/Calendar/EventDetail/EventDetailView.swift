@@ -7,6 +7,7 @@ struct EventDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var event: CalendarEvent
     @State private var draft: EventDraft?
+    @State private var associatedReminders: [ReminderItem] = []
     @State private var duplicates: [CalendarEvent] = []
     @State private var isEditing = false
     @State private var errorMessage: String?
@@ -49,6 +50,9 @@ struct EventDetailView: View {
                 }
                 EventDetailPollSection(event: event)
                 EventDetailInfoSection(event: event, draft: draft, calendar: eventCalendar)
+                if !associatedReminders.isEmpty {
+                    AssociatedRemindersSection(reminders: associatedReminders)
+                }
                 EventDetailDuplicatesSection(duplicates: duplicates, onSelect: show)
                 EventDetailAttendeesSection(event: event)
                 Section {
@@ -100,6 +104,10 @@ struct EventDetailView: View {
             pendingRefresh: pendingRefresh
         )) {
             await reload()
+            guard !Task.isCancelled else { return }
+            let reminders = await store.associatedReminders(for: event)
+            guard !Task.isCancelled else { return }
+            associatedReminders = reminders
         }
     }
 
@@ -189,6 +197,7 @@ struct EventDetailView: View {
 
     private func show(_ duplicate: CalendarEvent) {
         draft = nil
+        associatedReminders = []
         event = duplicate
     }
 

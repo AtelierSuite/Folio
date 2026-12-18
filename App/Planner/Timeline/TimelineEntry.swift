@@ -18,6 +18,7 @@ public struct TimelineEntry: Sendable, Hashable, Identifiable {
     public var isCompleted: Bool
     public var isOverdue: Bool
     public var invitationStyle: InvitationCardStyle
+    public var associatedReminderCount = 0
     public var duplicateCount: Int
     public var isBirthday: Bool
     public var isTentativeHold: Bool

@@ -6,13 +6,17 @@ struct AgendaDaySection: View {
     let onOpenReminder: (ReminderItem) -> Void
 
     var body: some View {
+        let associations = AssociatedReminders(groups: day.eventGroups, reminders: day.reminders)
         Section {
             ForEach(day.eventGroups) { group in
-                AgendaEventListRow(group: group, showsDivider: group.id != day.eventGroups.last?.id)
-                    .agendaListRow()
+                AgendaEventListRow(
+                    group: group, showsDivider: group.id != day.eventGroups.last?.id,
+                    reminders: associations.byEvent[group.id] ?? [], onOpenReminder: onOpenReminder
+                )
+                .agendaListRow()
             }
-            if !day.reminders.isEmpty {
-                AgendaReminderGroup(reminders: day.reminders, onOpen: onOpenReminder)
+            if !associations.standalone.isEmpty {
+                AgendaReminderGroup(reminders: associations.standalone, onOpen: onOpenReminder)
                     .agendaListRow()
             }
         } header: {
