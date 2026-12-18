@@ -15,6 +15,7 @@ struct TimelineEntryTitleView: View {
                 BirthdayGlyph()
                     .imageScale(.small)
             }
+            Text(entry.title)
             if entry.associatedReminderCount > 0 {
                 HStack(spacing: 2) {
                     Image(systemName: "checklist")
@@ -26,7 +27,6 @@ struct TimelineEntryTitleView: View {
                 .accessibilityLabel(String(localized: "Title", table: "AssociatedReminders"))
                 .accessibilityValue(entry.associatedReminderCount.formatted())
             }
-            Text(entry.title)
             DuplicateCountBadge(count: entry.duplicateCount)
         }
     }

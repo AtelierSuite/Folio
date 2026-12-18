@@ -6,61 +6,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zugehörige Erinnerungen"
+            "value" : "Erinnerungen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Associated Reminders"
+            "value" : "Reminders"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rappels associés"
+            "value" : "Rappels"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Promemoria associati"
+            "value" : "Promemoria"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "関連するリマインダー"
+            "value" : "リマインダー"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "관련 미리 알림"
+            "value" : "미리 알림"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gekoppelde herinneringen"
+            "value" : "Herinneringen"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lời nhắc liên quan"
+            "value" : "Lời nhắc"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关联提醒事项"
+            "value" : "提醒事项"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關聯提醒事項"
+            "value" : "提醒事項"
           }
         }
       }
