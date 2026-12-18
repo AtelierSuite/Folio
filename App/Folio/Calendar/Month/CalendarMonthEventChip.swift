@@ -8,8 +8,7 @@ struct CalendarMonthEventChip: View {
     private let shape = Rectangle()
 
     var body: some View {
-        TimelineEntryTitleView(entry: entry)
-            .horizontalTextFit(isEnabled: compressesText)
+        TimelineEntryTitleView(entry: entry, compressesText: compressesText)
             .font(.caption2.weight(.semibold))
             .lineLimit(1)
             .padding(.horizontal, 3)

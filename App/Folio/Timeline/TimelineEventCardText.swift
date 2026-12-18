@@ -10,10 +10,9 @@ struct TimelineEventCardText: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: textMetrics.lineSpacing) {
-            TimelineEntryTitleView(entry: entry)
+            TimelineEntryTitleView(entry: entry, compressesText: compressesText && presentation.titleLineLimit == 1)
                 .font(.system(size: textMetrics.titlePointSize, weight: .semibold))
                 .lineLimit(presentation.titleLineLimit)
-                .horizontalTextFit(isEnabled: compressesText && presentation.titleLineLimit == 1)
             if presentation.detail >= .titleAndTime {
                 Text(timeDescription)
                     .font(.system(size: textMetrics.detailPointSize))
