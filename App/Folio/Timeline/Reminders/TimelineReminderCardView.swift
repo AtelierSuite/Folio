@@ -25,7 +25,8 @@ struct TimelineReminderCardView: View {
                     .accessibilityLabel(entry.title)
             } else {
                 let formattedTime = timeDescription
-                HStack(alignment: .top, spacing: 2) {
+                let titleOnly = presentation.detail == .title
+                HStack(alignment: titleOnly ? .center : .top, spacing: 2) {
                     TimelineReminderCheckbox(entry: entry)
                         .font(.system(size: textMetrics.titlePointSize))
                     TimelineReminderCardText(
@@ -35,7 +36,10 @@ struct TimelineReminderCardView: View {
                         textMetrics: textMetrics,
                         compressesText: compressesText
                     )
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(
+                        maxWidth: .infinity, maxHeight: .infinity,
+                        alignment: titleOnly ? .leading : .topLeading
+                    )
                     .contentShape(.rect)
                     .timelineEntrySelection(entry, onSelect: onSelect)
                     .accessibilityElement(children: .ignore)
