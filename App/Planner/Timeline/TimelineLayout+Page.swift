@@ -37,18 +37,25 @@ extension TimelineLayout {
         return TimelineLayout(days: pageDays, timedPlacements: timed, allDayPlacements: allDay)
     }
 
-    public func allDayLaneCount(in dayRange: Range<Int>) -> Int {
+    public func allDayLanes(in dayRange: Range<Int>) -> [Int] {
         let range = dayRange.clamped(to: 0..<days.count)
-        guard !range.isEmpty else { return 0 }
-        let shownAllDay = allDayPlacements(overlapping: range)
-        guard !shownAllDay.isEmpty else { return 0 }
-        let clipped = shownAllDay.map { placement in
-            TimelineLaneSolver.Item(
+        return Set(allDayPlacements(overlapping: range).map(\.lane)).sorted()
+    }
+
+    /// The all-day placements on `dayRange`, with day indices counted from its first day. They keep
+    /// their place among `lanes`, so an entry stays one straight bar however far the range moves.
+    public func allDayPlacements(in dayRange: Range<Int>, lanes: [Int]) -> [TimelineAllDayPlacement] {
+        let range = dayRange.clamped(to: 0..<days.count)
+        return allDayPlacements(overlapping: range).map { placement in
+            TimelineAllDayPlacement(
+                entry: placement.entry,
                 firstDayIndex: max(placement.firstDayIndex, range.lowerBound) - range.lowerBound,
-                lastDayIndex: min(placement.lastDayIndex, range.upperBound - 1) - range.lowerBound
+                lastDayIndex: min(placement.lastDayIndex, range.upperBound - 1) - range.lowerBound,
+                lane: lanes.firstIndex(of: placement.lane) ?? placement.lane,
+                continuesFromBefore: placement.continuesFromBefore || placement.firstDayIndex < range.lowerBound,
+                continuesAfter: placement.continuesAfter || placement.lastDayIndex >= range.upperBound
             )
         }
-        return (TimelineLaneSolver.lanes(for: clipped).max() ?? -1) + 1
     }
 
     private func allDayPlacements(overlapping range: Range<Int>) -> [TimelineAllDayPlacement] {

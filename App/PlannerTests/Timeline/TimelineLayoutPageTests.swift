@@ -41,6 +41,20 @@ struct TimelineLayoutPageTests {
         #expect(page.allDayPlacements[0].continuesFromBefore)
     }
 
+    @Test func allDayPlacementsInARangeKeepTheirLaneAmongTheGivenLanes() {
+        let overlapping = Support.engine(startingOn: Support.date(2026, 10, 26), count: 7).layout([
+            Support.entry("trip", from: Support.date(2026, 10, 26), to: Support.date(2026, 10, 28), isAllDay: true),
+            Support.entry("offsite", from: Support.date(2026, 10, 27), to: Support.date(2026, 10, 30), isAllDay: true)
+        ])
+        #expect(overlapping.allDayLanes(in: 0..<3) == [0, 1])
+        #expect(overlapping.allDayLanes(in: 2..<4) == [1])
+        let kept = overlapping.allDayPlacements(in: 2..<12, lanes: [0, 1])
+        #expect(kept.map(\.lane) == [1])
+        #expect((kept[0].firstDayIndex, kept[0].lastDayIndex) == (0, 1))
+        #expect(kept[0].continuesFromBefore && !kept[0].continuesAfter)
+        #expect(overlapping.allDayPlacements(in: 2..<4, lanes: [1]).map(\.lane) == [0])
+    }
+
     @Test func rangePastTheEndIsClamped() {
         let page = layout.page(5..<12)
         #expect(page.days.count == 2)
