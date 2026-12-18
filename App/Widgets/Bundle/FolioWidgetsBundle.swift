@@ -30,6 +30,7 @@ struct FolioWidgetsBundle: WidgetBundle {
         LeaveByWidget()
         WeatherUpNextWidget()
         EventCountdownLiveActivity()
+        ReminderLiveActivity()
         #endif
         #if canImport(AlarmKit) && os(iOS)
         FolioAlarmLiveActivity()

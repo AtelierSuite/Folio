@@ -28,6 +28,9 @@ extension NotificationScheduler {
         _ standaloneAlarms: StandaloneAlarmCenter,
         _ medications: MedicationStore
     ) {
+        #if os(iOS)
+        reconcileReminderActivities = ReminderActivities.reconcile
+        #endif
         let updateMedicationReminders: @MainActor () async -> Void = { [weak medications] in
             await medications?.updateReminders()
         }

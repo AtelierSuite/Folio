@@ -1,0 +1,201 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Toggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group Reminders in Live Activities"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブアクティビティでリマインダーをまとめる"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在实时活动中将提醒事项分组"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在即時動態中將提醒事項分組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실시간 현황에서 미리 알림 그룹화"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regrouper les rappels dans les activités en direct"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerungen in Live-Aktivitäten gruppieren"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raggruppa i promemoria nelle attività in tempo reale"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groepeer herinneringen in live activiteiten"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhóm lời nhắc trong Hoạt động trực tiếp"
+          }
+        }
+      }
+    },
+    "Footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders due within 15 minutes of the first share a Live Activity. Each alert keeps its scheduled time. You may also get an alert when the activity starts."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初の期限から15分以内のリマインダーを1つのライブアクティビティにまとめます。各通知は設定した時刻に届きます。開始時にも通知が届く場合があります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首个提醒事项到期后 15 分钟内到期的提醒事项会显示在同一个实时活动中。各项提醒仍按原定时间发送。实时活动开始时也可能发送通知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一個提醒事項到期後 15 分鐘內到期的提醒事項會顯示在同一個即時動態中。各項通知仍會在原定時間送達。即時動態開始時也可能發送通知。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첫 번째 마감 시각부터 15분 이내에 마감되는 미리 알림이 하나의 실시간 현황에 표시됩니다. 각 알림은 예정된 시간에 울리며 실시간 현황이 시작될 때도 알림을 받을 수 있습니다."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les rappels qui arrivent à échéance dans les 15 minutes suivant le premier partagent une activité en direct. Chaque alerte conserve son horaire. Une alerte peut aussi apparaître au démarrage de l’activité."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerungen, die innerhalb von 15 Minuten nach der ersten fällig sind, teilen sich eine Live-Aktivität. Jede Mitteilung behält ihre Uhrzeit. Beim Start kann eine weitere Mitteilung erscheinen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I promemoria in scadenza entro 15 minuti dal primo condividono una sola attività in tempo reale. Ogni avviso mantiene il proprio orario. Potresti ricevere un avviso anche all’avvio dell’attività."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herinneringen die binnen 15 minuten na de eerste vervallen, delen één live activiteit. Elke melding behoudt het ingestelde tijdstip. Je kunt ook een melding krijgen wanneer de activiteit begint."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các lời nhắc đến hạn trong vòng 15 phút kể từ lời nhắc đầu tiên được nhóm trong một Hoạt động trực tiếp. Mỗi thông báo vẫn đến đúng giờ đã đặt. Bạn cũng có thể nhận thông báo khi hoạt động bắt đầu."
+          }
+        }
+      }
+    },
+    "Disabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Live Activities for Folio in Settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「設定」でFolioのライブアクティビティを許可してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“设置”中允许 Folio 使用实时活动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在「設定」中允許 Folio 使用即時動態。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정에서 Folio의 실시간 현황을 허용하세요."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez les activités en direct pour Folio dans Réglages."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaube Live-Aktivitäten für Folio in den Einstellungen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti le attività in tempo reale per Folio in Impostazioni."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sta live activiteiten voor Folio toe in Instellingen."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho phép Hoạt động trực tiếp cho Folio trong Cài đặt."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

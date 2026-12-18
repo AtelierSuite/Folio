@@ -15,6 +15,9 @@ public struct UserNotificationReminderDismisser: ReminderNotificationDismissing 
     }
 
     public func dismissNotifications(for reminder: CalendarItemReference) async {
+        #if os(iOS)
+        await ReminderActivityAttributes.removeCompleted(reminder.localIdentifier)
+        #endif
         let delivered = await center.deliveredNotifications()
             .map(\.request)
             .filter { NotificationUserInfo.isAlert($0.content.userInfo, for: reminder) }
