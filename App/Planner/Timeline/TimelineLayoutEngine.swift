@@ -39,8 +39,8 @@ public struct TimelineLayoutEngine: Sendable {
 
     private func shouldCompact(_ entry: TimelineEntry, interval: DateInterval) -> Bool {
         guard compactsMultiDayEvents, entry.kind == .event else { return false }
-        guard let firstDay = days.calendar.dateInterval(of: .day, for: interval.start) else { return false }
-        return interval.end > firstDay.end
+        guard let nextDay = days.calendar.date(byAdding: .day, value: 1, to: interval.start) else { return false }
+        return interval.end >= nextDay
     }
 
     public func currentTimePosition(at date: Date) -> TimelineTimePosition? {
