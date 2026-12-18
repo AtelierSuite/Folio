@@ -9,6 +9,34 @@ struct TimelineLayoutEngineAllDayTests {
         Support.entry(id, from: start, to: end, isAllDay: true)
     }
 
+    @Test func overnightEventCompactsOnlyWhenEnabledAndKeepsItsTimes() throws {
+        var engine = Support.engine(startingOn: Support.date(2026, 10, 26), count: 3)
+        let event = Support.entry("trip", from: Support.date(2026, 10, 26, 21), to: Support.date(2026, 10, 27, 7))
+        let normal = engine.layout([event])
+        #expect(normal.allDayPlacements.isEmpty)
+        #expect(normal.timedPlacements.count == 2)
+
+        engine.compactsMultiDayEvents = true
+        let compact = engine.layout([event])
+        #expect(compact.timedPlacements.isEmpty)
+        let placement = try #require(compact.allDayPlacements.first)
+        #expect(placement.entry == event)
+        #expect(placement.dayCount == 2)
+    }
+
+    @Test func compactionUsesCalendarDaysAndExcludesMidnightEnd() {
+        var engine = Support.engine(startingOn: Support.date(2026, 11, 1), count: 1)
+        engine.compactsMultiDayEvents = true
+        let midnight = Support.date(2026, 11, 2)
+        let layout = engine.layout([
+            Support.entry("longDay", from: Support.date(2026, 11, 1), to: midnight),
+            Support.entry("trip", from: Support.date(2026, 10, 31, 23), to: midnight)
+        ])
+        #expect(layout.timedPlacements.map { $0.entry.id } == ["longDay"])
+        #expect(layout.allDayPlacements.map { $0.entry.id } == ["trip"])
+        #expect(layout.allDayPlacements.first?.continuesFromBefore == true)
+    }
+
     @Test func multiDayEntrySpansItsDays() {
         let engine = Support.engine(startingOn: Support.date(2026, 10, 26), count: 7)
         let layout = engine.layout([

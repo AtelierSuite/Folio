@@ -6,6 +6,7 @@ import SwiftUI
 struct MenuBarTodayTimeline: View {
     @Environment(CalendarStore.self) private var store
     @Environment(UndoCoordinator.self) private var undoCoordinator
+    @AppStorage(TimelineSettings.compactsMultiDayEventsKey) private var compactsMultiDayEvents = false
     let onOpen: (AppDestination) -> Void
     private let strip: TimelineStrip
     @State private var position: ScrollPosition
@@ -32,7 +33,7 @@ struct MenuBarTodayTimeline: View {
             onSelectEntry: open
         )
         .reminderCompletion(undoCoordinator: undoCoordinator, remindersByEntryIdentifier: remindersByEntryIdentifier)
-        .task(id: store.contentRevision) {
+        .task(id: LoadKey(revision: store.contentRevision, compactsMultiDayEvents: compactsMultiDayEvents)) {
             await load()
         }
     }
@@ -50,6 +51,11 @@ struct MenuBarTodayTimeline: View {
         }
     }
 
+    private struct LoadKey: Equatable {
+        let revision: Int
+        let compactsMultiDayEvents: Bool
+    }
+
     private func load() async {
         guard let span = strip.days.span else { return }
         async let events = store.backgroundEvents(in: span)
@@ -57,7 +63,8 @@ struct MenuBarTodayTimeline: View {
         let (shownEvents, shownReminders) = await (events, reminders)
         guard !Task.isCancelled else { return }
         let calendar = strip.calendar
-        let contents = await TimelineLayoutEngine(days: strip.days).contents(
+        let engine = TimelineLayoutEngine(days: strip.days, compactsMultiDayEvents: compactsMultiDayEvents)
+        let contents = await engine.contents(
             events: shownEvents,
             otherEntries: shownReminders.compactMap { TimelineEntry(reminder: $0, calendar: calendar) }
         )

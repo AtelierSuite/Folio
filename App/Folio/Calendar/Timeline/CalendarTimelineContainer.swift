@@ -8,6 +8,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
     @Environment(MedicationStore.self) private var medicationStore
     @Environment(\.platformCapabilities) private var capabilities
     @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @AppStorage(TimelineSettings.compactsMultiDayEventsKey) private var compactsMultiDayEvents = false
     @AppStorage(DragSettings.snapMinutesKey) var snapMinutes = DragSettings.defaultSnapMinutes
     @AppStorage(WeatherTimelineSettings.shadesNightKey) var shadesNight = true
     @AppStorage(WeatherTimelineSettings.showsHourlyForecastKey) var showsHourlyForecast = true
@@ -116,6 +117,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         .modifier(scrollSync)
         .focusedSceneValue(\.timelineZoom, zoom)
         .task(id: LoadKey(
+            compactsMultiDayEvents: compactsMultiDayEvents,
             revision: store.contentRevision,
             medicationRevision: medicationStore.revision,
             showsMedications: medicationStore.isShownOnTimeline && store.focusFilter.showsMedications,
@@ -163,7 +165,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         let medicationMarkers = await MedicationDoseMarker.markers(for: doses)
         guard !Task.isCancelled else { return }
         let days = strip.days
-        let contents = await TimelineLayoutEngine(days: days).contents(
+        let contents = await layoutEngine.contents(
             events: shownEvents,
             otherEntries: shownReminders.compactMap { TimelineEntry(reminder: $0, calendar: calendar) }
                 + medicationMarkers.map { $0.timelineEntry(in: calendar.timeZone) }
@@ -183,11 +185,16 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         return await medicationStore.doses(in: span)
     }
 
+    private var layoutEngine: TimelineLayoutEngine {
+        TimelineLayoutEngine(days: strip.days, compactsMultiDayEvents: compactsMultiDayEvents)
+    }
+
     func relayout() {
-        stripLayout = TimelineLayoutEngine(days: strip.days).layout(entries)
+        stripLayout = layoutEngine.layout(entries)
     }
 
     private struct LoadKey: Equatable {
+        let compactsMultiDayEvents: Bool
         let revision: Int
         let medicationRevision: Int
         let showsMedications: Bool
