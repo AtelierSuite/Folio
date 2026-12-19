@@ -151,7 +151,12 @@ final class AddAgent {
                 formatting ? Array(history.suffix(1)) : history, input: input, instructions: rules, tools: tools
             )
             try Task.checkCancellation()
-            let response = try await session.respond(to: prompt)
+            var response = try await session.respond(to: prompt)
+            let needsTool = kind == .searchSchedule || kind == .createEventOrReminder
+            for _ in 0..<2 where needsTool && !attemptedWrite && searches == 0 {
+                try Task.checkCancellation()
+                response = try await Self.session(instructions: rules, tools: tools).respond(to: prompt)
+            }
             if !attemptedWrite {
                 let blocks = MarkdownDocument(parsing: response.content).blocks
                 messages.append(Message(text: response.content, reply: blocks.isEmpty ? nil : blocks))
