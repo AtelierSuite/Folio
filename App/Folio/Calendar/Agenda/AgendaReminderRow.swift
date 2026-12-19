@@ -27,7 +27,7 @@ struct AgendaReminderRow: View {
                 table: "Agenda"
             ))
             Button(action: onOpen) {
-                HStack {
+                HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(reminder.title)
                             .strikethrough(isCompleted)
