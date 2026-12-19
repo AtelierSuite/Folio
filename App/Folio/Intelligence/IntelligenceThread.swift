@@ -128,37 +128,42 @@ struct IntelligenceThread: View {
     }
 
     private var composer: some View {
-        HStack(alignment: .bottom, spacing: 8) {
+        ZStack(alignment: .bottomTrailing) {
             TextField(String(localized: "Prompt", table: "Intelligence"), text: $input, axis: .vertical)
                 .textFieldStyle(.plain)
                 .lineLimit(1...7)
                 .accessibilityIdentifier("Intelligence.Input")
                 .focused($focused)
-                .padding(.leading, 12)
-                .padding(.vertical, 11)
-            Button {
-                guard let agent, task == nil else { return }
-                let request = input.trimmingCharacters(in: .whitespacesAndNewlines)
-                input = ""
-                task = Task {
-                    await agent.send(request)
-                    task = nil
-                }
-            } label: {
-                Image(systemName: "arrow.up")
-                    .font(.title3)
-                    .foregroundStyle(canSend ? Color.white : .secondary)
-                    .frame(width: 44, height: 44)
-                    .glassEffect(.regular.tint(canSend ? .accentColor : nil).interactive(), in: .circle)
-            }
-            .accessibilityLabel(String(localized: "Send", table: "Intelligence"))
-            .accessibilityIdentifier("Intelligence.Send")
-            .buttonStyle(.plain)
-            .disabled(!canSend)
+                .padding(.leading, 20)
+                .padding(.trailing, 60)
+                .padding(.vertical, 19)
+                .frame(minHeight: 60)
+                .glassEffect(.regular, in: .rect(cornerRadius: 30, style: .continuous))
+            sendButton.padding(8)
         }
-        .padding(8)
-        .glassEffect(.regular, in: .rect(cornerRadius: 30, style: .continuous))
         .padding([.horizontal, .bottom])
+    }
+
+    private var sendButton: some View {
+        Button {
+            guard let agent, task == nil else { return }
+            let request = input.trimmingCharacters(in: .whitespacesAndNewlines)
+            input = ""
+            task = Task {
+                await agent.send(request)
+                task = nil
+            }
+        } label: {
+            Image(systemName: "arrow.up")
+                .font(.title3)
+                .foregroundStyle(canSend ? Color.white : .secondary)
+                .frame(width: 44, height: 44)
+                .glassEffect(.regular.tint(canSend ? .accentColor : nil).interactive(), in: .circle)
+        }
+        .accessibilityLabel(String(localized: "Send", table: "Intelligence"))
+        .accessibilityIdentifier("Intelligence.Send")
+        .buttonStyle(.plain)
+        .disabled(!canSend)
     }
 }
 
