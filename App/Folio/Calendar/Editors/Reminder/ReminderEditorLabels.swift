@@ -2,6 +2,15 @@ import Foundation
 import Planner
 
 extension ReminderPriority {
+    var symbol: String? {
+        switch self {
+        case .none: nil
+        case .low: "exclamationmark"
+        case .medium: "exclamationmark.2"
+        case .high: "exclamationmark.3"
+        }
+    }
+
     var title: String {
         switch self {
         case .none: String(localized: "Priority.None", table: "ReminderEditor")

@@ -19,17 +19,23 @@ struct ReminderDetailForm: View {
                     Text(draft.notes).textSelection(.enabled)
                 }
             }
-            Section {
-                if let url = draft.url {
-                    Link(url.absoluteString, destination: url)
-                }
-                LabeledContent(String(localized: "Field.Priority", table: "ReminderEditor"),
-                               value: draft.priority.title)
-                if let recurrence = draft.recurrence {
-                    let frequency = recurrence.frequency
-                    let label = recurrence.interval == 1
-                        ? frequency.title : frequency.intervalTitle(recurrence.interval)
-                    LabeledContent(String(localized: "Field.Repeat", table: "ReminderEditor"), value: label)
+            if draft.url != nil || draft.priority != .none || draft.recurrence != nil {
+                Section {
+                    if let url = draft.url {
+                        Link(url.absoluteString, destination: url)
+                    }
+                    if let symbol = draft.priority.symbol {
+                        LabeledContent(String(localized: "Field.Priority", table: "ReminderEditor")) {
+                            Label(draft.priority.title, systemImage: symbol)
+                                .labelStyle(.titleAndIcon)
+                        }
+                    }
+                    if let recurrence = draft.recurrence {
+                        let frequency = recurrence.frequency
+                        let label = recurrence.interval == 1
+                            ? frequency.title : frequency.intervalTitle(recurrence.interval)
+                        LabeledContent(String(localized: "Field.Repeat", table: "ReminderEditor"), value: label)
+                    }
                 }
             }
             let alerts = draft.alarms.map(\.title) + earlyAlerts.map(\.title)
