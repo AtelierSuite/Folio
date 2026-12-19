@@ -9,7 +9,7 @@ struct EventDetailHeader: View {
 
     var body: some View {
         Section {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 if let eventCalendar {
                     Text(eventCalendar.title)
                         .font(.subheadline.weight(.semibold))
