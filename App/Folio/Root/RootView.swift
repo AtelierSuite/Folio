@@ -14,7 +14,7 @@ struct RootView: View {
             Tab(String(localized: "Tab.Lists", table: "Root"), systemImage: "checklist", value: AppTab.lists) {
                 ListsView()
             }
-            Tab(String(localized: "Tab.Notes", table: "Root"), systemImage: "note.text", value: AppTab.notes) {
+            Tab(String(localized: "Tab.Notes", table: "Root"), image: "steno", value: AppTab.notes) {
                 NotesView()
             }
             #if os(iOS)
