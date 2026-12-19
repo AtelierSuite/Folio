@@ -37,7 +37,7 @@ struct IntelligenceThread: View {
         .background {
             Rectangle()
                 .fill(.regularMaterial)
-                .ignoresSafeArea(.all, edges: .bottom)
+                .ignoresSafeArea(.all, edges: .vertical)
         }
         .onAppear {
             if agent == nil { agent = AddAgent(store: store, library: library) }
