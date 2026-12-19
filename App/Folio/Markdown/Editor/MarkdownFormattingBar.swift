@@ -46,7 +46,7 @@ struct MarkdownFormattingBarIcon: View {
             #else
             .font(.body.weight(.medium))
             #endif
-            .frame(width: 44, height: 44)
+            .frame(width: 48, height: 44)
             .contentShape(.rect)
     }
 }
