@@ -48,7 +48,11 @@ extension AddAgent {
                 let item = try await ReminderIntentActions(store: store).createReminder(
                     NewReminderRequest(title: request.title, dueDate: start)
                 )
-                return Message(text: item.title, symbol: "checklist", detail: item.dueDate?.formatted())
+                let request = CalendarItemRequest(reference: item.reference, date: item.dueDate ?? start)
+                return Message(
+                    text: item.title, symbol: "checklist", detail: item.dueDate?.formatted(),
+                    destination: .reminder(request)
+                )
             }
             if store.eventAuthorization == .notDetermined {
                 try await store.requestFullAccessToEvents()
@@ -60,7 +64,7 @@ extension AddAgent {
             let dates = (event.startDate..<event.endDate).formatted()
             return Message(
                 text: event.title, symbol: "calendar", detail: dates,
-                eventRequest: CalendarItemRequest(reference: event.reference, date: event.startDate)
+                destination: .event(CalendarItemRequest(reference: event.reference, date: event.startDate))
             )
         }
     }
@@ -92,19 +96,19 @@ extension AddAgent {
             return try await write {
                 let current = try await EventIntentActions(store: store).event(for: EventEntity(event))
                 let note = try await actions.appendToEventNote(request.text, for: current, calendarStore: store)
-                return Message(text: note.title, symbol: "note.text", detail: request.text)
+                return Message(text: note.title, symbol: "note.text", detail: request.text, destination: .note(note))
             }
         case "daily":
             guard let day = request.day, let date = parse(day + " 00:00") else { return "Missing day." }
             return try await write {
                 let note = try await actions.appendToDailyNote(request.text, on: date)
-                return Message(text: note.title, symbol: "note.text", detail: request.text)
+                return Message(text: note.title, symbol: "note.text", detail: request.text, destination: .note(note))
             }
         default:
             return try await write {
                 let title = request.title ?? String(request.text.prefix(40))
                 let note = try await actions.createNote(titled: title, text: request.text)
-                return Message(text: note.title, symbol: "note.text", detail: request.text)
+                return Message(text: note.title, symbol: "note.text", detail: request.text, destination: .note(note))
             }
         }
     }

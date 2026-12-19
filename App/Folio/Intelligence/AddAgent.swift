@@ -5,13 +5,27 @@ import SwiftUI
 @available(iOS 27, macOS 27, *)
 @Observable
 final class AddAgent {
+    enum Destination {
+        case event(CalendarItemRequest)
+        case reminder(CalendarItemRequest)
+        case note(NoteEntity)
+
+        var identifier: String {
+            switch self {
+            case .event: "Intelligence.OpenEvent"
+            case .reminder: "Intelligence.OpenReminder"
+            case .note: "Intelligence.OpenNote"
+            }
+        }
+    }
+
     struct Message: Identifiable {
         let id = UUID()
         let text: String
         var fromUser = false
         var symbol: String?
         var detail: String?
-        var eventRequest: CalendarItemRequest?
+        var destination: Destination?
     }
 
     let store: CalendarStore

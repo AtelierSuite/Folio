@@ -9,6 +9,7 @@ struct IntelligenceThread: View {
     @Binding var itemRequest: CalendarItemRequest?
     @State private var blurVisible = false
     @State private var agent: AddAgent?
+    @State private var selectedNote: NoteEntity?
     @State private var input = ""
     @State private var task: Task<Void, Never>?
     @FocusState private var focused: Bool
@@ -52,21 +53,37 @@ struct IntelligenceThread: View {
             focused = true
         }
         .onDisappear { task?.cancel() }
+        .sheet(item: $selectedNote) { note in
+            NavigationStack {
+                RecapNoteEditor(url: note.url)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(role: .confirm) { selectedNote = nil }
+                        }
+                    }
+            }
+            #if os(macOS)
+            .frame(minWidth: 460, minHeight: 480)
+            #endif
+        }
     }
 
     private func row(_ message: AddAgent.Message) -> some View {
         Group {
-            if let request = message.eventRequest {
+            if let destination = message.destination {
                 Button {
                     focused = false
-                    itemRequest = request
+                    switch destination {
+                    case .event(let request), .reminder(let request): itemRequest = request
+                    case .note(let note): selectedNote = note
+                    }
                 } label: {
                     bubble(message)
                         .contentShape(.rect(cornerRadius: 20))
                         .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 20))
                 }
                 .buttonStyle(.plain)
-                .accessibilityIdentifier("Intelligence.OpenEvent")
+                .accessibilityIdentifier(destination.identifier)
             } else {
                 let glass: Glass = message.symbol == nil ? .identity : .regular
                 bubble(message)
