@@ -40,6 +40,7 @@ struct TimelineCardsView: View {
                             presentation: presentation,
                             textMetrics: resolver.metrics,
                             compressesText: compressesText,
+                            showsCheckbox: size.width >= resolver.minimumWidth + resolver.metrics.titleLineHeight + 4,
                             onSelect: onSelectEntry
                         )
                     } else {

@@ -8,6 +8,7 @@ struct TimelineReminderCardView: View {
     let presentation: TimelineCardPresentation
     let textMetrics: TimelineCardTextMetrics
     let compressesText: Bool
+    let showsCheckbox: Bool
     var onSelect: ((TimelineEntry) -> Void)?
 
     private var entry: TimelineEntry {
@@ -28,8 +29,10 @@ struct TimelineReminderCardView: View {
                 let formattedTime = timeDescription
                 let titleOnly = presentation.detail == .title
                 HStack(alignment: titleOnly ? .center : .top, spacing: 2) {
-                    TimelineReminderCheckbox(entry: entry)
-                        .font(.system(size: textMetrics.titlePointSize))
+                    if showsCheckbox {
+                        TimelineReminderCheckbox(entry: entry)
+                            .font(.system(size: textMetrics.titlePointSize))
+                    }
                     TimelineReminderCardText(
                         entry: entry,
                         timeDescription: formattedTime,
