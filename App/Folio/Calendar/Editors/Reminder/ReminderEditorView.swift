@@ -6,7 +6,7 @@ struct ReminderEditorView: View {
     @Environment(UndoCoordinator.self) private var undoCoordinator
     @Environment(NotificationScheduler.self) private var notificationScheduler
     @Environment(\.dismiss) private var dismiss
-    let mode: ReminderEditorMode
+    @State private var mode: ReminderEditorMode
     @State private var draft: ReminderDraft
     @State private var originalDraft: ReminderDraft
     @State private var urlText: String
@@ -26,7 +26,7 @@ struct ReminderEditorView: View {
     }
 
     private init(mode: ReminderEditorMode) {
-        self.mode = mode
+        _mode = State(initialValue: mode)
         let draft = mode.initialDraft
         _draft = State(initialValue: draft)
         _originalDraft = State(initialValue: draft)
@@ -79,7 +79,18 @@ struct ReminderEditorView: View {
     @ViewBuilder
     private var content: some View {
         if showsDetails, let reminder = mode.reminder {
-            ReminderDetailForm(reminder: reminder, draft: draft, earlyAlerts: earlyAlertDraft.alerts)
+            ReminderDetailForm(reminder: reminder, draft: draft, earlyAlerts: earlyAlertDraft.alerts) {
+                Task { await toggleCompletion(reminder) }
+            }
+            .disabled(isWorking)
+            .undoToastHost()
+            .task(id: store.contentRevision) {
+                guard let current = await store.reminder(matching: reminder.reference),
+                      !Task.isCancelled, current.id == reminder.id, current.isCompleted != reminder.isCompleted else {
+                    return
+                }
+                mode = .edit(current)
+            }
         } else if mode.reminder == nil && !store.reminderAuthorization.allowsReading {
             PermissionBlockedView(kind: .reminders, requestable: [])
         } else {
@@ -109,6 +120,7 @@ struct ReminderEditorView: View {
             if !mode.isReadOnly {
                 ToolbarItem(placement: .primaryAction) {
                     Button(String(localized: "Detail.Edit", table: "EventEditor")) { isEditing = true }
+                        .disabled(isWorking)
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
@@ -126,6 +138,17 @@ struct ReminderEditorView: View {
                 .accessibilityLabel(String(localized: "Action.Save", table: "ReminderEditor"))
                 .disabled(!draft.isValid || isWorking)
             }
+        }
+    }
+
+    private func toggleCompletion(_ reminder: ReminderItem) async {
+        guard !isWorking, !reminder.isReadOnly else { return }
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            try await undoCoordinator.setCompleted(!reminder.isCompleted, for: reminder)
+        } catch {
+            failure = .save
         }
     }
 

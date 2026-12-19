@@ -6,6 +6,7 @@ struct ReminderDetailForm: View {
     let reminder: ReminderItem
     let draft: ReminderDraft
     let earlyAlerts: [ReminderEarlyAlert]
+    let onToggleCompletion: () -> Void
 
     var body: some View {
         Form {
@@ -60,10 +61,27 @@ struct ReminderDetailForm: View {
                         .font(.subheadline)
                 }
             }
-            Text(draft.title)
-                .font(.title.bold())
-                .strikethrough(reminder.isCompleted)
-                .textSelection(.enabled)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Button(action: onToggleCompletion) {
+                    Image(systemName: reminder.isCompleted ? "checkmark.circle.fill" : "circle")
+                        .font(.title2)
+                        .foregroundStyle(reminder.color.color)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, -10)
+                .padding(.vertical, -6)
+                .disabled(reminder.isReadOnly)
+                .accessibilityLabel(String(
+                    localized: reminder.isCompleted ? "Reminder.MarkIncomplete" : "Reminder.MarkCompleted",
+                    table: "Agenda"
+                ))
+                Text(draft.title)
+                    .font(.title.bold())
+                    .strikethrough(reminder.isCompleted)
+                    .textSelection(.enabled)
+            }
             if let dueDate = draft.dueDate {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(dueDate, format: .dateTime.weekday(.wide).month(.wide).day().year())
