@@ -41,7 +41,7 @@ struct TimelineReminderCardView: View {
                         maxWidth: .infinity, maxHeight: .infinity,
                         alignment: titleOnly ? .leading : .topLeading
                     )
-                    .timelinePriority(entry.reminderPriority)
+                    .timelinePriority(entry.reminderPriority, titleFont: .system(size: textMetrics.titlePointSize))
                     .contentShape(.rect)
                     .timelineEntrySelection(entry, onSelect: onSelect)
                     .accessibilityElement(children: .ignore)

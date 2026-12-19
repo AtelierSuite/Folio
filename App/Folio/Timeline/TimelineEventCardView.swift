@@ -33,7 +33,7 @@ struct TimelineEventCardView: View {
                     compressesText: compressesText,
                     prefersIconRow: prefersIconRow
                 )
-                .timelinePriority(entry.reminderPriority)
+                .timelinePriority(entry.reminderPriority, titleFont: .system(size: textMetrics.titlePointSize))
                 .padding(.leading, 6)
                 .padding(.trailing, 3 + trailingInset)
                 .padding(.vertical, presentation.showsPadding ? textMetrics.verticalPadding / 2 : 0)

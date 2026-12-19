@@ -3,11 +3,11 @@ import SwiftUI
 
 extension View {
     @ViewBuilder
-    func timelinePriority(_ priority: ReminderPriority) -> some View {
+    func timelinePriority(_ priority: ReminderPriority, titleFont: Font = .caption) -> some View {
         if priority == .none {
             self
         } else {
-            modifier(TimelinePrioritySymbol(priority: priority))
+            modifier(TimelinePrioritySymbol(priority: priority, titleFont: titleFont))
         }
     }
 
@@ -43,14 +43,17 @@ extension TimelineEntry {
 
 private struct TimelinePrioritySymbol: ViewModifier {
     let priority: ReminderPriority
+    let titleFont: Font
     @State private var fits = false
 
     func body(content: Content) -> some View {
-        HStack(alignment: .top, spacing: 2) {
+        HStack(alignment: .firstTextBaseline, spacing: 2) {
             content.frame(maxWidth: .infinity, alignment: .leading)
             if fits {
                 ReminderPriorityIcon(priority: priority, foreground: .primary)
-                    .font(.system(size: 11))
+                    .font(titleFont)
+                    .imageScale(.small)
+                    .padding(.trailing, 3)
             }
         }
         .onGeometryChange(for: Bool.self) { geometry in
