@@ -14,12 +14,13 @@ extension ReminderPriority {
 
 struct ReminderPriorityIcon: View {
     let priority: ReminderPriority
+    var foreground: Color?
 
     var body: some View {
         if let symbol = priority.symbol {
             Image(systemName: symbol)
                 .fontWeight(.bold)
-                .foregroundStyle(priority.tint)
+                .foregroundStyle(foreground ?? priority.tint)
                 .fixedSize()
                 .accessibilityLabel(String(localized: "Field.Priority", table: "ReminderEditor"))
                 .accessibilityValue(priority.title)

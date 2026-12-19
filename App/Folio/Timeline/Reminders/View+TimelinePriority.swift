@@ -49,7 +49,7 @@ private struct TimelinePrioritySymbol: ViewModifier {
         HStack(alignment: .top, spacing: 2) {
             content.frame(maxWidth: .infinity, alignment: .leading)
             if fits {
-                ReminderPriorityIcon(priority: priority)
+                ReminderPriorityIcon(priority: priority, foreground: .primary)
                     .font(.system(size: 11))
             }
         }
