@@ -332,61 +332,61 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
           }
         }
       }
