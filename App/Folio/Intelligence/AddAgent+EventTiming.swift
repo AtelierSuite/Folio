@@ -17,6 +17,7 @@ extension AddAgent {
 
     enum ChoiceReply {
         case event(CalendarEvent)
+        case ambiguous
         case declined
         case other
     }
@@ -103,7 +104,7 @@ extension AddAgent {
     }
 
     private func fold(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .widthInsensitive], locale: nil)
+        text.folding(options: [.caseInsensitive, .widthInsensitive, .diacriticInsensitive], locale: nil)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -163,6 +164,9 @@ extension AddAgent {
         case .event(let event):
             guard let choice else { return false }
             try await place(choice.draft, choice.anchor, on: event)
+        case .ambiguous:
+            guard let choice else { return false }
+            ask(choice)
         case .declined: decline()
         case .other: return false
         }
@@ -178,7 +182,7 @@ extension AddAgent {
         let options = choice?.options ?? []
         switch EventReference.reply(answer, choosingFrom: options.map(\.title)) {
         case .option(let index): return .event(options[index])
-        case .other: return .other
+        case .other: return options.isEmpty ? .other : .ambiguous
         case .unclear: break
         }
         let selects = String(localized: "Choice.Selects", table: "IntelligencePrompts")
@@ -202,10 +206,13 @@ extension AddAgent {
             .respond(to: prompt, schema: schema).content
         let meaning = try content.value(String.self, forProperty: "meaning")
         if meaning == declines { return .declined }
+        if let index = EventReference.matchingStart(in: answer, options: options) {
+            return meaning == selects ? .event(options[index]) : .ambiguous
+        }
         guard meaning == selects,
-              let index = numbers.firstIndex(of: try content.value(String.self, forProperty: "option")),
-              EventReference.digits(in: answer, allow: index)
-        else { return .other }
+              let index = numbers.firstIndex(of: try content.value(String.self, forProperty: "option"))
+        else { return !options.isEmpty && answer.contains(where: \.isNumber) ? .ambiguous : .other }
+        guard EventReference.digits(in: answer, allow: index) else { return .ambiguous }
         return .event(options[index])
     }
 }

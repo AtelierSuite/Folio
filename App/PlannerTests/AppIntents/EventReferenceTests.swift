@@ -55,13 +55,30 @@ struct EventReferenceTests {
         #expect(EventReference.named("the call").resolve(in: events, at: now) == .event(call))
     }
 
+    @Test func ignoresSharedParticlesAndWordFragments() {
+        for (query, title) in [
+            ("the dentist", "The Gym"), ("my dentist", "My Flight"), ("party", "Art"),
+            ("teaching", "Tea"), ("病院の予約", "歯医者の予約"), ("田中さんとの会議", "佐藤さんとのランチ")
+        ] {
+            let event = IntentTestSupport.event(title, start: lunch.startDate)
+            #expect(EventReference.named(query).resolve(in: [event], at: now) == .missing)
+        }
+        let other = IntentTestSupport.event("Lunch", start: lunch.startDate)
+        #expect(EventReference.named(lunch.title).resolve(in: [other, lunch], at: now) == .event(lunch))
+    }
+
     @Test func asksAboutSameTitleEventsOnTheSameDay() {
         let morning = IntentTestSupport.event("Team Sync", start: Fixtures.date(2026, 11, 1, hour: 11))
         let evening = IntentTestSupport.event("Team Sync", start: Fixtures.date(2026, 11, 1, hour: 17))
         let tomorrow = IntentTestSupport.event("Team Sync", start: Fixtures.date(2026, 11, 2, hour: 11))
+        let calendar = Fixtures.calendar
         let resolution = EventReference.named("team sync")
             .resolve(in: [tomorrow, evening, morning], at: now, calendar: Fixtures.calendar)
         #expect(resolution == .choose([morning, evening]))
+        for answer in ["Team Sync at 17:00", "the 5pm one", "１７時の方"] {
+            #expect(EventReference.matchingStart(in: answer, options: resolution.events, calendar: calendar) == 1)
+        }
+        #expect(EventReference.matchingStart(in: "15:00", options: resolution.events, calendar: calendar) == nil)
         let later = EventReference.named("sync").resolve(in: [tomorrow, evening], at: now, calendar: Fixtures.calendar)
         #expect(later == .event(evening))
     }

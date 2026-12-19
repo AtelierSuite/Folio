@@ -62,15 +62,16 @@ public enum EventReference: Equatable, Sendable {
         for name: String, in events: [CalendarEvent], calendar: Calendar
     ) -> [CalendarEvent] {
         let query = folded(name)
-        let queryWords = words(in: query)
+        let queryWords = words(in: query).subtracting(["my", "the"])
         guard !queryWords.isEmpty else { return [] }
         let scores = events.map { event -> Int in
             let title = folded(event.title)
-            let titleWords = words(in: title)
+            let titleWords = words(in: title).subtracting(["my", "the"])
             guard !titleWords.isEmpty else { return 0 }
-            if title.contains(query) || query.contains(title) { return Int.max }
-            let shared = queryWords.intersection(titleWords).count
-            return shared * 2 >= min(queryWords.count, titleWords.count) ? shared : 0
+            if title == query { return Int.max }
+            if queryWords.isSubset(of: titleWords) { return queryWords.count }
+            if titleWords.isSubset(of: queryWords) { return titleWords.count }
+            return 0
         }
         guard let best = scores.max(), best > 0 else { return [] }
         var firstDays: [String: Date] = [:]
@@ -109,6 +110,24 @@ public enum EventReference: Equatable, Sendable {
         if exact.count == 1 { return .option(exact[0]) }
         if let number = Int(answer) { return titles.indices.contains(number - 1) ? .option(number - 1) : .other }
         return .unclear
+    }
+
+    public static func matchingStart(
+        in answer: String, options: [CalendarEvent], calendar: Calendar = .current
+    ) -> Int? {
+        let text = folded(answer)
+        let times = text.matches(of: /(?:^|[^0-9])([0-9]{1,2})(?::([0-9]{2})\s*([ap]m)?|\s*([ap]m)|時(?![0-9]))/)
+        guard times.count == 1, let match = times.first, var hour = Int(match.1), hour < 24 else { return nil }
+        let minute = match.2.flatMap { Int($0) } ?? 0
+        if let period = match.3 ?? match.4 {
+            guard (1...12).contains(hour) else { return nil }
+            hour = hour % 12 + (period == "pm" ? 12 : 0)
+        }
+        let matches = options.indices.filter { index in
+            let time = calendar.dateComponents([.hour, .minute], from: options[index].startDate)
+            return time.hour == hour && time.minute == minute
+        }
+        return matches.count == 1 ? matches.first : nil
     }
 
     /// Whether the digits in a reply allow it to mean the given option: none, or that option's number alone.
