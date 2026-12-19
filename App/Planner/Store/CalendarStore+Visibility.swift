@@ -34,6 +34,7 @@ extension CalendarStore {
     public func reloadDisplaySettings() {
         hidesDeclinedEvents = visibilityStorage.hidesDeclinedEvents
         overdueReminderPolicy = reminderSettings.overduePolicy
+        groupsRemindersWithEvents = reminderSettings.groupsWithEvents
         contentRevision += 1
     }
 }

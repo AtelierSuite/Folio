@@ -4,7 +4,12 @@ public struct AssociatedReminders: Sendable {
     public let byEvent: [String: [ReminderItem]]
     public let standalone: [ReminderItem]
 
-    public init(groups: [EventDuplicateGroup], reminders: [ReminderItem]) {
+    public init(groups: [EventDuplicateGroup], reminders: [ReminderItem], enabled: Bool = true) {
+        guard enabled else {
+            byEvent = [:]
+            standalone = reminders
+            return
+        }
         let events = groups.map(\.primary).filter { !$0.isAllDay && !$0.isBirthday }
             .sorted { $0.startDate < $1.startDate }
         let dueDates = reminders.compactMap { reminder in
@@ -49,10 +54,10 @@ public struct AssociatedReminders: Sendable {
     }
 
     public static func entries(
-        events: [CalendarEvent], reminders: [ReminderItem], calendar: Calendar
+        events: [CalendarEvent], reminders: [ReminderItem], calendar: Calendar, grouping: Bool = true
     ) -> [TimelineEntry] {
         let groups = EventDuplicateDetector(calendar: calendar).groups(in: events)
-        let associations = Self(groups: groups, reminders: reminders)
+        let associations = Self(groups: groups, reminders: reminders, enabled: grouping)
         return groups.map { group in
             var entry = TimelineEntry(group: group)
             let matches = associations.byEvent[group.id] ?? []

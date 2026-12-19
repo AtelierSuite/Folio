@@ -93,6 +93,7 @@ enum SyncedSettingsKeys {
         EventLocationSettings.defaultLocationKey,
         EventLocationSettings.savedLocationsKey,
         ReminderSettings.overduePolicyKey,
+        ReminderSettings.groupsWithEventsKey,
         CalendarVisibilityStorage.hidesDeclinedEventsKey
     ]
 

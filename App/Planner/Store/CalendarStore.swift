@@ -19,6 +19,7 @@ public final class CalendarStore {
         DuplicateDetectionSettings.shared.excludedCalendarIdentifiers
     public internal(set) var markedBirthdayCalendarIdentifiers = BirthdaySettings.shared.markedCalendarIdentifiers
     public internal(set) var overdueReminderPolicy: OverdueReminderPolicy
+    public internal(set) var groupsRemindersWithEvents: Bool
     public internal(set) var focusFilter: FocusFilter
     @ObservationIgnored var pendingRemovals: [UUID: PendingRemoval] = [:]
     @ObservationIgnored var pendingEventEdits: [UUID: PendingEventEdit] = [:]
@@ -62,6 +63,7 @@ public final class CalendarStore {
         self.reminderNotifications = reminderNotifications
         self.now = now
         overdueReminderPolicy = reminderSettings.overduePolicy
+        groupsRemindersWithEvents = reminderSettings.groupsWithEvents
         eventAuthorization = source.authorizationStatus(for: .event)
         reminderAuthorization = source.authorizationStatus(for: .reminder)
         hiddenCalendarIdentifiers = visibilityStorage.hiddenCalendarIdentifiers

@@ -168,7 +168,8 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         let contents = await layoutEngine.contents(
             events: shownEvents,
             reminders: shownReminders,
-            otherEntries: medicationMarkers.map { $0.timelineEntry(in: calendar.timeZone) }
+            otherEntries: medicationMarkers.map { $0.timelineEntry(in: calendar.timeZone) },
+            groupsRemindersWithEvents: store.groupsRemindersWithEvents
         )
         guard !Task.isCancelled, days == strip.days else { return }
         eventsByEntryIdentifier = Dictionary(shownEvents.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })

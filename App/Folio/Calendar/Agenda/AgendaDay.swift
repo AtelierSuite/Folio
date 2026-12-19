@@ -29,10 +29,13 @@ struct AgendaDay: Identifiable {
         in interval: DateInterval,
         events: [CalendarEvent],
         reminders: [ReminderItem],
+        groupsRemindersWithEvents: Bool = true,
         calendar: Calendar = .current
     ) -> [AgendaDay] {
         let eventGroups = EventDuplicateDetector(calendar: calendar).groups(in: events)
-        let associations = AssociatedReminders(groups: eventGroups, reminders: reminders)
+        let associations = AssociatedReminders(
+            groups: eventGroups, reminders: reminders, enabled: groupsRemindersWithEvents
+        )
         var days: [AgendaDay] = []
         var dayStart = interval.start
         while dayStart < interval.end {
