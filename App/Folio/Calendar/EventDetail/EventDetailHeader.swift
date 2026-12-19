@@ -9,22 +9,20 @@ struct EventDetailHeader: View {
 
     var body: some View {
         Section {
-            VStack(alignment: .leading, spacing: 6) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) {
-                        title
-                        Spacer(minLength: 0)
-                        calendarLabel
-                    }
-                    VStack(alignment: .leading, spacing: 6) {
-                        title
-                        calendarLabel
-                    }
+            VStack(alignment: .leading, spacing: 8) {
+                if let eventCalendar {
+                    Text(eventCalendar.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(event.color.color)
+                        .accessibilityLabel(String(localized: "Field.Calendar", table: "EventEditor"))
+                        .accessibilityValue(eventCalendar.title)
                 }
-                ForEach(dateLines, id: \.self) { line in
-                    Text(line)
-                        .foregroundStyle(.secondary)
-                }
+                Text(event.title.isEmpty ? String(localized: "Detail.Untitled", table: "EventEditor") : event.title)
+                    .font(.title.bold())
+                    .textSelection(.enabled)
+                schedule
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
                 EventDetailSecondaryTimeZoneLabel(event: event)
                 if let recurrence {
                     Label(recurrence.summary, systemImage: "repeat")
@@ -32,30 +30,35 @@ struct EventDetailHeader: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .calendarStripe(event.color.color)
+            .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
         }
     }
 
-    private var title: some View {
-        Text(event.title.isEmpty ? String(localized: "Detail.Untitled", table: "EventEditor") : event.title)
-            .font(.title2.bold())
-            .textSelection(.enabled)
+    @ViewBuilder private var schedule: some View {
+        let lines = dateLines
+        if calendar.isDate(event.startDate, inSameDayAs: event.endDate), let time = lines.last {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    Text(event.startDate, format: .dateTime.weekday().month().day().year())
+                    Circle().frame(width: 3, height: 3).accessibilityHidden(true)
+                    Text(time)
+                }
+                stackedDate(lines)
+            }
+        } else {
+            stackedDate(lines)
+        }
     }
 
-    @ViewBuilder
-    private var calendarLabel: some View {
-        if let eventCalendar {
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(event.color.color)
-                    .frame(width: 10, height: 10)
-                Text(eventCalendar.title)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+    private func stackedDate(_ lines: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ForEach(lines, id: \.self) { line in
+                Text(line)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(String(localized: "Field.Calendar", table: "EventEditor"))
-            .accessibilityValue(eventCalendar.title)
         }
     }
 

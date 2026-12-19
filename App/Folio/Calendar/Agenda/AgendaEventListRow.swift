@@ -8,9 +8,6 @@ struct AgendaEventListRow: View {
     let reminders: [ReminderItem]
     let onOpenReminder: (ReminderItem) -> Void
 
-    static let stripWidth: CGFloat = 6
-    static let contentLeadingInset: CGFloat = stripWidth + 14
-
     private var event: CalendarEvent {
         group.primary
     }
@@ -27,16 +24,11 @@ struct AgendaEventListRow: View {
                     .frame(minHeight: 44)
             }
         }
-        .padding(.leading, Self.contentLeadingInset)
-        .padding(.trailing, 16)
-        .background(alignment: .leading) {
-            Rectangle()
-                .fill(event.color.color.opacity(isPending ? 0.35 : 1))
-                .frame(width: Self.stripWidth)
-        }
+        .calendarStripe(event.color.color.opacity(isPending ? 0.35 : 1), verticalInset: 8)
+        .padding(.horizontal, 16)
         .overlay(alignment: .bottom) {
             if showsDivider {
-                AgendaRowDivider(leadingInset: Self.contentLeadingInset)
+                AgendaRowDivider(leadingInset: 32)
             }
         }
     }
