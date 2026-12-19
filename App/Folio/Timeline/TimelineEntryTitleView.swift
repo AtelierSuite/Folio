@@ -40,6 +40,7 @@ struct TimelineEntryTitleView: View {
             }
             if linked {
                 icon(Image("steno"), compact: compact)
+                    .scaleEffect(1.12)
                     .accessibilityLabel(String(localized: "Event.OpenNote", table: "LinkedNotes"))
             }
             DuplicateCountBadge(count: entry.duplicateCount)
