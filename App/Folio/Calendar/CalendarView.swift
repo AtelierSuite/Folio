@@ -7,6 +7,7 @@ struct CalendarView: View {
     @Environment(AppRouter.self) private var router
     @AppStorage("Calendar.ViewMode") var mode: CalendarViewMode = .day
     @State var navigation = CalendarNavigation()
+    @State private var showsIntelligence = false
     @State var composer: CalendarComposer?
     @State var intervalComposer: CalendarCreationComposer?
     @State var itemRequest: CalendarItemRequest?
@@ -19,6 +20,14 @@ struct CalendarView: View {
             content
                 .calendarCreationMenu(calendar: navigation.calendar)
                 .calendarPermissionGate()
+                .disabled(showsIntelligence)
+                .accessibilityHidden(showsIntelligence)
+                .overlay {
+                    if showsIntelligence, #available(iOS 27, macOS 27, *) {
+                        IntelligenceThread(itemRequest: $itemRequest)
+                            .transition(.identity)
+                    }
+                }
                 .navigationTitle(navigation.selectedDate.formatted(.dateTime.year().month(.wide)))
                 .alternateCalendarSubtitle(for: navigation.selectedDate, in: navigation.calendar)
                 #if os(iOS)
@@ -26,6 +35,7 @@ struct CalendarView: View {
                 #endif
                 .toolbar {
                     CalendarToolbar(
+                        showsIntelligence: $showsIntelligence,
                         mode: $mode,
                         composer: $composer,
                         isShowingInbox: $isShowingInbox,
