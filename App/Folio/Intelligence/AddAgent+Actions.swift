@@ -55,9 +55,15 @@ extension AddAgent {
         return "\(start) to \(end.prefix(10) == start.prefix(10) ? end.suffix(5) : end[...])"
     }
 
+    func clockTools(for input: String) -> [any Tool] {
+        if answeringAlarm { return [SetAlarm(agent: self)] }
+        return [ScheduleItem(agent: self)] + (mentionsAlarm(input) ? [SetAlarm(agent: self)] : [])
+    }
+
     func setAlarm(_ request: SetAlarm.Arguments) async throws -> String {
         try countStep()
         guard let date = parse(request.time) else { return "Invalid time. Use yyyy-MM-dd HH:mm." }
+        answeringAlarm = true
         guard date > .now else {
             pose(String(localized: "TimePassed", table: "Intelligence"))
             throw LookupError.finished
@@ -68,10 +74,17 @@ extension AddAgent {
 
     func ring(at date: Date, label: String) async {
         attemptedWrite = true
+        #if DEBUG && targetEnvironment(simulator)
+        if UserDefaults.standard.object(forKey: "SchedulingTestCount") != nil {
+            messages.append(Message(text: String(localized: "AlarmsDenied", table: "Intelligence")))
+            return
+        }
+        #endif
         let known = Set(alarms.alarms.map(\.id))
         switch await alarms.add(at: date, label: label) {
         case .scheduled:
-            if let alarm = alarms.alarms.first(where: { !known.contains($0.id) && $0.fireDate == date }) {
+            let minute = Calendar.current.dateInterval(of: .minute, for: date)?.start
+            if let alarm = alarms.alarms.first(where: { !known.contains($0.id) && $0.fireDate == minute }) {
                 let detail = alarm.fireDate.formatted(date: .abbreviated, time: .shortened)
                 messages.append(Message(text: alarm.title, symbol: "alarm", detail: detail, destination: .alarm(alarm)))
             } else {

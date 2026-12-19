@@ -156,11 +156,16 @@ final class IntelligenceSchedulingTests: XCTestCase {
     func testSetsNoReminderForAnAlarmRequest() throws {
         let app = try launch(currentEvents: 1)
         send("Set an alarm for when this meeting ends", in: app)
-        let send = app.buttons["Intelligence.Send"]
-        XCTAssertTrue(app.staticTexts.element(boundBy: 5).waitForExistence(timeout: 120))
-        XCTAssertTrue(send.wait(for: \.isEnabled, toEqual: false, timeout: 60))
-        XCTAssertFalse(app.buttons["Intelligence.OpenReminder"].exists)
-        XCTAssertFalse(app.buttons["Intelligence.OpenEvent"].exists)
+        assertQuestion("Folio isn’t allowed to set alarms", in: app)
+    }
+
+    @MainActor
+    func testKeepsAlarmIntentWhenProvidingATime() throws {
+        let app = try launch(currentEvents: 0)
+        send("Set an alarm for when this meeting ends", in: app)
+        assertQuestion("No event is happening right now", in: app)
+        send("Tomorrow at 8:00am", in: app)
+        assertQuestion("Folio isn’t allowed to set alarms", in: app)
     }
 
     @MainActor

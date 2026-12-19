@@ -40,6 +40,7 @@ final class AddAgent {
     var attemptedWrite = false
     var asked = false
     var answering = false
+    var answeringAlarm = false
     var saving = false
     var timedByClock = false
     var request = ""
@@ -123,10 +124,11 @@ final class AddAgent {
         case .readNote: [SearchAgenda(agent: self), ReadNote(agent: self)]
         case .addNote: [SearchAgenda(agent: self), AddNote(agent: self)]
         case .createEventOrReminder:
-            timedByClock
-                ? [ScheduleItem(agent: self)]
-                    + (alarms.isSupported && mentionsAlarm(input) ? [SetAlarm(agent: self)] : [])
-                : [ScheduleAroundEvent(agent: self)]
+            if !timedByClock {
+                [ScheduleAroundEvent(agent: self)]
+            } else {
+                clockTools(for: input)
+            }
         case .other, .reformatPreviousReply: []
         }
     }
@@ -139,6 +141,7 @@ final class AddAgent {
         searches = 0
         attemptedWrite = false
         answering = asked
+        answeringAlarm = answering && answeringAlarm
         asked = false
         saving = false
         steps = 0
@@ -181,6 +184,7 @@ final class AddAgent {
     private func respond(to input: String, history: [String], instructions: String) async throws -> String {
         let kind = try await classify(input, history: history)
         if kind == .createEventOrReminder, !timedByClock {
+            if !alarms.isSupported && (answeringAlarm || mentionsAlarm(input)) { throw LookupError.finished }
             timedByClock = try await !countsFromEvent()
         }
         do {

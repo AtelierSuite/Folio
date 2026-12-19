@@ -41,8 +41,11 @@ extension AddAgent {
 
     func scheduleAroundEvent(_ request: ScheduleAroundEvent.Arguments) async throws -> String {
         try countStep()
-        let alarm = request.kind == "alarm" && mentionsAlarm(self.request)
-        var draft = Draft(kind: request.kind == "alarm" && !alarm ? "reminder" : request.kind, title: request.title)
+        if request.kind == "alarm" && !answeringAlarm && !mentionsAlarm(self.request) {
+            return "Choose an event or reminder unless the user requested an alarm."
+        }
+        answeringAlarm = answeringAlarm || request.kind == "alarm"
+        var draft = Draft(kind: answeringAlarm ? "alarm" : request.kind, title: request.title)
         let anchor = try await anchor(for: request, sizing: &draft)
         let events = try await upcomingEvents()
         var positional: EventReference? = switch request.event {
