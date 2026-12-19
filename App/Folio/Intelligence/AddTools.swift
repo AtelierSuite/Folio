@@ -23,11 +23,11 @@ nonisolated struct SearchAgenda: Tool {
 nonisolated struct ScheduleItem: Tool {
     let agent: AddAgent
     let name = "scheduleItem"
-    let description = "Create an event or timed reminder. Choose a sensible future time for an unspecified reminder."
+    let description = "Schedule a calendar event by default. Use reminder only for explicit reminder requests."
 
     @Generable
     struct Arguments {
-        @Guide(.anyOf(["event", "reminder"]))
+        @Guide(description: "Default to event, including activities without times.", .anyOf(["event", "reminder"]))
         var kind: String
         var title: String
         @Guide(description: "Local yyyy-MM-dd HH:mm, 24-hour clock")
