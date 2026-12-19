@@ -33,6 +33,11 @@ struct SettingsWindow: View {
             }
             .id(selectedCategory)
         }
+        .onAppear {
+            if selectedCategory == .eventNotifications || selectedCategory == .reminderNotifications {
+                selectedCategory = .notifications
+            }
+        }
         .frame(width: 800, height: 560)
     }
 }

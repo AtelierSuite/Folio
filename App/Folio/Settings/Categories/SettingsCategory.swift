@@ -6,7 +6,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     case accounts
     case calendars
     case reminders
-    case alarms
     case workWeek
     case flexTime
     case locations
@@ -38,12 +37,11 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .accounts: String(localized: "Category.Accounts", table: "Settings")
         case .calendars: String(localized: "Category.Calendars", table: "Settings")
         case .reminders: String(localized: "Settings.Header", table: "Reminders")
-        case .alarms: String(localized: "Category.Alarms", table: "Settings")
         case .workWeek: String(localized: "WorkWeek.Title", table: "Week")
         case .flexTime: String(localized: "Title", table: "FlexTime")
         case .locations: String(localized: "Settings.Header", table: "Locations")
         case .notes: String(localized: "Category.Notes", table: "Settings")
-        case .notifications: String(localized: "Category.AllNotifications", table: "Settings")
+        case .notifications: String(localized: "Group.NotificationsAndAlarms", table: "Settings")
         case .eventNotifications: String(localized: "Section.Events", table: "NotificationSounds")
         case .reminderNotifications: String(localized: "Section.Reminders", table: "NotificationSounds")
         case .recap: String(localized: "Title", table: "Recap")
@@ -70,7 +68,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .accounts: .settingsAccounts
         case .calendars: .settingsCalendars
         case .reminders: .settingsReminders
-        case .alarms: .settingsAlarms
         case .workWeek: .settingsWorkWeek
         case .flexTime: .settingsFlexTime
         case .locations: .settingsLocations
@@ -105,7 +102,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
 
     func isAvailable(with capabilities: PlatformCapabilities) -> Bool {
         switch self {
-        case .alarms, .wakeUpAlarm: capabilities.supports(.alarms)
+        case .wakeUpAlarm: capabilities.supports(.alarms)
         case .countdowns: capabilities.supports(.liveActivityCountdown)
         case .energyLevel, .sleep: capabilities.supports(.sleep)
         case .medications: capabilities.supports(.medications)

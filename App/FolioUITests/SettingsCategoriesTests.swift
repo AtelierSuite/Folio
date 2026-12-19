@@ -7,8 +7,6 @@ final class SettingsCategoriesTests: XCTestCase {
         ("calendars", "SecondaryTimeZoneToggle"),
         ("workWeek", "WorkWeek.Day.5"),
         ("locations", "DefaultLocationButton"),
-        ("eventNotifications", "NotificationSoundDefault.Events"),
-        ("reminderNotifications", "NotificationSoundDefault.Reminders"),
         ("notes", "LinkedNotes.WritesLinkToEvent"),
         ("search", "Search.Settings.MonthsBack"),
         ("weather", "WeatherToggle"),
@@ -39,8 +37,30 @@ final class SettingsCategoriesTests: XCTestCase {
             attachScreenshot(named: "Settings-\(category)")
             app.navigationBars.buttons.element(boundBy: 0).tap()
         }
+    }
 
-        app.buttons["NotificationSettingsLink"].tap()
+    @MainActor
+    func testNotificationsAndAlarmsOpensBothAlertTypes() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-FolioSkipOnboarding", "-AppleLanguages", "(en)"]
+        app.launch()
+        app.buttons["Settings"].firstMatch.tap()
+        let general = app.buttons["SettingsCategory.general"]
+        XCTAssertTrue(general.waitForExistence(timeout: 10))
+        let notifications = app.buttons["NotificationSettingsLink"]
+        XCTAssertGreaterThan(notifications.frame.minY, general.frame.minY)
+        XCTAssertFalse(app.buttons["SettingsCategory.eventNotifications"].exists)
+        XCTAssertFalse(app.buttons["SettingsCategory.reminderNotifications"].exists)
+        app.openSettingsCategory("notifications")
+        for category in ["eventNotifications", "reminderNotifications"] {
+            app.buttons["SettingsCategory.\(category)"].tap()
+            let kind = category == "eventNotifications" ? "Events" : "Reminders"
+            let sound = app.descendants(matching: .any)["NotificationSoundDefault.\(kind)"].firstMatch
+            XCTAssertTrue(sound.waitForExistence(timeout: 5))
+            attachScreenshot(named: "Settings-\(category)")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
+        XCTAssertTrue(app.buttons["AlarmSnoozeTimePicker"].exists)
         XCTAssertTrue(app.switches["NotificationsEnabledToggle"].waitForExistence(timeout: 5))
         attachScreenshot(named: "Settings-notifications")
     }

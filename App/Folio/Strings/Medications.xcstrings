@@ -267,61 +267,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktiviere alle Mitteilungen, um Erinnerungen zu senden."
+            "value": "Aktiviere Mitteilungen, um Erinnerungen zu senden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn on All Notifications to send reminders."
+            "value": "Turn on notifications to send reminders."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activez toutes les notifications pour envoyer des rappels."
+            "value": "Activez les notifications pour envoyer des rappels."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attiva tutte le notifiche per inviare promemoria."
+            "value": "Attiva le notifiche per inviare promemoria."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リマインダーを送信するには「すべての通知」をオンにしてください。"
+            "value": "リマインダーを送信するには通知をオンにしてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "알림을 보내려면 모든 알림을 켜세요."
+            "value": "미리 알림을 보내려면 알림을 켜세요."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zet alle meldingen aan om herinneringen te sturen."
+            "value": "Zet meldingen aan om herinneringen te sturen."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bật tất cả thông báo để gửi lời nhắc."
+            "value": "Bật thông báo để gửi lời nhắc."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "要发送提醒，请打开“所有通知”。"
+            "value": "要发送提醒，请打开通知。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "若要傳送提醒，請開啟「所有通知」。"
+            "value": "若要傳送提醒，請開啟通知。"
           }
         }
       }

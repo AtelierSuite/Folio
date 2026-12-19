@@ -15,8 +15,8 @@ struct AlarmSnoozeSection: View {
                 }
             }
             .accessibilityIdentifier("AlarmSnoozeTimePicker")
-        } footer: {
-            Text(String(localized: "Snooze.Footer", table: "Alarms"))
+        } header: {
+            Text(String(localized: "Snooze.Section", table: "Alarms"))
         }
         .onChange(of: minutes) { _, newValue in
             AlarmSnoozeSettings().minutes = newValue

@@ -10,7 +10,6 @@ struct SettingsCategoryView: View {
         case .accounts: AccountsSettingsView()
         case .calendars: CalendarsSettingsView()
         case .reminders: RemindersSettingsView()
-        case .alarms: AlarmSettingsView()
         case .workWeek: WorkWeekSettingsView()
         case .flexTime: FlexTimeSettingsView()
         case .locations: LocationSettingsView()

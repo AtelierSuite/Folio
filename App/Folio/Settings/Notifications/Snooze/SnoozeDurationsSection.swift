@@ -19,8 +19,6 @@ struct SnoozeDurationsSection: View {
             .accessibilityIdentifier("SnoozeSecondPicker")
         } header: {
             Text(String(localized: "Snooze.Section", table: "Notifications"))
-        } footer: {
-            Text(String(localized: "Snooze.Footer", table: "Notifications"))
         }
         .disabled(!scheduler.isEnabled)
     }

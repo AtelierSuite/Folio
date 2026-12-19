@@ -27,7 +27,7 @@ enum ScreenshotStage: String {
         guard let stage = requested else { return }
         let defaults = UserDefaults.standard
         defaults.set(stage.viewMode.rawValue, forKey: "Calendar.ViewMode")
-        defaults.set(SettingsCategory.eventNotifications.rawValue, forKey: "SettingsWindow.selectedCategory")
+        defaults.set(SettingsCategory.notifications.rawValue, forKey: "SettingsWindow.selectedCategory")
         SleepPreferences().showsOnTimeline = true
     }
 
