@@ -332,61 +332,61 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create. Asking to be reminded or to add something creates an item, even when its time depends on an existing event."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create. Asking to be reminded or to add something creates an item, even when its time depends on an existing event."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create. Asking to be reminded or to add something creates an item, even when its time depends on an existing event."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create. Asking to be reminded or to add something creates an item, even when its time depends on an existing event."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create. Asking to be reminded or to add something creates an item, even when its time depends on an existing event."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create. Asking to be reminded or to add something creates an item, even when its time depends on an existing event."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create. Asking to be reminded or to add something creates an item, even when its time depends on an existing event."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create. Asking to be reminded or to add something creates an item, even when its time depends on an existing event."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create. Asking to be reminded or to add something creates an item, even when its time depends on an existing event."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create."
+            "value": "Classify the latest request. Use prior context only to resolve references. Changing the format of a previous answer needs no new lookup. A title with a date or time and no question is a new item to create. Asking to be reminded or to add something creates an item, even when its time depends on an existing event."
           }
         }
       }
@@ -842,6 +842,331 @@
           "stringUnit": {
             "state": "translated",
             "value": "Other"
+          }
+        }
+      }
+    },
+    "Instructions.Saving": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+          }
+        }
+      }
+    },
+    "Instructions.NothingSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+          }
+        }
+      }
+    },
+    "Instructions.Answering": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+          }
+        }
+      }
+    },
+    "Choice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+          }
+        }
+      }
+    },
+    "Choice.None": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
           }
         }
       }

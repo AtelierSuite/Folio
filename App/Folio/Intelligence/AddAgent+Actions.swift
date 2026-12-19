@@ -3,10 +3,20 @@ import Planner
 
 @available(iOS 27, macOS 27, *)
 extension AddAgent {
-    private enum LookupError: Error { case limitReached }
+    enum LookupError: Error {
+        case limitReached
+        case finished
+    }
+
+    func countStep() throws {
+        try Task.checkCancellation()
+        guard !settled else { throw LookupError.finished }
+        steps += 1
+        guard steps <= 8 else { throw LookupError.limitReached }
+    }
 
     func search(_ request: SearchAgenda.Arguments) async throws -> String {
-        try Task.checkCancellation()
+        try countStep()
         searches += 1
         guard searches <= 4 else { throw LookupError.limitReached }
         guard let start = parse(request.day + " 00:00"),
@@ -17,15 +27,16 @@ extension AddAgent {
         var lines: [String] = []
         await store.loadCalendarsIfNeeded()
         if store.eventAuthorization.allowsReading {
+            var happening = 0
             for event in await store.backgroundEvents(in: interval)
             where query.isEmpty || event.title.localizedStandardContains(query) {
                 let number = events.count + 1
                 events[number] = event
-                let date = clock.string(from: event.startDate)
-                let finish = clock.string(from: event.endDate)
-                lines.append("\(event.title.prefix(60)) | \(date) to \(finish) | eventNumber=\(number)")
+                if CurrentEvents.isHappening(event, at: .now) { happening += 1 }
+                lines.append("\(event.title.prefix(60)) | \(span(of: event)) | eventNumber=\(number)")
                 if lines.count == 8 { break }
             }
+            if saving, interval.contains(.now) { lines.append(happeningNote(happening)) }
         } else { lines.append("Calendar access unavailable") }
         if store.reminderAuthorization.allowsReading {
             for reminder in await store.backgroundReminders(in: interval)
@@ -38,68 +49,26 @@ extension AddAgent {
         return lines.isEmpty ? "No matches" : lines.joined(separator: "\n")
     }
 
-    func schedule(_ request: ScheduleItem.Arguments) async throws -> String {
-        guard let start = parse(request.start) else { return "Invalid start. Use yyyy-MM-dd HH:mm." }
-        let end = request.end.flatMap(parse)
-        if request.kind == "event", request.end != nil, (end ?? start) <= start { return "Invalid end." }
-        if request.kind == "reminder" {
-            return try await saveReminder(title: request.title, at: start)
-        }
-        return try await write {
-            if store.eventAuthorization == .notDetermined {
-                try await store.requestFullAccessToEvents()
-            }
-            try Task.checkCancellation()
-            let event = try await EventIntentActions(store: store).createEvent(
-                NewEventRequest(title: request.title, startDate: start, endDate: end, location: request.location)
-            )
-            let dates = (event.startDate..<event.endDate).formatted()
-            return Message(
-                text: event.title, symbol: "calendar", detail: dates,
-                destination: .event(CalendarItemRequest(reference: event.reference, date: event.startDate))
-            )
-        }
+    private func span(of event: CalendarEvent) -> String {
+        let start = clock.string(from: event.startDate)
+        if event.isAllDay { return "\(start.prefix(10)) all day" }
+        let end = clock.string(from: event.endDate)
+        let happening = CurrentEvents.isHappening(event, at: .now) ? " | happening now" : ""
+        return "\(start) to \(end.prefix(10) == start.prefix(10) ? end.suffix(5) : end[...])\(happening)"
     }
 
-    func remindAfterCurrentEvent(_ reminder: CurrentEventReminder, now: Date) async throws {
-        await store.loadCalendarsIfNeeded()
-        if store.eventAuthorization == .notDetermined {
-            try await store.requestFullAccessToEvents()
-        }
-        guard store.eventAuthorization.allowsReading else { throw PlannerIntentError.noCalendarAccess }
-        let candidates = await store.backgroundEvents(in: DateInterval(start: now, duration: 1))
-        try Task.checkCancellation()
-        guard let end = reminder.endTime(in: candidates, at: now), end > .now else {
-            messages.append(Message(text: String(localized: "SpecifyReminderTime", table: "Intelligence")))
-            return
-        }
-        _ = try await saveReminder(title: reminder.title, at: end)
-    }
-
-    private func saveReminder(title: String, at start: Date) async throws -> String {
-        guard start > .now else { return "Choose a future time." }
-        return try await write {
-            if store.reminderAuthorization == .notDetermined {
-                _ = try await store.requestFullAccessToReminders()
-            }
-            try Task.checkCancellation()
-            guard start > .now else { throw PlannerIntentError.invalidDates }
-            let item = try await ReminderIntentActions(store: store).createReminder(
-                NewReminderRequest(title: title, dueDate: start, alertAtDueTime: true)
-            )
-            let request = CalendarItemRequest(reference: item.reference, date: item.dueDate ?? start)
-            return Message(
-                text: item.title, symbol: "checklist", detail: item.dueDate?.formatted(),
-                destination: .reminder(request)
-            )
+    private func happeningNote(_ count: Int) -> String {
+        switch count {
+        case 0: "Note: no event is happening now."
+        case 1: "Note: 1 event is happening now."
+        default: "Note: \(count) events are happening now."
         }
     }
 
     func setAlarm(_ request: SetAlarm.Arguments) async throws -> String {
+        try countStep()
         guard let date = parse(request.time) else { return "Invalid time. Use yyyy-MM-dd HH:mm." }
         guard date > .now else { return "Choose a future time." }
-        try Task.checkCancellation()
-        guard !attemptedWrite else { return "Already attempted. Stop." }
         attemptedWrite = true
         let known = Set(alarms.alarms.map(\.id))
         switch await alarms.add(at: date, label: request.label ?? "") {
@@ -163,21 +132,21 @@ extension AddAgent {
         }
     }
 
-    private func parse(_ value: String) -> Date? {
+    func parse(_ value: String) -> Date? {
         guard let date = clock.date(from: value), clock.string(from: date) == value else { return nil }
         return date
     }
 
-    private func write(_ action: () async throws -> Message) async throws -> String {
+    func write(_ action: () async throws -> Message) async throws -> String {
         try Task.checkCancellation()
-        guard !attemptedWrite else { return "Already attempted. Stop." }
+        guard !settled else { throw LookupError.finished }
         attemptedWrite = true
         do {
             messages.append(try await action())
-            return "Saved. Stop."
         } catch {
             if !Task.isCancelled { showFailure(error) }
             throw error
         }
+        throw LookupError.finished
     }
 }

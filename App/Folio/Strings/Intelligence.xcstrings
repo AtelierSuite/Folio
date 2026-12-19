@@ -521,67 +521,132 @@
         }
       }
     },
-    "SpecifyReminderTime": {
+    "WhichEvent %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I couldn’t identify a single current event. What time should I remind you?"
+            "value": "Which event do you mean: %@?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "現在のイベントを特定できませんでした。何時にリマインドしますか？"
+            "value": "どのイベントのことですか：%@？"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法确定当前日程。需要我几点提醒你？"
+            "value": "你指的是哪个日程：%@？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法確定目前的行程。要我幾點提醒你？"
+            "value": "你指的是哪個行程：%@？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "현재 일정을 특정할 수 없습니다. 몇 시에 알려 드릴까요?"
+            "value": "어느 일정을 말씀하시나요: %@?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je n’ai pas pu identifier l’événement en cours. À quelle heure souhaitez-vous un rappel ?"
+            "value": "De quel événement parlez-vous : %@ ?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ich konnte den aktuellen Termin nicht eindeutig bestimmen. Wann soll ich dich erinnern?"
+            "value": "Welchen Termin meinst du: %@?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non ho potuto individuare un unico evento in corso. A che ora vuoi il promemoria?"
+            "value": "Quale evento intendi: %@?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ik kon de huidige afspraak niet bepalen. Hoe laat wil je een herinnering?"
+            "value": "Welke afspraak bedoel je: %@?"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tôi không xác định được sự kiện hiện tại. Bạn muốn tôi nhắc lúc mấy giờ?"
+            "value": "Bạn muốn nói sự kiện nào: %@?"
+          }
+        }
+      }
+    },
+    "ConfirmEvent %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do you mean %@?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@のことですか？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你指的是%@吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你指的是%@嗎？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 일정을 말씀하시나요?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parlez-vous de %@ ?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meinst du %@?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intendi %@?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedoel je %@?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ý bạn là %@ phải không?"
           }
         }
       }
