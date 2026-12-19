@@ -19,7 +19,8 @@ extension AddAgent {
             where query.isEmpty || event.title.localizedStandardContains(query) {
                 let number = events.count + 1
                 events[number] = event
-                lines.append("Event \(number) \(clock.string(from: event.startDate)) \(event.title.prefix(60))")
+                let date = clock.string(from: event.startDate)
+                lines.append("\(event.title.prefix(60)) | \(date) | eventNumber=\(number)")
                 if lines.count == 8 { break }
             }
         } else { lines.append("Calendar access unavailable") }

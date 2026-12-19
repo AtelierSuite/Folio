@@ -4,13 +4,16 @@ import FoundationModels
 nonisolated struct SearchAgenda: Tool {
     let agent: AddAgent
     let name = "searchAgenda"
-    let description = "Read one day or search up to 31 days by title. Event numbers identify note targets."
+    let description = """
+    Search calendar events and reminders over 1 to 31 days. Include all matches and keep event numbers private.
+    """
 
     @Generable
     struct Arguments {
         @Guide(description: "First local day, yyyy-MM-dd")
         var day: String
         var days: Int?
+        @Guide(description: "Omit this filter when listing a day or finding an event for a note")
         var titleContains: String?
     }
 
@@ -27,10 +30,10 @@ nonisolated struct ScheduleItem: Tool {
 
     @Generable
     struct Arguments {
-        @Guide(description: "Default to event, including activities without times.", .anyOf(["event", "reminder"]))
+        @Guide(.anyOf(["event", "reminder"]))
         var kind: String
         var title: String
-        @Guide(description: "Local yyyy-MM-dd HH:mm, 24-hour clock")
+        @Guide(description: "Local yyyy-MM-dd HH:mm. Infer a sensible time if omitted, future for reminders.")
         var start: String
         @Guide(description: "Optional event end, yyyy-MM-dd HH:mm")
         var end: String?
@@ -46,7 +49,10 @@ nonisolated struct ScheduleItem: Tool {
 nonisolated struct AddNote: Tool {
     let agent: AddAgent
     let name = "addNote"
-    let description = "Append to an event or daily note, creating it if needed, or create a standalone note."
+    let description = """
+    Append to an event or daily note, or create a standalone note.
+    For event notes, call searchAgenda first and ask which event if ambiguous.
+    """
 
     @Generable
     struct Arguments {
@@ -73,6 +79,7 @@ nonisolated struct ReadNote: Tool {
 
     @Generable
     struct Arguments {
+        @Guide(description: "Event number from searchAgenda")
         var eventNumber: Int?
         @Guide(description: "Daily note date, yyyy-MM-dd")
         var day: String?
