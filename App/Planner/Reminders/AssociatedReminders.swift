@@ -5,26 +5,42 @@ public struct AssociatedReminders: Sendable {
     public let standalone: [ReminderItem]
 
     public init(groups: [EventDuplicateGroup], reminders: [ReminderItem]) {
-        let starts = Dictionary(grouping: groups.filter { !$0.primary.isAllDay && !$0.primary.isBirthday }) {
-            Self.minute($0.primary.startDate)
+        let events = groups.map(\.primary).filter { !$0.isAllDay && !$0.isBirthday }
+            .sorted { $0.startDate < $1.startDate }
+        let dueDates = reminders.compactMap { reminder in
+            reminder.hasDueTime && !reminder.isCarriedForward ? reminder.dueDate : nil
+        }
+        var pending = events[...]
+        var active: [CalendarEvent] = []
+        var owners: [Date: String] = [:]
+        for due in Set(dueDates).sorted() {
+            while let next = pending.first, Self.minute(next.startDate) <= Self.minute(due) {
+                active.append(next)
+                pending.removeFirst()
+            }
+            active.removeAll { event in
+                if event.startDate == event.endDate { return Self.minute(event.startDate) != Self.minute(due) }
+                return event.endDate <= due
+            }
+            let starting = active.filter { Self.minute($0.startDate) == Self.minute(due) }
+            let candidates = starting.isEmpty ? active : starting
+            if candidates.count == 1 { owners[due] = candidates.first?.id }
+        }
+        func owner(of reminder: ReminderItem) -> String? {
+            guard reminder.hasDueTime, !reminder.isCarriedForward, let due = reminder.dueDate else { return nil }
+            return owners[due]
         }
         var matches: [String: [ReminderItem]] = [:]
-        var owners: [String?] = []
         for reminder in reminders {
-            guard reminder.hasDueTime, !reminder.isCarriedForward, let due = reminder.dueDate,
-                  let candidates = starts[Self.minute(due)], candidates.count == 1,
-                  let event = candidates.first else {
-                owners.append(nil)
-                continue
+            if let identifier = owner(of: reminder) {
+                matches[identifier, default: []].append(reminder)
             }
-            owners.append(event.id)
-            matches[event.id, default: []].append(reminder)
         }
         let associated = matches.filter { $0.value.count >= 2 }
         byEvent = associated
-        standalone = zip(reminders, owners).compactMap { reminder, owner in
-            if let owner, associated[owner] != nil { return nil }
-            return reminder
+        standalone = reminders.filter { reminder in
+            guard let identifier = owner(of: reminder) else { return true }
+            return associated[identifier] == nil
         }
     }
 

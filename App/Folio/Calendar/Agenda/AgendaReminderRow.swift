@@ -4,7 +4,7 @@ import SwiftUI
 struct AgendaReminderRow: View {
     @Environment(UndoCoordinator.self) private var undoCoordinator
     let reminder: ReminderItem
-    var showsDueTime = true
+    var eventStart: Date?
     var showsDueDay = false
     let onOpen: () -> Void
     @State private var pendingCompletion: Bool?
@@ -34,7 +34,7 @@ struct AgendaReminderRow: View {
                             .foregroundStyle(isCompleted ? .secondary : .primary)
                         if reminder.isCarriedForward && !isCompleted {
                             ReminderOverdueLabel(reminder: reminder)
-                        } else if showsDueTime, let dueDateFormat, let dueDate = reminder.dueDate {
+                        } else if let dueDateFormat, let dueDate = reminder.dueDate {
                             Text(dueDate, format: dueDateFormat)
                                 .font(.subheadline)
                                 .foregroundStyle(isOverdue(dueDate) ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
@@ -70,7 +70,13 @@ struct AgendaReminderRow: View {
     }
 
     private var dueDateFormat: Date.FormatStyle? {
-        switch (showsDueDay, reminder.hasDueTime) {
+        if let eventStart, let due = reminder.dueDate {
+            if Calendar.current.isDate(eventStart, equalTo: due, toGranularity: .minute) { return nil }
+            if !Calendar.current.isDate(eventStart, inSameDayAs: due) {
+                return .dateTime.weekday().month().day().hour().minute()
+            }
+        }
+        return switch (showsDueDay, reminder.hasDueTime) {
         case (true, true): .dateTime.weekday().month().day().hour().minute()
         case (true, false): .dateTime.weekday().month().day()
         case (false, true): .dateTime.hour().minute()

@@ -23,7 +23,7 @@ struct AgendaEventListRow: View {
         VStack(alignment: .leading, spacing: 0) {
             header.padding(.vertical, 10)
             ForEach(reminders) { reminder in
-                AgendaReminderRow(reminder: reminder, showsDueTime: false) { onOpenReminder(reminder) }
+                AgendaReminderRow(reminder: reminder, eventStart: event.startDate) { onOpenReminder(reminder) }
                     .frame(minHeight: 44)
             }
         }

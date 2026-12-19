@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AssociatedRemindersSection: View {
     @Environment(CalendarStore.self) private var store
+    let eventStart: Date
     let reminders: [ReminderItem]
     let onOpen: (ReminderItem) -> Void
 
@@ -11,7 +12,7 @@ struct AssociatedRemindersSection: View {
         ForEach(sections) { section in
             Section {
                 ForEach(section.reminders) { reminder in
-                    AgendaReminderRow(reminder: reminder, showsDueTime: false) { onOpen(reminder) }
+                    AgendaReminderRow(reminder: reminder, eventStart: eventStart) { onOpen(reminder) }
                 }
             } header: {
                 if sections.count > 1, let list = section.list {

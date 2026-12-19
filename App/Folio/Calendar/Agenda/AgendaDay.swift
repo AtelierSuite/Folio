@@ -5,6 +5,7 @@ struct AgendaDay: Identifiable {
     let interval: DateInterval
     let eventGroups: [EventDuplicateGroup]
     let reminders: [ReminderItem]
+    let associated: [String: [ReminderItem]]
 
     var events: [CalendarEvent] {
         eventGroups.map(\.primary)
@@ -31,6 +32,7 @@ struct AgendaDay: Identifiable {
         calendar: Calendar = .current
     ) -> [AgendaDay] {
         let eventGroups = EventDuplicateDetector(calendar: calendar).groups(in: events)
+        let associations = AssociatedReminders(groups: eventGroups, reminders: reminders)
         var days: [AgendaDay] = []
         var dayStart = interval.start
         while dayStart < interval.end {
@@ -40,7 +42,8 @@ struct AgendaDay: Identifiable {
                 interval: dayInterval,
                 eventGroups: eventGroups.filter { $0.primary.overlaps(dayInterval) && $0.primary.isBirthday }
                     + eventGroups.filter { $0.primary.overlaps(dayInterval) && !$0.primary.isBirthday },
-                reminders: reminders.filter { $0.isDue(in: dayInterval) }
+                reminders: associations.standalone.filter { $0.isDue(in: dayInterval) },
+                associated: associations.byEvent
             ))
             dayStart = dayEnd
         }

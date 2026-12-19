@@ -52,7 +52,9 @@ struct EventDetailView: View {
                 EventDetailPollSection(event: event)
                 EventDetailInfoSection(event: event, draft: draft, calendar: eventCalendar)
                 if !associatedReminders.isEmpty {
-                    AssociatedRemindersSection(reminders: associatedReminders) { openedReminder = $0 }
+                    AssociatedRemindersSection(eventStart: event.startDate, reminders: associatedReminders) {
+                        openedReminder = $0
+                    }
                 }
                 EventDetailDuplicatesSection(duplicates: duplicates, onSelect: show)
                 EventDetailAttendeesSection(event: event)

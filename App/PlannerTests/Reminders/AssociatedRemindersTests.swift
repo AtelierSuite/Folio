@@ -12,12 +12,12 @@ struct AssociatedRemindersTests {
         )
     }
 
-    @Test func groupsOnlyTheMatchingMinuteAndPreservesOrder() {
+    @Test func groupsAcrossDurationAndPreservesOrder() {
         let event = Fixtures.event(local: "Meeting", start: start)
         var carried = timed("Carried")
         carried.carriedForwardDate = start
         let reminders = [
-            timed("First"), timed("Later", seconds: 60), carried, timed("Second", seconds: 59),
+            timed("First"), timed("Later", seconds: 3600), carried, timed("Second", seconds: 3599),
             Fixtures.reminder(local: "Untimed", due: start)
         ]
         let groups = EventDuplicateDetector(calendar: Fixtures.calendar).groups(in: [event])
@@ -38,6 +38,41 @@ struct AssociatedRemindersTests {
         let ambiguous = AssociatedReminders(groups: detector.groups(in: events), reminders: reminders)
         #expect(ambiguous.standalone == reminders)
         #expect(ambiguous.byEvent.isEmpty)
+    }
+
+    @Test func exactStartsWinAndAmbiguousInteriorsStaySeparate() {
+        let first = Fixtures.event(local: "First", start: start)
+        let second = Fixtures.event(local: "Second", start: start.addingTimeInterval(1800))
+        let groups = EventDuplicateDetector(calendar: Fixtures.calendar).groups(in: [second, first])
+        let reminders = [
+            timed("Before", seconds: -60), timed("Start"), timed("Early", seconds: 900),
+            timed("Exact", seconds: 1800), timed("Overlap", seconds: 2400),
+            timed("Late", seconds: 3600), timed("End", seconds: 5400)
+        ]
+        let result = AssociatedReminders(groups: groups, reminders: reminders)
+        #expect(result.byEvent[first.id]?.map(\.title) == ["Start", "Early"])
+        #expect(result.byEvent[second.id]?.map(\.title) == ["Exact", "Late"])
+        #expect(result.standalone.map(\.title) == ["Before", "Overlap", "End"])
+    }
+
+    @Test func backToBackEventsDoNotShareTheBoundary() {
+        let first = Fixtures.event(local: "First", start: start)
+        let second = Fixtures.event(local: "Second", start: first.endDate)
+        let groups = EventDuplicateDetector(calendar: Fixtures.calendar).groups(in: [first, second])
+        let reminders = [timed("Alone"), timed("Boundary", seconds: 3600), timed("Inside", seconds: 4500)]
+        let result = AssociatedReminders(groups: groups, reminders: reminders)
+        #expect(result.byEvent[second.id]?.map(\.title) == ["Boundary", "Inside"])
+        #expect(result.standalone.map(\.title) == ["Alone"])
+    }
+
+    @MainActor
+    @Test func overnightDetailsIncludeBothDays() async {
+        let event = Fixtures.event(local: "Overnight", start: start, hours: 18)
+        let reminders = [timed("Evening", seconds: 36000), timed("Next day", seconds: 60000)]
+        let source = FakeCalendarDataSource(events: [event], reminders: reminders)
+        let store = CalendarStore(source: source, now: { [start] in start })
+        let loaded = await store.associatedReminders(for: event, calendar: Fixtures.calendar)
+        #expect(Set(loaded) == Set(reminders))
     }
 
     @MainActor
