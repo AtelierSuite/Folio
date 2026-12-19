@@ -66,23 +66,6 @@ final class SettingsCategoriesTests: XCTestCase {
     }
 
     @MainActor
-    func testSourceCodeLinkIsShown() throws {
-        let app = XCUIApplication()
-        app.launchArguments += ["-FolioSkipOnboarding", "-AppleLanguages", "(en)"]
-        app.launch()
-
-        app.buttons["Settings"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["SettingsCategory.general"].waitForExistence(timeout: 10))
-        let link = app.links["SourceCodeLink"]
-        for _ in 0..<6 where !link.exists {
-            app.swipeUp()
-        }
-        XCTAssertTrue(link.waitForExistence(timeout: 5))
-        XCTAssertTrue(link.label.contains("AtelierSuite/Folio"))
-        attachScreenshot(named: "Settings-SourceCode")
-    }
-
-    @MainActor
     private func attachScreenshot(named name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name

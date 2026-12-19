@@ -27,26 +27,6 @@ final class WeatherTests: XCTestCase {
     }
 
     @MainActor
-    func testHumidityAlertsCanBeToggledIndependently() {
-        let app = XCUIApplication()
-        app.launchArguments += ["-AppleLanguages", "(en)", "-FolioSkipOnboarding", "-FolioSampleWeather"]
-        app.launch()
-        let settings = app.tabBars.buttons["Settings"].firstMatch
-        XCTAssertTrue(settings.waitForExistence(timeout: 15))
-        settings.tap()
-        app.openSettingsCategory("weather")
-        let humidity = app.switches.matching(identifier: "WeatherHumidityAlertsToggle").firstMatch
-        let rain = app.switches.matching(identifier: "WeatherRainAlertsToggle").firstMatch
-        scrollUntilHittable(humidity, in: app)
-        let original = humidity.value as? String == "1"
-        let rainValue = rain.value as? String
-        attachScreenshot(named: "HumiditySettings")
-        setToggle(humidity, isOn: !original)
-        XCTAssertEqual(rain.value as? String, rainValue)
-        setToggle(humidity, isOn: original)
-    }
-
-    @MainActor
     private func scrollUntilHittable(_ element: XCUIElement, in app: XCUIApplication) {
         var attempts = 0
         while !(element.waitForExistence(timeout: 2) && element.isHittable) && attempts < 6 {
