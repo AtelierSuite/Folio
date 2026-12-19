@@ -12,6 +12,7 @@ struct ReminderEditorView: View {
     @State private var urlText: String
     @State private var styleDraft: NotificationStyleDraft
     @State private var earlyAlertDraft: ReminderEarlyAlertDraft
+    @State private var isEditing = false
     @State private var isWorking = false
     @State private var failure: ReminderEditorFailure?
     @State private var isConfirmingConversion = false
@@ -34,10 +35,18 @@ struct ReminderEditorView: View {
         _earlyAlertDraft = State(initialValue: ReminderEarlyAlertDraft(reference: mode.reminder?.reference))
     }
 
+    private var showsDetails: Bool {
+        mode.reminder != nil && !isEditing
+    }
+
+    private var title: String {
+        showsDetails ? String(localized: "Title.Details", table: "ReminderEditor") : mode.title
+    }
+
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle(mode.title)
+                .navigationTitle(title)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
@@ -69,7 +78,9 @@ struct ReminderEditorView: View {
 
     @ViewBuilder
     private var content: some View {
-        if mode.reminder == nil && !store.reminderAuthorization.allowsReading {
+        if showsDetails, let reminder = mode.reminder {
+            ReminderDetailForm(reminder: reminder, draft: draft, earlyAlerts: earlyAlertDraft.alerts)
+        } else if mode.reminder == nil && !store.reminderAuthorization.allowsReading {
             PermissionBlockedView(kind: .reminders, requestable: [])
         } else {
             ReminderEditorForm(
@@ -94,13 +105,18 @@ struct ReminderEditorView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        if mode.isReadOnly {
+        if showsDetails {
+            if !mode.isReadOnly {
+                ToolbarItem(placement: .primaryAction) {
+                    Button(String(localized: "Detail.Edit", table: "EventEditor")) { isEditing = true }
+                }
+            }
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) { dismiss() }
             }
         } else {
             ToolbarItem(placement: .cancellationAction) {
-                Button(role: .cancel) { dismiss() }
+                Button(role: .cancel) { cancel() }
                     .accessibilityLabel(String(localized: "Action.Cancel", table: "ReminderEditor"))
             }
             ToolbarItem(placement: .confirmationAction) {
@@ -111,6 +127,18 @@ struct ReminderEditorView: View {
                 .disabled(!draft.isValid || isWorking)
             }
         }
+    }
+
+    private func cancel() {
+        guard let reminder = mode.reminder else {
+            dismiss()
+            return
+        }
+        draft = originalDraft
+        urlText = originalDraft.url?.absoluteString ?? ""
+        styleDraft = NotificationStyleDraft(reference: reminder.reference)
+        earlyAlertDraft = ReminderEarlyAlertDraft(reference: reminder.reference)
+        isEditing = false
     }
 
     private func save() async {
