@@ -55,7 +55,12 @@ public struct AssociatedReminders: Sendable {
         let associations = Self(groups: groups, reminders: reminders)
         return groups.map { group in
             var entry = TimelineEntry(group: group)
-            entry.associatedReminderCount = associations.byEvent[group.id]?.count ?? 0
+            let matches = associations.byEvent[group.id] ?? []
+            entry.associatedReminderCount = matches.count
+            entry.reminderPriority = matches.lazy.filter { !$0.isCompleted }
+                .map { ReminderPriority(eventKitPriority: $0.priority) }
+                .filter { $0 != .none }
+                .min { $0.rawValue < $1.rawValue } ?? .none
             return entry
         } + associations.standalone.compactMap { TimelineEntry(reminder: $0, calendar: calendar) }
     }

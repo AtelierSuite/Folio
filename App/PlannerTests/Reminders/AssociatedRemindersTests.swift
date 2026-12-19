@@ -5,10 +5,12 @@ import Testing
 struct AssociatedRemindersTests {
     private let start = Fixtures.date(2026, 12, 18, hour: 9)
 
-    private func timed(_ name: String, seconds: Double = 0) -> ReminderItem {
+    private func timed(
+        _ name: String, seconds: Double = 0, priority: Int = 0, completed: Bool = false
+    ) -> ReminderItem {
         ReminderItem(
             reference: Fixtures.reference(local: name), listIdentifier: "list", title: name,
-            dueDate: start.addingTimeInterval(seconds), hasDueTime: true
+            dueDate: start.addingTimeInterval(seconds), hasDueTime: true, isCompleted: completed, priority: priority
         )
     }
 
@@ -27,6 +29,16 @@ struct AssociatedRemindersTests {
         let entries = AssociatedReminders.entries(events: [event], reminders: reminders, calendar: Fixtures.calendar)
         #expect(entries.first?.associatedReminderCount == 2)
         #expect(entries.count == 4)
+    }
+
+    @Test func timelineReflectsHighestOpenPriorityAndStandalonePriority() {
+        let event = Fixtures.event(local: "Meeting", start: start)
+        let reminders = [
+            timed("None"), timed("Low", priority: 9), timed("Medium", priority: 5),
+            timed("Finished", priority: 1, completed: true), timed("Later", seconds: 3600, priority: 2)
+        ]
+        let entries = AssociatedReminders.entries(events: [event], reminders: reminders, calendar: Fixtures.calendar)
+        #expect(entries.map(\.reminderPriority) == [.medium, .high])
     }
 
     @Test func keepsSingleAndAmbiguousRemindersSeparate() {

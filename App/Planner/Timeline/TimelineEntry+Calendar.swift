@@ -54,6 +54,7 @@ extension TimelineEntry {
             isCompleted: reminder.isCompleted,
             isOverdue: reminder.isCarriedForward && !reminder.isCompleted
         )
+        reminderPriority = ReminderPriority(eventKitPriority: reminder.priority)
     }
 }
 
