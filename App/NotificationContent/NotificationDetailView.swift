@@ -5,7 +5,17 @@ struct NotificationDetailView: View {
     let detail: NotificationDetail
     var mapCoordinate: PlannerCoordinate?
 
+    var recap: RecapSummary?
+
     var body: some View {
+        if let recap {
+            RecapNotificationView(title: detail.title, summary: recap)
+        } else {
+            standardDetail
+        }
+    }
+
+    private var standardDetail: some View {
         VStack(spacing: 12) {
             if detail.origin != nil || detail.hasStatus {
                 // The schedule's date is rounded down to the minute, so it only triggers the refresh.

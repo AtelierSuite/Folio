@@ -6,15 +6,24 @@ import UserNotificationsUI
 
 final class NotificationViewController: UIViewController, UNNotificationContentExtension {
     private var hostingController: UIHostingController<NotificationDetailView>?
-    private var geocodeTask: Task<Void, Never>?
+    private var detailTask: Task<Void, Never>?
 
     func didReceive(_ notification: UNNotification) {
         let content = notification.request.content
         let detail = NotificationDetail(title: content.title, body: content.body, userInfo: content.userInfo)
         show(NotificationDetailView(detail: detail, mapCoordinate: detail.place?.coordinate))
-        geocodeTask?.cancel()
+        detailTask?.cancel()
+        if let key = RecapNotification.dayKey(from: content.userInfo),
+           let date = DailyNoteNaming.date(forDayKey: key) {
+            detailTask = Task { [weak self] in
+                let summary = await RecapLoader().summary(date)
+                guard !Task.isCancelled, !summary.recap.isQuiet || summary.firstAppointment != nil else { return }
+                self?.show(NotificationDetailView(detail: detail, recap: summary))
+            }
+            return
+        }
         guard detail.place?.coordinate == nil, let address = detail.place?.name else { return }
-        geocodeTask = Task { [weak self] in
+        detailTask = Task { [weak self] in
             let coordinate = try? await MapKitLocationGeocoder().coordinate(for: address)
             guard let coordinate, !Task.isCancelled else { return }
             self?.show(NotificationDetailView(detail: detail, mapCoordinate: coordinate))
