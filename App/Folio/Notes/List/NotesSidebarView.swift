@@ -14,9 +14,10 @@ struct NotesSidebarView: View {
             .navigationTitle(String(localized: "Title", table: "Notes"))
             .toolbar {
                 if library.status == .ready {
-                    ToolbarItem {
+                    ToolbarItem(placement: .primaryAction) {
                         NoteSortMenu(sortOrder: $sortOrder)
                     }
+                    ToolbarSpacer(.fixed, placement: .primaryAction)
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button(

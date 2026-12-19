@@ -10,20 +10,25 @@ struct NoteSessionView: View {
     var body: some View {
         content
             .onScreenNote(at: session.url, in: library)
-            .navigationTitle(session.title)
             #if os(iOS)
+            .navigationTitle(session.title)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Button {
+                        onRename(session.url)
+                    } label: {
+                        Text(session.title)
+                            .font(.headline)
+                            .lineLimit(1)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(String(localized: "Action.Rename", table: "Notes"))
+                }
                 ToolbarItemGroup {
                     NoteShareLink(session: session)
-                    NoteEventLinkButton(noteURL: session.url)
-                    Button(String(localized: "Action.Rename", table: "Notes"), systemImage: "pencil") {
-                        onRename(session.url)
-                    }
-                    Button(String(localized: "Action.Delete", table: "Notes"), systemImage: "trash") {
-                        onTrash(session.url)
-                    }
+                    NoteActionsMenu(noteURL: session.url, onTrash: onTrash)
                 }
             }
             .alert(

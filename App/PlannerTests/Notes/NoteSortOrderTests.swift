@@ -24,6 +24,15 @@ struct NoteSortOrderTests {
         #expect(NoteSortOrder.dateAdded.sorted([edited, added]).map(\.relativePath) == ["Added.md", "Edited.md"])
     }
 
+    @Test func sortsByTitleAcrossFoldersAndBreaksTiesByPath() {
+        let tenth = file("A/Note 10.md", modified: newer, created: newer)
+        let second = file("B/Note 2.md", modified: older, created: older)
+        let duplicate = file("C/Note 2.md", modified: newer, created: newer)
+        let sorted = NoteSortOrder.title.sorted([duplicate, tenth, second])
+        #expect(sorted == [second, duplicate, tenth])
+        #expect(NoteSortOrder.title.date(of: tenth) == tenth.modifiedDate)
+    }
+
     @Test func breaksTiesByPath() {
         let second = file("Note 10.md", modified: older, created: older)
         let first = file("Note 2.md", modified: older, created: older)
