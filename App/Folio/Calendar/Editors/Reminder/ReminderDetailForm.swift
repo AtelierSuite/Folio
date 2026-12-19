@@ -56,15 +56,8 @@ struct ReminderDetailForm: View {
                 }
                 if draft.priority != .none {
                     Spacer(minLength: 4)
-                    HStack(spacing: 5) {
-                        ReminderPriorityIcon(priority: draft.priority)
-                            .accessibilityHidden(true)
-                        Text(draft.priority.title)
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(String(localized: "Field.Priority", table: "ReminderEditor"))
-                    .accessibilityValue(draft.priority.title)
+                    ReminderPriorityIcon(priority: draft.priority)
+                        .font(.subheadline)
                 }
             }
             Text(draft.title)
