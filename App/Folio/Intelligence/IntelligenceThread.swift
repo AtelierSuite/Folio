@@ -153,7 +153,7 @@ struct IntelligenceThread: View {
             .disabled(!canSend)
         }
         .padding(8)
-        .glassEffect(.regular, in: .rect(cornerRadius: 30, style: .circular))
+        .glassEffect(.regular, in: .rect(cornerRadius: 30, style: .continuous))
         .padding([.horizontal, .bottom])
     }
 }
