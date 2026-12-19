@@ -103,13 +103,20 @@ final class AddAgent {
         return choices.first { $0.label == label } ?? .other
     }
 
-    private func tools(for kind: RequestKind) -> [any Tool] {
+    private func mentionsAlarm(_ input: String) -> Bool {
+        let text = input.lowercased()
+        return text.contains(/alarm|wake|アラーム|目覚まし|起こして|闹钟|鬧鐘|叫我起|叫醒|알람|깨워/)
+            || text.contains(/réveil|wecker|weck mich|sveglia|wekker|wek me|báo thức|đánh thức/)
+    }
+
+    private func tools(for kind: RequestKind, input: String) -> [any Tool] {
         switch kind {
         case .searchSchedule: [SearchAgenda(agent: self)]
         case .readNote: [SearchAgenda(agent: self), ReadNote(agent: self)]
         case .addNote: [SearchAgenda(agent: self), AddNote(agent: self)]
         case .createEventOrReminder:
-            alarms.isSupported ? [ScheduleItem(agent: self), SetAlarm(agent: self)] : [ScheduleItem(agent: self)]
+            alarms.isSupported && mentionsAlarm(input)
+                ? [ScheduleItem(agent: self), SetAlarm(agent: self)] : [ScheduleItem(agent: self)]
         case .other, .reformatPreviousReply: []
         }
     }
@@ -136,7 +143,7 @@ final class AddAgent {
         do {
             let kind = try await classify(input, history: history)
             try Task.checkCancellation()
-            let tools = tools(for: kind)
+            let tools = tools(for: kind, input: input)
             let formatting = kind == .reformatPreviousReply
             let rules = formatting ? String(localized: "Reformat", table: "IntelligencePrompts") : instructions
             let session = Self.session(instructions: rules, tools: tools)
