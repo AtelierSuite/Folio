@@ -5,11 +5,13 @@ import SwiftUI
 struct IntelligenceThread: View {
     @Environment(CalendarStore.self) private var store
     @Environment(NotesLibrary.self) private var library
+    @Environment(StandaloneAlarmCenter.self) private var alarms
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var itemRequest: CalendarItemRequest?
     @State private var blurVisible = false
     @State private var agent: AddAgent?
     @State private var selectedNote: NoteEntity?
+    @State private var selectedAlarm: StandaloneAlarm?
     @State private var input = ""
     @State private var task: Task<Void, Never>?
     @FocusState private var focused: Bool
@@ -55,10 +57,13 @@ struct IntelligenceThread: View {
         }
         .onAppear {
             blurVisible = true
-            if agent == nil { agent = AddAgent(store: store, library: library) }
+            if agent == nil { agent = AddAgent(store: store, library: library, alarms: alarms) }
             focused = true
         }
         .onDisappear { task?.cancel() }
+        .sheet(item: $selectedAlarm) { alarm in
+            StandaloneAlarmComposerView(editing: alarm)
+        }
         .sheet(item: $selectedNote) { note in
             NavigationStack {
                 RecapNoteEditor(url: note.url)
@@ -86,6 +91,7 @@ struct IntelligenceThread: View {
                     switch destination {
                     case .event(let request), .reminder(let request): itemRequest = request
                     case .note(let note): selectedNote = note
+                    case .alarm(let alarm): selectedAlarm = alarms.alarms.first { $0.id == alarm.id }
                     }
                 } label: {
                     bubble(message)

@@ -26,7 +26,7 @@ nonisolated struct SearchAgenda: Tool {
 nonisolated struct ScheduleItem: Tool {
     let agent: AddAgent
     let name = "scheduleItem"
-    let description = "Schedule a calendar event by default. Use reminder only for explicit reminder requests."
+    let description = "Schedule a calendar event by default. Use reminder when the user says remind me."
 
     @Generable
     struct Arguments {
@@ -42,6 +42,28 @@ nonisolated struct ScheduleItem: Tool {
 
     func call(arguments: Arguments) async throws -> String {
         try await agent.schedule(arguments)
+    }
+}
+
+@available(iOS 27, macOS 27, *)
+nonisolated struct SetAlarm: Tool {
+    let agent: AddAgent
+    let name = "setAlarm"
+    let description = """
+    Set a ringing alarm, only when the user says alarm or wake me up.
+    Never for reminders or events; those go to scheduleItem.
+    """
+
+    @Generable
+    struct Arguments {
+        @Guide(description: "Local yyyy-MM-dd HH:mm, in the future")
+        var time: String
+        @Guide(description: "Optional short label")
+        var label: String?
+    }
+
+    func call(arguments: Arguments) async throws -> String {
+        try await agent.setAlarm(arguments)
     }
 }
 

@@ -455,6 +455,71 @@
           }
         }
       }
+    },
+    "AlarmsDenied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folio isn’t allowed to set alarms. Allow alarms in Settings and try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folioにアラームの設定が許可されていません。「設定」でアラームを許可してから、もう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folio 未获准设定闹钟。请在“设置”中允许闹钟后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folio 未獲准設定鬧鐘。請在「設定」中允許鬧鐘後再試一次。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folio에 알람 설정이 허용되지 않았습니다. 설정에서 알람을 허용한 후 다시 시도하세요."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folio n’est pas autorisé à régler des alarmes. Autorisez les alarmes dans Réglages, puis réessayez."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folio darf keine Wecker stellen. Erlaube Wecker in den Einstellungen und versuche es erneut."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folio non è autorizzato a impostare sveglie. Consenti le sveglie in Impostazioni e riprova."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folio mag geen wekkers zetten. Sta wekkers toe in Instellingen en probeer het opnieuw."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folio chưa được phép đặt báo thức. Hãy cho phép báo thức trong Cài đặt rồi thử lại."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

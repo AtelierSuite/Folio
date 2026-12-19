@@ -9,12 +9,14 @@ final class AddAgent {
         case event(CalendarItemRequest)
         case reminder(CalendarItemRequest)
         case note(NoteEntity)
+        case alarm(StandaloneAlarm)
 
         var identifier: String {
             switch self {
             case .event: "Intelligence.OpenEvent"
             case .reminder: "Intelligence.OpenReminder"
             case .note: "Intelligence.OpenNote"
+            case .alarm: "Intelligence.OpenAlarm"
             }
         }
     }
@@ -31,6 +33,7 @@ final class AddAgent {
 
     let store: CalendarStore
     let library: NotesLibrary
+    let alarms: StandaloneAlarmCenter
     var messages: [Message] = []
     var busy = false
     var events: [Int: CalendarEvent] = [:]
@@ -44,9 +47,10 @@ final class AddAgent {
         return formatter
     }()
 
-    init(store: CalendarStore, library: NotesLibrary) {
+    init(store: CalendarStore, library: NotesLibrary, alarms: StandaloneAlarmCenter) {
         self.store = store
         self.library = library
+        self.alarms = alarms
     }
 
     enum RequestKind: CaseIterable {
@@ -104,7 +108,8 @@ final class AddAgent {
         case .searchSchedule: [SearchAgenda(agent: self)]
         case .readNote: [SearchAgenda(agent: self), ReadNote(agent: self)]
         case .addNote: [SearchAgenda(agent: self), AddNote(agent: self)]
-        case .createEventOrReminder: [ScheduleItem(agent: self)]
+        case .createEventOrReminder:
+            alarms.isSupported ? [ScheduleItem(agent: self), SetAlarm(agent: self)] : [ScheduleItem(agent: self)]
         case .other, .reformatPreviousReply: []
         }
     }
