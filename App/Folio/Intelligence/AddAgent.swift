@@ -9,12 +9,14 @@ final class AddAgent {
         case event(CalendarItemRequest)
         case reminder(CalendarItemRequest)
         case note(NoteEntity)
+        case alarm(StandaloneAlarm)
 
         var identifier: String {
             switch self {
             case .event: "Intelligence.OpenEvent"
             case .reminder: "Intelligence.OpenReminder"
             case .note: "Intelligence.OpenNote"
+            case .alarm: "Intelligence.OpenAlarm"
             }
         }
     }
@@ -31,6 +33,7 @@ final class AddAgent {
 
     let store: CalendarStore
     let library: NotesLibrary
+    let alarms: StandaloneAlarmCenter
     var messages: [Message] = []
     var busy = false
     var events: [Int: CalendarEvent] = [:]
@@ -44,9 +47,10 @@ final class AddAgent {
         return formatter
     }()
 
-    init(store: CalendarStore, library: NotesLibrary) {
+    init(store: CalendarStore, library: NotesLibrary, alarms: StandaloneAlarmCenter) {
         self.store = store
         self.library = library
+        self.alarms = alarms
     }
 
     enum RequestKind: CaseIterable {
@@ -99,12 +103,20 @@ final class AddAgent {
         return choices.first { $0.label == label } ?? .other
     }
 
-    private func tools(for kind: RequestKind) -> [any Tool] {
+    private func mentionsAlarm(_ input: String) -> Bool {
+        let text = input.lowercased()
+        return text.contains(/alarm|wake|アラーム|目覚まし|起こして|闹钟|鬧鐘|叫我起|叫醒|알람|깨워/)
+            || text.contains(/réveil|wecker|weck mich|sveglia|wekker|wek me|báo thức|đánh thức/)
+    }
+
+    private func tools(for kind: RequestKind, input: String) -> [any Tool] {
         switch kind {
         case .searchSchedule: [SearchAgenda(agent: self)]
         case .readNote: [SearchAgenda(agent: self), ReadNote(agent: self)]
         case .addNote: [SearchAgenda(agent: self), AddNote(agent: self)]
-        case .createEventOrReminder: [ScheduleItem(agent: self)]
+        case .createEventOrReminder:
+            alarms.isSupported && mentionsAlarm(input)
+                ? [ScheduleItem(agent: self), SetAlarm(agent: self)] : [ScheduleItem(agent: self)]
         case .other, .reformatPreviousReply: []
         }
     }
@@ -121,14 +133,17 @@ final class AddAgent {
         let now = Date.now
         let localTime = clock.string(from: now)
         let weekday = now.formatted(.dateTime.weekday(.wide))
-        let instructions = String(
+        var instructions = String(
             localized: "Instructions \(localTime) \(weekday)",
             table: "IntelligencePrompts"
         )
+        if let day = WeekdayMention.resolve(in: input, now: now, calendar: clock.calendar, locale: .current) {
+            instructions += "\n\(day.name) = \(clock.string(from: day.date).prefix(10))"
+        }
         do {
             let kind = try await classify(input, history: history)
             try Task.checkCancellation()
-            let tools = tools(for: kind)
+            let tools = tools(for: kind, input: input)
             let formatting = kind == .reformatPreviousReply
             let rules = formatting ? String(localized: "Reformat", table: "IntelligencePrompts") : instructions
             let session = Self.session(instructions: rules, tools: tools)
@@ -136,7 +151,12 @@ final class AddAgent {
                 formatting ? Array(history.suffix(1)) : history, input: input, instructions: rules, tools: tools
             )
             try Task.checkCancellation()
-            let response = try await session.respond(to: prompt)
+            var response = try await session.respond(to: prompt)
+            let needsTool = kind == .searchSchedule || kind == .createEventOrReminder
+            for _ in 0..<2 where needsTool && !attemptedWrite && searches == 0 {
+                try Task.checkCancellation()
+                response = try await Self.session(instructions: rules, tools: tools).respond(to: prompt)
+            }
             if !attemptedWrite {
                 let blocks = MarkdownDocument(parsing: response.content).blocks
                 messages.append(Message(text: response.content, reply: blocks.isEmpty ? nil : blocks))

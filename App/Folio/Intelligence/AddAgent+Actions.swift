@@ -72,6 +72,30 @@ extension AddAgent {
         }
     }
 
+    func setAlarm(_ request: SetAlarm.Arguments) async throws -> String {
+        guard let date = parse(request.time) else { return "Invalid time. Use yyyy-MM-dd HH:mm." }
+        guard date > .now else { return "Choose a future time." }
+        try Task.checkCancellation()
+        guard !attemptedWrite else { return "Already attempted. Stop." }
+        attemptedWrite = true
+        let known = Set(alarms.alarms.map(\.id))
+        switch await alarms.add(at: date, label: request.label ?? "") {
+        case .scheduled:
+            guard let alarm = alarms.alarms.first(where: { !known.contains($0.id) && $0.fireDate == date })
+            else { return "Saved. Stop." }
+            let detail = alarm.fireDate.formatted(date: .abbreviated, time: .shortened)
+            messages.append(Message(text: alarm.title, symbol: "alarm", detail: detail, destination: .alarm(alarm)))
+            return "Saved. Stop."
+        case .denied:
+            messages.append(Message(text: String(localized: "AlarmsDenied", table: "Intelligence")))
+        case .pastDate:
+            messages.append(Message(text: StandaloneAlarmComposerFailure.pastDate.message))
+        case .failed:
+            messages.append(Message(text: StandaloneAlarmComposerFailure.failed.message))
+        }
+        return "Failed. Stop."
+    }
+
     func readNote(_ request: ReadNote.Arguments) async throws -> String {
         try Task.checkCancellation()
         searches += 1
