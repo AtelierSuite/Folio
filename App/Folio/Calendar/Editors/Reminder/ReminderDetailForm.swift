@@ -47,7 +47,7 @@ struct ReminderDetailForm: View {
     }
 
     private var header: some View {
-        CalendarDetailHeader(color: reminder.color.color) {
+        CalendarDetailHeader {
             HStack {
                 if let list = store.reminderLists.first(where: { $0.id == draft.listIdentifier }) {
                     Text(list.title)

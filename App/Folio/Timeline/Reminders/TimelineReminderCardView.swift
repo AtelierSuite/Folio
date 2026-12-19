@@ -49,17 +49,11 @@ struct TimelineReminderCardView: View {
                     .accessibilityValue(formattedTime)
                     .accessibilityHint(String(localized: "Card.OpenHint", table: "Reminders"))
                 }
-                .padding(.leading, 5)
-                .padding(.trailing, 3)
+                .padding(.horizontal, 3)
                 .padding(.vertical, presentation.showsPadding ? textMetrics.verticalPadding / 2 : 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .timelinePriorityTint(entry.reminderPriority)
                 .background(color.opacity(entry.isCompleted ? 0.1 : 0.22), in: shape)
-                .overlay(alignment: .leading) {
-                    Rectangle()
-                        .fill(color)
-                        .frame(width: 3)
-                }
                 .clipShape(shape)
             }
         }
