@@ -521,132 +521,262 @@
         }
       }
     },
-    "WhichEvent %@": {
+    "WhichEvent": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Which event do you mean: %@?"
+            "value": "Which event do you mean?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "どのイベントのことですか：%@？"
+            "value": "どのイベントのことですか？"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你指的是哪个日程：%@？"
+            "value": "你指的是哪个日程？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你指的是哪個行程：%@？"
+            "value": "你指的是哪個行程？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "어느 일정을 말씀하시나요: %@?"
+            "value": "어느 일정을 말씀하시나요?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "De quel événement parlez-vous : %@ ?"
+            "value": "De quel événement parlez-vous ?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welchen Termin meinst du: %@?"
+            "value": "Welchen Termin meinst du?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quale evento intendi: %@?"
+            "value": "Quale evento intendi?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welke afspraak bedoel je: %@?"
+            "value": "Welke afspraak bedoel je?"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn muốn nói sự kiện nào: %@?"
+            "value": "Bạn muốn nói sự kiện nào?"
           }
         }
       }
     },
-    "ConfirmEvent %@": {
+    "NoCurrentEvent": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do you mean %@?"
+            "value": "No event is happening right now. What time should I use?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@のことですか？"
+            "value": "現在進行中のイベントはありません。何時にしますか？"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你指的是%@吗？"
+            "value": "现在没有正在进行的日程。要设在几点？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你指的是%@嗎？"
+            "value": "現在沒有正在進行的行程。要設在幾點？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 일정을 말씀하시나요?"
+            "value": "지금 진행 중인 일정이 없습니다. 몇 시로 할까요?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parlez-vous de %@ ?"
+            "value": "Aucun événement n’est en cours. Quelle heure dois-je utiliser ?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meinst du %@?"
+            "value": "Gerade läuft kein Termin. Welche Uhrzeit soll ich verwenden?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Intendi %@?"
+            "value": "Non c’è nessun evento in corso. Che ora devo usare?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bedoel je %@?"
+            "value": "Er is nu geen afspraak bezig. Welke tijd moet ik gebruiken?"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ý bạn là %@ phải không?"
+            "value": "Hiện không có sự kiện nào đang diễn ra. Tôi nên dùng giờ nào?"
+          }
+        }
+      }
+    },
+    "EventNotFound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn’t find the event you mean. What time should I use?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "該当するイベントが見つかりませんでした。何時にしますか？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到你说的日程。要设在几点？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到你說的行程。要設在幾點？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "말씀하신 일정을 찾을 수 없습니다. 몇 시로 할까요?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je n’ai pas trouvé l’événement dont vous parlez. Quelle heure dois-je utiliser ?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich konnte den gemeinten Termin nicht finden. Welche Uhrzeit soll ich verwenden?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ho trovato l’evento a cui ti riferisci. Che ora devo usare?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ik kon de afspraak die je bedoelt niet vinden. Welke tijd moet ik gebruiken?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tôi không tìm thấy sự kiện bạn nói đến. Tôi nên dùng giờ nào?"
+          }
+        }
+      }
+    },
+    "TimePassed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That time has already passed. What time should I use?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その時刻はすでに過ぎています。何時にしますか？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那个时间已经过了。要设在几点？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那個時間已經過了。要設在幾點？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 시간은 이미 지났습니다. 몇 시로 할까요?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette heure est déjà passée. Quelle heure dois-je utiliser ?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Zeit ist schon vorbei. Welche Uhrzeit soll ich verwenden?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quell’orario è già passato. Che ora devo usare?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dat tijdstip is al voorbij. Welke tijd moet ik gebruiken?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thời điểm đó đã qua. Tôi nên dùng giờ nào?"
           }
         }
       }

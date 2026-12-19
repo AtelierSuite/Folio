@@ -1,6 +1,396 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Basis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user asks for a new event or reminder. Decide how they say when it should be. A time that depends on when another event or meeting starts or ends is not a stated time. What the new item is called does not matter."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user asks for a new event or reminder. Decide how they say when it should be. A time that depends on when another event or meeting starts or ends is not a stated time. What the new item is called does not matter."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user asks for a new event or reminder. Decide how they say when it should be. A time that depends on when another event or meeting starts or ends is not a stated time. What the new item is called does not matter."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user asks for a new event or reminder. Decide how they say when it should be. A time that depends on when another event or meeting starts or ends is not a stated time. What the new item is called does not matter."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user asks for a new event or reminder. Decide how they say when it should be. A time that depends on when another event or meeting starts or ends is not a stated time. What the new item is called does not matter."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user asks for a new event or reminder. Decide how they say when it should be. A time that depends on when another event or meeting starts or ends is not a stated time. What the new item is called does not matter."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user asks for a new event or reminder. Decide how they say when it should be. A time that depends on when another event or meeting starts or ends is not a stated time. What the new item is called does not matter."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user asks for a new event or reminder. Decide how they say when it should be. A time that depends on when another event or meeting starts or ends is not a stated time. What the new item is called does not matter."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user asks for a new event or reminder. Decide how they say when it should be. A time that depends on when another event or meeting starts or ends is not a stated time. What the new item is called does not matter."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The user asks for a new event or reminder. Decide how they say when it should be. A time that depends on when another event or meeting starts or ends is not a stated time. What the new item is called does not matter."
+          }
+        }
+      }
+    },
+    "Basis.Event": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When another event or meeting starts or ends"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When another event or meeting starts or ends"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When another event or meeting starts or ends"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When another event or meeting starts or ends"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When another event or meeting starts or ends"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When another event or meeting starts or ends"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When another event or meeting starts or ends"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When another event or meeting starts or ends"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When another event or meeting starts or ends"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When another event or meeting starts or ends"
+          }
+        }
+      }
+    },
+    "Basis.Own": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A date or clock time of its own, like tomorrow, Tuesday or 3pm, or no time at all"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A date or clock time of its own, like tomorrow, Tuesday or 3pm, or no time at all"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A date or clock time of its own, like tomorrow, Tuesday or 3pm, or no time at all"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A date or clock time of its own, like tomorrow, Tuesday or 3pm, or no time at all"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A date or clock time of its own, like tomorrow, Tuesday or 3pm, or no time at all"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A date or clock time of its own, like tomorrow, Tuesday or 3pm, or no time at all"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A date or clock time of its own, like tomorrow, Tuesday or 3pm, or no time at all"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A date or clock time of its own, like tomorrow, Tuesday or 3pm, or no time at all"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A date or clock time of its own, like tomorrow, Tuesday or 3pm, or no time at all"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A date or clock time of its own, like tomorrow, Tuesday or 3pm, or no time at all"
+          }
+        }
+      }
+    },
+    "Choice.Other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejects an event, changes the request or says something else"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejects an event, changes the request or says something else"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejects an event, changes the request or says something else"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejects an event, changes the request or says something else"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejects an event, changes the request or says something else"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejects an event, changes the request or says something else"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejects an event, changes the request or says something else"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejects an event, changes the request or says something else"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejects an event, changes the request or says something else"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejects an event, changes the request or says something else"
+          }
+        }
+      }
+    },
+    "Choice.Prompt %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events:\n%1$@\nReply:\n%2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events:\n%1$@\nReply:\n%2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events:\n%1$@\nReply:\n%2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events:\n%1$@\nReply:\n%2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events:\n%1$@\nReply:\n%2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events:\n%1$@\nReply:\n%2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events:\n%1$@\nReply:\n%2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events:\n%1$@\nReply:\n%2$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events:\n%1$@\nReply:\n%2$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events:\n%1$@\nReply:\n%2$@"
+          }
+        }
+      }
+    },
+    "Choice.Selects": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selects one listed event"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selects one listed event"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selects one listed event"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selects one listed event"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selects one listed event"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selects one listed event"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selects one listed event"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selects one listed event"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selects one listed event"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selects one listed event"
+          }
+        }
+      }
+    },
     "Context.Message %@ %@": {
       "extractionState": "manual",
       "localizations": {
@@ -852,61 +1242,61 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+            "value": "Every step must be a tool call."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+            "value": "Every step must be a tool call."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+            "value": "Every step must be a tool call."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+            "value": "Every step must be a tool call."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+            "value": "Every step must be a tool call."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+            "value": "Every step must be a tool call."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+            "value": "Every step must be a tool call."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+            "value": "Every step must be a tool call."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+            "value": "Every step must be a tool call."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. When the time depends on an existing event, such as after the current meeting or before lunch, call searchAgenda first and use that event's actual start or end."
+            "value": "Every step must be a tool call."
           }
         }
       }
@@ -917,61 +1307,61 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+            "value": "Nothing has been saved yet. Call a tool now."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+            "value": "Nothing has been saved yet. Call a tool now."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+            "value": "Nothing has been saved yet. Call a tool now."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+            "value": "Nothing has been saved yet. Call a tool now."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+            "value": "Nothing has been saved yet. Call a tool now."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+            "value": "Nothing has been saved yet. Call a tool now."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+            "value": "Nothing has been saved yet. Call a tool now."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+            "value": "Nothing has been saved yet. Call a tool now."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+            "value": "Nothing has been saved yet. Call a tool now."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing has been saved yet. Call a tool now: look up what you need, then save."
+            "value": "Nothing has been saved yet. Call a tool now."
           }
         }
       }
@@ -982,61 +1372,61 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer, searching first when it names an event."
+            "value": "Every step must be a tool call. The user is answering your last question about their earlier request. Complete that request now with their answer."
           }
         }
       }
@@ -1047,126 +1437,61 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+            "value": "The user was shown a numbered list of calendar events and asked which one they meant. Decide what their reply means."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+            "value": "The user was shown a numbered list of calendar events and asked which one they meant. Decide what their reply means."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+            "value": "The user was shown a numbered list of calendar events and asked which one they meant. Decide what their reply means."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+            "value": "The user was shown a numbered list of calendar events and asked which one they meant. Decide what their reply means."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+            "value": "The user was shown a numbered list of calendar events and asked which one they meant. Decide what their reply means."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+            "value": "The user was shown a numbered list of calendar events and asked which one they meant. Decide what their reply means."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+            "value": "The user was shown a numbered list of calendar events and asked which one they meant. Decide what their reply means."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+            "value": "The user was shown a numbered list of calendar events and asked which one they meant. Decide what their reply means."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
+            "value": "The user was shown a numbered list of calendar events and asked which one they meant. Decide what their reply means."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "The user was asked which calendar event they meant and replied. Pick the listed event their reply names or agrees to. Pick None when the reply declines or gives something else, such as a time."
-          }
-        }
-      }
-    },
-    "Choice.None": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
+            "value": "The user was shown a numbered list of calendar events and asked which one they meant. Decide what their reply means."
           }
         }
       }

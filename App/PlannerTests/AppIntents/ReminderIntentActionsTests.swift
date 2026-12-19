@@ -49,39 +49,6 @@ struct ReminderIntentActionsTests {
         #expect(reminder.alarms == [.relative(0)])
     }
 
-    @Test func checksWhichEventATimeRefersTo() {
-        let now = Fixtures.date(2026, 11, 1, hour: 10).addingTimeInterval(1800)
-        let review = Fixtures.event(local: "Design Review", start: Fixtures.date(2026, 11, 1, hour: 10))
-        let sync = Fixtures.event(local: "Team Sync", start: now.addingTimeInterval(-900))
-        let lunch = Fixtures.event(local: "Lunch", start: Fixtures.date(2026, 11, 1, hour: 12))
-        let allDay = ArrivalFixtures.event("Holiday", start: Fixtures.date(2026, 11, 1), isAllDay: true)
-        func reference(
-            _ time: Date, _ events: [CalendarEvent], _ request: String = "今のイベントのあと"
-        ) -> CurrentEvents.Reference {
-            CurrentEvents.reference(for: time, among: events, at: now, request: request)
-        }
-        #expect(CurrentEvents.isHappening(review, at: now))
-        #expect(!CurrentEvents.isHappening(review, at: review.endDate))
-        #expect(!CurrentEvents.isHappening(allDay, at: now))
-        #expect(reference(review.endDate, [review, lunch, allDay]) == .clear)
-        #expect(reference(review.endDate, [review, review, lunch]) == .clear)
-        #expect(reference(review.endDate, [review, sync, lunch]) == .choose([
-            CurrentEvents.Option(title: "Design Review", time: review.endDate),
-            CurrentEvents.Option(title: "Team Sync", time: sync.endDate)
-        ]))
-        #expect(reference(sync.startDate, [review, sync]) == .choose([
-            CurrentEvents.Option(title: "Design Review", time: review.startDate),
-            CurrentEvents.Option(title: "Team Sync", time: sync.startDate)
-        ]))
-        #expect(reference(sync.endDate, [review, sync], "after team sync ends") == .clear)
-        #expect(reference(lunch.endDate, [review, lunch]) == .confirm(.init(title: "Lunch", time: lunch.endDate)))
-        #expect(reference(lunch.startDate, [review, lunch], "10 minutes before lunch") == .clear)
-        #expect(reference(lunch.endDate.addingTimeInterval(1800), [review, sync, lunch]) == .clear)
-        #expect(reference(allDay.startDate, [allDay]) == .clear)
-        let tomorrow = Fixtures.event(local: "Vendor Call", start: Fixtures.date(2026, 11, 2, hour: 11))
-        #expect(reference(tomorrow.endDate, [review, tomorrow], "Lunch with Ken tomorrow at noon") == .clear)
-    }
-
     @Test func refusesEmptyTitles() async {
         await #expect(throws: PlannerIntentError.emptyTitle) {
             try await actions.createReminder(NewReminderRequest(title: "  "))

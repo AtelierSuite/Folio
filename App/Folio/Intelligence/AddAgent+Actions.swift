@@ -1,4 +1,5 @@
 import Foundation
+import FoundationModels
 import Planner
 
 @available(iOS 27, macOS 27, *)
@@ -27,16 +28,13 @@ extension AddAgent {
         var lines: [String] = []
         await store.loadCalendarsIfNeeded()
         if store.eventAuthorization.allowsReading {
-            var happening = 0
             for event in await store.backgroundEvents(in: interval)
             where query.isEmpty || event.title.localizedStandardContains(query) {
                 let number = events.count + 1
                 events[number] = event
-                if CurrentEvents.isHappening(event, at: .now) { happening += 1 }
                 lines.append("\(event.title.prefix(60)) | \(span(of: event)) | eventNumber=\(number)")
                 if lines.count == 8 { break }
             }
-            if saving, interval.contains(.now) { lines.append(happeningNote(happening)) }
         } else { lines.append("Calendar access unavailable") }
         if store.reminderAuthorization.allowsReading {
             for reminder in await store.backgroundReminders(in: interval)
@@ -53,31 +51,26 @@ extension AddAgent {
         let start = clock.string(from: event.startDate)
         if event.isAllDay { return "\(start.prefix(10)) all day" }
         let end = clock.string(from: event.endDate)
-        let happening = CurrentEvents.isHappening(event, at: .now) ? " | happening now" : ""
-        return "\(start) to \(end.prefix(10) == start.prefix(10) ? end.suffix(5) : end[...])\(happening)"
-    }
-
-    private func happeningNote(_ count: Int) -> String {
-        switch count {
-        case 0: "Note: no event is happening now."
-        case 1: "Note: 1 event is happening now."
-        default: "Note: \(count) events are happening now."
-        }
+        return "\(start) to \(end.prefix(10) == start.prefix(10) ? end.suffix(5) : end[...])"
     }
 
     func setAlarm(_ request: SetAlarm.Arguments) async throws -> String {
         try countStep()
         guard let date = parse(request.time) else { return "Invalid time. Use yyyy-MM-dd HH:mm." }
-        guard date > .now else { return "Choose a future time." }
+        guard date > .now else {
+            pose(String(localized: "TimePassed", table: "Intelligence"))
+            throw LookupError.finished
+        }
         attemptedWrite = true
         let known = Set(alarms.alarms.map(\.id))
         switch await alarms.add(at: date, label: request.label ?? "") {
         case .scheduled:
-            guard let alarm = alarms.alarms.first(where: { !known.contains($0.id) && $0.fireDate == date })
-            else { return "Saved. Stop." }
-            let detail = alarm.fireDate.formatted(date: .abbreviated, time: .shortened)
-            messages.append(Message(text: alarm.title, symbol: "alarm", detail: detail, destination: .alarm(alarm)))
-            return "Saved. Stop."
+            if let alarm = alarms.alarms.first(where: { !known.contains($0.id) && $0.fireDate == date }) {
+                let detail = alarm.fireDate.formatted(date: .abbreviated, time: .shortened)
+                messages.append(Message(text: alarm.title, symbol: "alarm", detail: detail, destination: .alarm(alarm)))
+            } else {
+                messages.append(Message(text: String(localized: "RequestFailed", table: "Intelligence")))
+            }
         case .denied:
             messages.append(Message(text: String(localized: "AlarmsDenied", table: "Intelligence")))
         case .pastDate:
@@ -85,7 +78,7 @@ extension AddAgent {
         case .failed:
             messages.append(Message(text: StandaloneAlarmComposerFailure.failed.message))
         }
-        return "Failed. Stop."
+        throw LookupError.finished
     }
 
     func readNote(_ request: ReadNote.Arguments) async throws -> String {
@@ -107,24 +100,25 @@ extension AddAgent {
     }
 
     func addNote(_ request: AddNote.Arguments) async throws -> String {
+        try countStep()
         guard !request.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return "Missing text." }
         let actions = NoteIntentActions(library: library)
         switch request.kind {
         case "event":
             guard let number = request.eventNumber, let event = events[number] else { return "Search first." }
-            return try await write {
+            return try await writeAndFinish {
                 let current = try await EventIntentActions(store: store).event(for: EventEntity(event))
                 let note = try await actions.appendToEventNote(request.text, for: current, calendarStore: store)
                 return Message(text: note.title, symbol: "note.text", detail: request.text, destination: .note(note))
             }
         case "daily":
             guard let day = request.day, let date = parse(day + " 00:00") else { return "Missing day." }
-            return try await write {
+            return try await writeAndFinish {
                 let note = try await actions.appendToDailyNote(request.text, on: date)
                 return Message(text: note.title, symbol: "note.text", detail: request.text, destination: .note(note))
             }
         default:
-            return try await write {
+            return try await writeAndFinish {
                 let title = request.title ?? String(request.text.prefix(40))
                 let note = try await actions.createNote(titled: title, text: request.text)
                 return Message(text: note.title, symbol: "note.text", detail: request.text, destination: .note(note))
@@ -137,7 +131,7 @@ extension AddAgent {
         return date
     }
 
-    func write(_ action: () async throws -> Message) async throws -> String {
+    func write(_ action: () async throws -> Message) async throws {
         try Task.checkCancellation()
         guard !settled else { throw LookupError.finished }
         attemptedWrite = true
@@ -147,6 +141,19 @@ extension AddAgent {
             if !Task.isCancelled { showFailure(error) }
             throw error
         }
+    }
+
+    private func writeAndFinish(_ action: () async throws -> Message) async throws -> String {
+        try await write(action)
         throw LookupError.finished
+    }
+
+    func showFailure(_ error: Error) {
+        let cause = (error as? LanguageModelSession.ToolCallError)?.underlyingError ?? error
+        if let intentError = cause as? PlannerIntentError {
+            messages.append(Message(text: String(localized: intentError.localizedStringResource)))
+        } else {
+            messages.append(Message(text: String(localized: "RequestFailed", table: "Intelligence")))
+        }
     }
 }

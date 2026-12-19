@@ -41,10 +41,11 @@ final class AddAgent {
     var asked = false
     var answering = false
     var saving = false
+    var timedByClock = false
     var request = ""
     var searches = 0
     var steps = 0
-    var pending: PendingItem?
+    var pending: PendingChoice?
     var settled: Bool { attemptedWrite || asked }
     let clock: DateFormatter = {
         let formatter = DateFormatter()
@@ -104,7 +105,7 @@ final class AddAgent {
         if let kind = explicitReadRequest(input, hasReply: !history.isEmpty) { return kind }
         let intent = String(localized: "Intent", table: "IntelligencePrompts")
         let classifier = LanguageModelSession(instructions: intent)
-        let choices = RequestKind.allCases.filter { !history.isEmpty || $0 != .reformatPreviousReply }
+        let choices = RequestKind.allCases.filter { (!history.isEmpty && !answering) || $0 != .reformatPreviousReply }
         let kind = DynamicGenerationSchema(name: "Action", anyOf: choices.map(\.label))
         let root = DynamicGenerationSchema(name: "Intent", properties: [.init(name: "action", schema: kind)])
         let schema = try GenerationSchema(root: root, dependencies: [])
@@ -126,8 +127,10 @@ final class AddAgent {
         case .readNote: [SearchAgenda(agent: self), ReadNote(agent: self)]
         case .addNote: [SearchAgenda(agent: self), AddNote(agent: self)]
         case .createEventOrReminder:
-            [SearchAgenda(agent: self), ScheduleItem(agent: self)]
-                + (alarms.isSupported && mentionsAlarm(input) ? [SetAlarm(agent: self)] : [])
+            timedByClock
+                ? [ScheduleItem(agent: self)]
+                    + (alarms.isSupported && mentionsAlarm(input) ? [SetAlarm(agent: self)] : [])
+                : [ScheduleAroundEvent(agent: self)]
         case .other, .reformatPreviousReply: []
         }
     }
@@ -144,6 +147,7 @@ final class AddAgent {
         saving = false
         steps = 0
         request = input
+        timedByClock = answering
         let history = recentContext
         messages.append(Message(text: input, fromUser: true))
         let now = Date.now
@@ -161,8 +165,12 @@ final class AddAgent {
         let choice = pending
         pending = nil
         do {
-            if let choice, let option = try await self.choice(from: input, for: choice) {
-                try await save(choice, at: option)
+            if let choice {
+                switch try await self.reply(input, to: choice) {
+                case .event(let event): return try await place(choice.draft, choice.anchor, on: event)
+                case .unclear where !choice.repeated: return repeatQuestion(choice)
+                case .unclear, .other: break
+                }
             }
             reply = try await respond(to: input, history: history, instructions: instructions)
         } catch {
@@ -181,6 +189,15 @@ final class AddAgent {
 
     private func respond(to input: String, history: [String], instructions: String) async throws -> String {
         let kind = try await classify(input, history: history)
+        if kind == .createEventOrReminder, !timedByClock {
+            timedByClock = try await !countsFromEvent()
+        }
+        return try await respond(to: input, as: kind, history: history, instructions: instructions)
+    }
+
+    private func respond(
+        to input: String, as kind: RequestKind, history: [String], instructions: String
+    ) async throws -> String {
         try Task.checkCancellation()
         let tools = tools(for: kind, input: input)
         let formatting = kind == .reformatPreviousReply
@@ -202,15 +219,6 @@ final class AddAgent {
             reply = try await session.respond(to: retry).content
         }
         return reply
-    }
-
-    func showFailure(_ error: Error) {
-        let cause = (error as? LanguageModelSession.ToolCallError)?.underlyingError ?? error
-        if let intentError = cause as? PlannerIntentError {
-            messages.append(Message(text: String(localized: intentError.localizedStringResource)))
-        } else {
-            messages.append(Message(text: String(localized: "RequestFailed", table: "Intelligence")))
-        }
     }
 
     private nonisolated static func session(
