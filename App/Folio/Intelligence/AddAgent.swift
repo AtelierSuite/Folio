@@ -26,6 +26,7 @@ final class AddAgent {
         var symbol: String?
         var detail: String?
         var destination: Destination?
+        var reply: [MarkdownBlock]?
     }
 
     let store: CalendarStore
@@ -74,7 +75,10 @@ final class AddAgent {
             let prompt = try await compact(history, input: input, instructions: instructions, tools: tools)
             try Task.checkCancellation()
             let response = try await session.respond(to: prompt)
-            if !attemptedWrite { messages.append(Message(text: response.content)) }
+            if !attemptedWrite {
+                let blocks = MarkdownDocument(parsing: response.content).blocks
+                messages.append(Message(text: response.content, reply: blocks.isEmpty ? nil : blocks))
+            }
         } catch {
             if !Task.isCancelled && !attemptedWrite { messages.append(Message(text: error.localizedDescription)) }
         }

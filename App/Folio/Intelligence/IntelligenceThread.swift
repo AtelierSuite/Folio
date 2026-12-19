@@ -76,7 +76,11 @@ struct IntelligenceThread: View {
 
     private func row(_ message: AddAgent.Message) -> some View {
         Group {
-            if let destination = message.destination {
+            if let blocks = message.reply {
+                IntelligenceReply(blocks: blocks)
+                    .textSelection(.enabled)
+                    .padding(.vertical, 8)
+            } else if let destination = message.destination {
                 Button {
                     focused = false
                     switch destination {
