@@ -47,7 +47,8 @@ struct IntelligenceThread: View {
     }
 
     private func row(_ message: AddAgent.Message) -> some View {
-        HStack(alignment: .top) {
+        let glass: Glass = message.symbol == nil ? .identity : .regular
+        return HStack(alignment: .top) {
             if let symbol = message.symbol {
                 Image(systemName: symbol).foregroundStyle(.tint).font(.title2)
             }
@@ -60,12 +61,10 @@ struct IntelligenceThread: View {
         }
         .textSelection(.enabled)
         .padding(14)
-        .background {
-            if message.fromUser || message.symbol != nil {
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(message.fromUser ? AnyShapeStyle(.tint.opacity(0.16)) : AnyShapeStyle(.background))
-            }
-        }
+        .glassEffect(
+            message.fromUser ? .regular.tint(.accentColor.opacity(0.22)) : glass,
+            in: .rect(cornerRadius: 20)
+        )
         .frame(maxWidth: .infinity, alignment: message.fromUser ? .trailing : .leading)
     }
 
