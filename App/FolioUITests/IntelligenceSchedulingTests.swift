@@ -74,7 +74,105 @@ final class IntelligenceSchedulingTests: XCTestCase {
     }
 
     @MainActor
-    private func launch(currentEvents: Int) throws -> XCUIApplication {
+    func testIgnoresUnrelatedEventTitlesInTheRequest() throws {
+        let app = try launch(currentEvents: 1, upcoming: "Call|Lunch")
+        send("Remind me to call Sam when my current meeting ends", in: app)
+        assertReminder(titled: "Sam", minutesFromLaunch: 20, in: app)
+    }
+
+    @MainActor
+    func testAsksWhenANamedEventIsMissingDuringAnotherEvent() throws {
+        let app = try launch(currentEvents: 1)
+        send("歯医者のあとに薬局に寄るようリマインドして", in: app)
+        assertQuestion("I couldn’t find the event you mean", in: app)
+    }
+
+    @MainActor
+    func testAsksWhenTheCalendarIsEmpty() throws {
+        let app = try launch(currentEvents: 0, upcoming: "")
+        send("Remind me to stretch after my next meeting", in: app)
+        assertQuestion("I couldn’t find the event you mean", in: app)
+    }
+
+    @MainActor
+    func testSavesNothingWhenTheAnswerRejectsAnEvent() throws {
+        let app = try launch(currentEvents: 2)
+        send("Remind me to buy milk when my current meeting is over", in: app)
+        assertQuestion("Team Sync", in: app)
+        send("Not Team Sync", in: app)
+        assertQuestion("nothing was saved", in: app)
+    }
+
+    @MainActor
+    func testSavesNothingWhenATimeQuestionIsDeclined() throws {
+        let app = try launch(currentEvents: 0)
+        send("今のイベントが終わったあと、コンビニに寄るようリマインドしてくれ", in: app)
+        assertQuestion("No event is happening right now", in: app)
+        send("やっぱりいいや", in: app)
+        assertQuestion("nothing was saved", in: app)
+    }
+
+    @MainActor
+    func testAcceptsAFullWidthOrdinalAnswer() throws {
+        let app = try launch(currentEvents: 2)
+        send("Remind me to buy milk when my current meeting is over", in: app)
+        assertQuestion("Team Sync", in: app)
+        send("２番目", in: app)
+        assertReminder(titled: "ilk", minutesFromLaunch: 25, in: app)
+    }
+
+    @MainActor
+    func testKeepsAnOffsetGivenInWords() throws {
+        let app = try launch(currentEvents: 1)
+        send("Remind me to send the deck five minutes before this meeting ends", in: app)
+        assertReminder(titled: "deck", minutesFromLaunch: 15, in: app)
+    }
+
+    @MainActor
+    func testFindsAnEventByPartOfItsName() throws {
+        let app = try launch(currentEvents: 1)
+        send("Block 30 minutes for a debrief right after lunch with Aiko", in: app)
+        let card = app.buttons["Intelligence.OpenEvent"]
+        XCTAssertTrue(card.waitForExistence(timeout: 120))
+        let clock = DateFormatter()
+        clock.locale = Locale(identifier: "en_US_POSIX")
+        clock.dateFormat = "h:mm"
+        for minutes in [120.0, 150.0] {
+            let time = clock.string(from: launched.addingTimeInterval(minutes * 60))
+            XCTAssertTrue(card.label.contains(time), "Expected \(time) in \(card.label)")
+        }
+    }
+
+    @MainActor
+    func testKeepsAStatedEndTime() throws {
+        let app = try launch(currentEvents: 1)
+        send("Team standup tomorrow 9:30 to 10", in: app)
+        let card = app.buttons["Intelligence.OpenEvent"]
+        XCTAssertTrue(card.waitForExistence(timeout: 120))
+        XCTAssertTrue(card.label.contains("9:30") && card.label.contains("10:00"), card.label)
+    }
+
+    @MainActor
+    func testSetsNoReminderForAnAlarmRequest() throws {
+        let app = try launch(currentEvents: 1)
+        send("Set an alarm for when this meeting ends", in: app)
+        let send = app.buttons["Intelligence.Send"]
+        XCTAssertTrue(app.staticTexts.element(boundBy: 5).waitForExistence(timeout: 120))
+        XCTAssertTrue(send.wait(for: \.isEnabled, toEqual: false, timeout: 60))
+        XCTAssertFalse(app.buttons["Intelligence.OpenReminder"].exists)
+        XCTAssertFalse(app.buttons["Intelligence.OpenEvent"].exists)
+    }
+
+    @MainActor
+    private func assertQuestion(_ text: String, in app: XCUIApplication) {
+        let question = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 120), text)
+        XCTAssertFalse(app.buttons["Intelligence.OpenReminder"].exists)
+        XCTAssertFalse(app.buttons["Intelligence.OpenEvent"].exists)
+    }
+
+    @MainActor
+    private func launch(currentEvents: Int, upcoming: String? = nil) throws -> XCUIApplication {
         guard #available(iOS 27, *), SystemLanguageModel.default.isAvailable else {
             throw XCTSkip("Apple Intelligence is unavailable")
         }
@@ -84,7 +182,7 @@ final class IntelligenceSchedulingTests: XCTestCase {
             "-FolioSkipOnboarding", "-Intelligence.Add", "YES", "-SchedulingTestCount", "\(currentEvents)",
             "-SchedulingTestTime", "\(launched.timeIntervalSince1970)",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
-        ]
+        ] + (upcoming.map { ["-SchedulingTestUpcoming", $0] } ?? [])
         app.launch()
         let add = app.buttons["Intelligence.Add"]
         XCTAssertTrue(add.waitForExistence(timeout: 10))

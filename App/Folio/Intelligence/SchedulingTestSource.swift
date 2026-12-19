@@ -14,7 +14,8 @@ nonisolated final class SchedulingTestSource: CalendarDataSource {
         guard (0...2).contains(count), timestamp > 0, defaults.object(forKey: "SchedulingTestCount") != nil
         else { return nil }
         let now = Date(timeIntervalSince1970: timestamp)
-        let titles = ["Design Review", "Team Sync"].prefix(count) + ["Lunch with Aiko", "Budget Check"]
+        let upcoming = defaults.string(forKey: "SchedulingTestUpcoming") ?? "Lunch with Aiko|Budget Check"
+        let titles = ["Design Review", "Team Sync"].prefix(count) + upcoming.split(separator: "|").map(String.init)
         events = Mutex(titles.enumerated().map { index, title in
             let offset = index < count ? index * 300 - 600 : (index - count + 1) * 5400
             let start = now.addingTimeInterval(TimeInterval(offset))
