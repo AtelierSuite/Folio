@@ -36,11 +36,14 @@ struct LinkedNoteIndexTests {
         let index = LinkedNoteIndex(notes: [note("Standup.md", event: reference.storageKey)])
         #expect(index.note(linkedTo: reference) != nil)
         #expect(index.note(linkedTo: nextReference) == nil)
+        #expect(index.hasNote(linkedTo: reference))
+        #expect(!index.hasNote(linkedTo: nextReference))
     }
 
     @Test func fallsBackToTheLocalIdentifierWhenTheEventGainsAnExternalOne() {
         let linkedBeforeSync = Fixtures.reference(external: nil, local: "local-1")
         let index = LinkedNoteIndex(notes: [note("Standup.md", event: linkedBeforeSync.storageKey)])
+        #expect(index.hasNote(linkedTo: Fixtures.reference(external: "synced-1", local: "local-1")))
         #expect(linkedBeforeSync.storageKey == "local:local-1")
         #expect(index.note(linkedTo: Fixtures.reference(external: "synced-1", local: "local-1"))?.title == "Standup")
     }

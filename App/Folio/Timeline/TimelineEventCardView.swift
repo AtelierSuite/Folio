@@ -2,6 +2,7 @@ import Planner
 import SwiftUI
 
 struct TimelineEventCardView: View {
+    @Environment(NotesLibrary.self) private var library
     let placement: TimelineTimedPlacement
     let timeZone: TimeZone
     let presentation: TimelineCardPresentation
@@ -65,6 +66,9 @@ struct TimelineEventCardView: View {
             if entry.associatedReminderCount > 0 {
                 parts.append(String(localized: "Title", table: "AssociatedReminders"))
                 parts.append(entry.associatedReminderCount.formatted())
+            }
+            if let reference = entry.eventReference, library.linkedNotes.hasNote(linkedTo: reference) {
+                parts.append(String(localized: "Event.OpenNote", table: "LinkedNotes"))
             }
             return parts.joined(separator: ", ")
         }

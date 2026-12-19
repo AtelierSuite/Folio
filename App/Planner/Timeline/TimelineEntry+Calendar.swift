@@ -26,6 +26,7 @@ extension TimelineEntry {
             isBirthday: event.isBirthday,
             isTentativeHold: event.url.flatMap(PollDeepLink.parse) != nil
         )
+        eventReference = event.reference
     }
 
     public static func reminderIdentifier(for reminder: ReminderItem) -> String {

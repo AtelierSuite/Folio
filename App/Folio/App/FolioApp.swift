@@ -193,6 +193,7 @@ struct FolioApp: App {
         }
         FolioMenuBarExtra(
             agenda: menuBarAgenda,
+            notesLibrary: notesLibrary,
             calendarStore: calendarStore,
             destinationRequests: destinationRequests,
             undoCoordinator: undoCoordinator,
