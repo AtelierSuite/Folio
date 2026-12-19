@@ -8,33 +8,26 @@ struct EventDetailHeader: View {
     var calendar: Calendar = .current
 
     var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 6) {
-                if let eventCalendar {
-                    Text(eventCalendar.title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(event.color.color)
-                        .accessibilityLabel(String(localized: "Field.Calendar", table: "EventEditor"))
-                        .accessibilityValue(eventCalendar.title)
-                }
-                Text(event.title.isEmpty ? String(localized: "Detail.Untitled", table: "EventEditor") : event.title)
-                    .font(.title.bold())
-                    .textSelection(.enabled)
-                schedule
+        CalendarDetailHeader(color: event.color.color) {
+            if let eventCalendar {
+                Text(eventCalendar.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(event.color.color)
+                    .accessibilityLabel(String(localized: "Field.Calendar", table: "EventEditor"))
+                    .accessibilityValue(eventCalendar.title)
+            }
+            Text(event.title.isEmpty ? String(localized: "Detail.Untitled", table: "EventEditor") : event.title)
+                .font(.title.bold())
+                .textSelection(.enabled)
+            schedule
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            EventDetailSecondaryTimeZoneLabel(event: event)
+            if let recurrence {
+                Label(recurrence.summary, systemImage: "repeat")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                EventDetailSecondaryTimeZoneLabel(event: event)
-                if let recurrence {
-                    Label(recurrence.summary, systemImage: "repeat")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .calendarStripe(event.color.color)
-            .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
         }
     }
 

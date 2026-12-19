@@ -2,6 +2,7 @@ import Planner
 import SwiftUI
 
 struct ReminderEditorForm: View {
+    @Environment(CalendarStore.self) private var store
     @Binding var draft: ReminderDraft
     @Binding var urlText: String
     @Binding var alertStyle: NotificationAlertStyle?
@@ -15,7 +16,11 @@ struct ReminderEditorForm: View {
     let onDelete: () -> Void
 
     var body: some View {
+        let lists = store.reminderLists.filter { !$0.isReadOnly || $0.id == draft.listIdentifier }
         Form {
+            if !isNew {
+                ReminderEditorHeader(draft: $draft, lists: lists, isReadOnly: isReadOnly)
+            }
             if isReadOnly {
                 Section {
                     Label(String(localized: "ReadOnly.Notice", table: "ReminderEditor"), systemImage: "lock.fill")
@@ -23,8 +28,8 @@ struct ReminderEditorForm: View {
                 }
             }
             Group {
-                ReminderEditorDetailsSection(draft: $draft, urlText: $urlText, focusesTitle: isNew)
-                ReminderEditorListSection(draft: $draft)
+                ReminderEditorDetailsSection(draft: $draft, urlText: $urlText, isNew: isNew)
+                ReminderEditorListSection(draft: $draft, lists: lists, isNew: isNew)
                 ReminderEditorDateSection(draft: $draft, defaultDate: defaultDate)
                 if draft.canRepeat {
                     ReminderEditorRepeatSection(recurrence: $draft.recurrence, dueDate: draft.dueDate)
