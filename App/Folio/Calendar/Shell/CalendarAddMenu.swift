@@ -26,7 +26,7 @@ struct CalendarAddMenu: View {
             }
             if library.store != nil {
                 Section {
-                    Button(dailyNoteTitle, systemImage: "note.text") {
+                    Button(dailyNoteTitle, image: .steno) {
                         Task { await openDailyNote() }
                     }
                 }

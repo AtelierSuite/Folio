@@ -18,8 +18,13 @@ extension PlatformMenu {
         let item = NSMenuItem(title: entry.title, action: #selector(PlatformMenuActionTarget.run), keyEquivalent: "")
         item.target = target
         item.representedObject = target
-        item.image = entry.symbolColor.flatMap { NSImage.coloredSymbol(entry.systemImage, color: $0) }
-            ?? NSImage(systemSymbolName: entry.systemImage, accessibilityDescription: nil)
+        item.image = switch entry.icon {
+        case .system(let name, let color):
+            color.flatMap { NSImage.coloredSymbol(name, color: $0) }
+                ?? NSImage(systemSymbolName: name, accessibilityDescription: nil)
+        case .asset(let name):
+            NSImage(named: name)
+        }
         item.setAccessibilityIdentifier(entry.identifier)
         if !entry.children.isEmpty {
             let submenu = NSMenu(title: entry.title)

@@ -45,14 +45,14 @@ private struct EventMenuItemView: View {
                     }
                 }
             } label: {
-                Label(item.title, systemImage: item.systemImage)
+                Label { Text(item.title) } icon: { item.icon.image }
             }
             .accessibilityIdentifier(item.accessibilityIdentifier)
         default:
             Button(role: item.isDestructive ? .destructive : nil) {
                 actions.perform(item, on: event)
             } label: {
-                Label(item.title, systemImage: item.systemImage)
+                Label { Text(item.title) } icon: { item.icon.image }
             }
             .accessibilityIdentifier(item.accessibilityIdentifier)
         }

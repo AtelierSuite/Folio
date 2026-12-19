@@ -22,23 +22,23 @@ extension EventMenuItem {
         }
     }
 
-    var systemImage: String {
+    var icon: PlatformMenu.Icon {
         switch self {
-        case .showDetails: "info.circle"
-        case .joinMeeting(let link): link.provider.systemImage
-        case .startCountdown: "timer"
-        case .stopCountdown: "stop.circle"
-        case .respond: "envelope.badge"
-        case .hideInvitation: "eye.slash"
-        case .edit: "pencil"
-        case .duplicate: "plus.square.on.square"
-        case .moveToCalendar: "calendar"
-        case .convertToReminder: "checklist"
-        case .copy: "doc.on.doc"
-        case .openLinkedNote: "note.text"
-        case .createLinkedNote: "square.and.pencil"
-        case .getDirections: "arrow.triangle.turn.up.right.diamond"
-        case .delete: "trash"
+        case .showDetails: .system("info.circle")
+        case .joinMeeting(let link): .system(link.provider.systemImage)
+        case .startCountdown: .system("timer")
+        case .stopCountdown: .system("stop.circle")
+        case .respond: .system("envelope.badge")
+        case .hideInvitation: .system("eye.slash")
+        case .edit: .system("pencil")
+        case .duplicate: .system("plus.square.on.square")
+        case .moveToCalendar: .system("calendar")
+        case .convertToReminder: .system("checklist")
+        case .copy: .system("doc.on.doc")
+        case .openLinkedNote: .asset("steno")
+        case .createLinkedNote: .system("square.and.pencil")
+        case .getDirections: .system("arrow.triangle.turn.up.right.diamond")
+        case .delete: .system("trash")
         }
     }
 

@@ -29,11 +29,11 @@ struct NotesListView: View {
                         }
                 }
                 if library.notes.isEmpty {
-                    ContentUnavailableView(
-                        String(localized: "Placeholder.Title", table: "Notes"),
-                        systemImage: "note.text",
-                        description: Text(String(localized: "Placeholder.Description", table: "Notes"))
-                    )
+                    ContentUnavailableView {
+                        Label(String(localized: "Placeholder.Title", table: "Notes"), image: "steno")
+                    } description: {
+                        Text(String(localized: "Placeholder.Description", table: "Notes"))
+                    }
                     .listRowBackground(Color.clear)
                 }
             }

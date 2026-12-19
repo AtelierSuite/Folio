@@ -20,7 +20,7 @@ struct SearchCalendarFilterMenu: View {
     var body: some View {
         SearchFilterChip(
             title: selectedCalendar?.title ?? String(localized: "Filter.Calendar.All", table: "Search"),
-            systemImage: "tray.2",
+            icon: Image(systemName: "tray.2"),
             isActive: filters.containerIdentifier != nil
         ) {
             Picker(String(localized: "Filter.Calendar", table: "Search"), selection: $filters.containerIdentifier) {

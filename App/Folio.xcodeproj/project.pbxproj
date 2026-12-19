@@ -216,6 +216,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		B401C533DCA94D80A7B2EE65 /* SharedAssets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SharedAssets;
+			sourceTree = "<group>";
+		};
 		0CF649188740A7A6D5F77473 /* FolioUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = FolioUITests;
@@ -342,6 +347,7 @@
 			isa = PBXGroup;
 			children = (
 				406D77D6C5F7E2CB211E327D /* Folio */,
+				B401C533DCA94D80A7B2EE65 /* SharedAssets */,
 				0CF649188740A7A6D5F77473 /* FolioUITests */,
 				B10C0DE00000000000000006 /* NotificationContent */,
 				804A749D76E288CA353976E7 /* Planner */,
@@ -417,6 +423,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				406D77D6C5F7E2CB211E327D /* Folio */,
+				B401C533DCA94D80A7B2EE65 /* SharedAssets */,
 			);
 			name = Folio;
 			packageProductDependencies = (
@@ -463,6 +470,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				F7E643641B26DE2403A8F285 /* Widgets */,
+				B401C533DCA94D80A7B2EE65 /* SharedAssets */,
 			);
 			name = FolioWidgets;
 			packageProductDependencies = (

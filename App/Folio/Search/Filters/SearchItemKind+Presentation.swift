@@ -1,5 +1,5 @@
-import Foundation
 import Planner
+import SwiftUI
 
 extension SearchItemKind {
     var title: String {
@@ -10,11 +10,11 @@ extension SearchItemKind {
         }
     }
 
-    var systemImage: String {
+    var icon: Image {
         switch self {
-        case .event: "calendar"
-        case .reminder: "checklist"
-        case .note: "note.text"
+        case .event: Image(systemName: "calendar")
+        case .reminder: Image(systemName: "checklist")
+        case .note: Image("steno")
         }
     }
 }

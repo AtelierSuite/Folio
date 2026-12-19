@@ -9,7 +9,7 @@ struct DailyNotePreview: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "note.text")
+            Image("steno")
                 .foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(localized: "Daily.Title", table: "LinkedNotes"))

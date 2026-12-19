@@ -34,20 +34,20 @@ struct TimelineEntryTitleView: View {
             Text(entry.title)
                 .horizontalTextFit(isEnabled: compressesText && compact)
             if entry.associatedReminderCount > 0 {
-                icon("checklist", compact: compact)
+                icon(Image(systemName: "checklist"), compact: compact)
                     .accessibilityLabel(String(localized: "Title", table: "AssociatedReminders"))
                     .accessibilityValue(entry.associatedReminderCount.formatted())
             }
             if linked {
-                icon("note.text", compact: compact)
+                icon(Image("steno"), compact: compact)
                     .accessibilityLabel(String(localized: "Event.OpenNote", table: "LinkedNotes"))
             }
             DuplicateCountBadge(count: entry.duplicateCount)
         }
     }
 
-    private func icon(_ name: String, compact: Bool) -> some View {
-        Image(systemName: name)
+    private func icon(_ image: Image, compact: Bool) -> some View {
+        image
             .font(compact ? titleFont?.scaled(by: 0.8) : titleFont)
             .imageScale(.small)
             .fixedSize()

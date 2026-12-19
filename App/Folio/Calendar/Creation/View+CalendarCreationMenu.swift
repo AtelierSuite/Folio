@@ -48,19 +48,19 @@ private struct CalendarCreationMenuModifier: ViewModifier {
         var entries = [
             PlatformMenu.Entry(
                 title: String(localized: "Add.Event", table: "Calendar"),
-                systemImage: "calendar.badge.plus",
+                icon: .system("calendar.badge.plus"),
                 identifier: "CreationMenu.Event"
             ) { [calendar] in composer.wrappedValue = .event(at: slot, calendar: calendar) },
             PlatformMenu.Entry(
                 title: String(localized: "Add.Reminder", table: "Calendar"),
-                systemImage: "checklist",
+                icon: .system("checklist"),
                 identifier: "CreationMenu.Reminder"
             ) { composer.wrappedValue = .reminder(slot) }
         ]
         if capabilities.supports(.alarms) {
             entries.append(PlatformMenu.Entry(
                 title: String(localized: "Add.Alarm", table: "StandaloneAlarms"),
-                systemImage: "alarm",
+                icon: .system("alarm"),
                 identifier: "CreationMenu.Alarm"
             ) { composer.wrappedValue = .alarm(slot) })
         }

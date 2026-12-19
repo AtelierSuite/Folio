@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SearchFilterChip<Content: View>: View {
     let title: String
-    let systemImage: String
+    let icon: Image
     let isActive: Bool
     @ViewBuilder let content: Content
 
@@ -10,7 +10,7 @@ struct SearchFilterChip<Content: View>: View {
         Menu {
             content
         } label: {
-            Label(title, systemImage: systemImage)
+            Label { Text(title) } icon: { icon }
                 .font(.subheadline)
         }
         .menuIndicator(.visible)

@@ -7,7 +7,7 @@ struct SearchResultRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: iconName)
+            icon
                 .foregroundStyle(document.color?.color ?? .accentColor)
                 .frame(width: 22)
                 .accessibilityLabel(document.kind.title)
@@ -40,11 +40,10 @@ struct SearchResultRow: View {
         .contentShape(.rect)
     }
 
-    private var iconName: String {
+    private var icon: Image {
         switch document.kind {
-        case .event: "calendar"
-        case .reminder: document.isCompleted ? "checkmark.circle.fill" : "circle"
-        case .note: "note.text"
+        case .reminder: Image(systemName: document.isCompleted ? "checkmark.circle.fill" : "circle")
+        case .event, .note: document.kind.icon
         }
     }
 

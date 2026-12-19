@@ -9,8 +9,12 @@ extension PlatformMenu {
     }
 
     private func element(for entry: Entry) -> UIMenuElement {
-        let image = entry.symbolColor.flatMap { UIImage.coloredSymbol(entry.systemImage, color: $0) }
-            ?? UIImage(systemName: entry.systemImage)
+        let image: UIImage? = switch entry.icon {
+        case .system(let name, let color):
+            color.flatMap { UIImage.coloredSymbol(name, color: $0) } ?? UIImage(systemName: name)
+        case .asset(let name):
+            UIImage(named: name)
+        }
         guard entry.children.isEmpty else {
             return UIMenu(title: entry.title, image: image, children: entry.children.map { section in
                 UIMenu(title: section.title, options: .displayInline, children: section.entries.map(element(for:)))

@@ -67,7 +67,7 @@ private struct OnboardingFeatureRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
-            Image(systemName: feature.systemImage)
+            feature.icon
                 .font(.system(size: Metrics.symbolSize, weight: .semibold))
                 .frame(width: Metrics.iconSize, height: Metrics.iconSize)
             VStack(alignment: .leading, spacing: 3) {

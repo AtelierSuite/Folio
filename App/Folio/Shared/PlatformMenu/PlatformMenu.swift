@@ -4,10 +4,23 @@ import SwiftUI
 /// Menu sections handed to UIKit or AppKit, for menus opened at a point.
 @MainActor
 struct PlatformMenu {
+    enum Icon {
+        case system(String, color: PlannerColor? = nil)
+        case asset(String)
+
+        var image: Image {
+            switch self {
+            case .system(let name, let color):
+                color.map { Image(coloredSymbol: name, color: $0) } ?? Image(systemName: name)
+            case .asset(let name):
+                Image(name)
+            }
+        }
+    }
+
     struct Entry {
         let title: String
-        let systemImage: String
-        var symbolColor: PlannerColor?
+        let icon: Icon
         var isDestructive = false
         let identifier: String
         var children: [ChildSection] = []
