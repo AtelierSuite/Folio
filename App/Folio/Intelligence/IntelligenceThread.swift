@@ -6,6 +6,7 @@ struct IntelligenceThread: View {
     @Environment(CalendarStore.self) private var store
     @Environment(NotesLibrary.self) private var library
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Binding var itemRequest: CalendarItemRequest?
     @State private var blurVisible = false
     @State private var agent: AddAgent?
     @State private var input = ""
@@ -54,8 +55,33 @@ struct IntelligenceThread: View {
     }
 
     private func row(_ message: AddAgent.Message) -> some View {
-        let glass: Glass = message.symbol == nil ? .identity : .regular
-        return HStack(alignment: .top) {
+        Group {
+            if let request = message.eventRequest {
+                Button {
+                    focused = false
+                    itemRequest = request
+                } label: {
+                    bubble(message)
+                        .contentShape(.rect(cornerRadius: 20))
+                        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 20))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("Intelligence.OpenEvent")
+            } else {
+                let glass: Glass = message.symbol == nil ? .identity : .regular
+                bubble(message)
+                    .textSelection(.enabled)
+                    .glassEffect(
+                        message.fromUser ? .regular.tint(.accentColor.opacity(0.22)) : glass,
+                        in: .rect(cornerRadius: 20)
+                    )
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: message.fromUser ? .trailing : .leading)
+    }
+
+    private func bubble(_ message: AddAgent.Message) -> some View {
+        HStack(alignment: .top) {
             if let symbol = message.symbol {
                 Image(systemName: symbol).foregroundStyle(.tint).font(.title2)
             }
@@ -66,14 +92,8 @@ struct IntelligenceThread: View {
                 }
             }
         }
-        .textSelection(.enabled)
         .padding(14)
         .clipShape(.rect(cornerRadius: 20))
-        .glassEffect(
-            message.fromUser ? .regular.tint(.accentColor.opacity(0.22)) : glass,
-            in: .rect(cornerRadius: 20)
-        )
-        .frame(maxWidth: .infinity, alignment: message.fromUser ? .trailing : .leading)
     }
 
     private var canSend: Bool {

@@ -24,7 +24,7 @@ struct CalendarView: View {
                 .accessibilityHidden(showsIntelligence)
                 .overlay {
                     if showsIntelligence, #available(iOS 27, macOS 27, *) {
-                        IntelligenceThread()
+                        IntelligenceThread(itemRequest: $itemRequest)
                     }
                 }
                 .navigationTitle(navigation.selectedDate.formatted(.dateTime.year().month(.wide)))

@@ -11,6 +11,7 @@ final class AddAgent {
         var fromUser = false
         var symbol: String?
         var detail: String?
+        var eventRequest: CalendarItemRequest?
     }
 
     let store: CalendarStore

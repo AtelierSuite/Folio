@@ -58,7 +58,10 @@ extension AddAgent {
                 NewEventRequest(title: request.title, startDate: start, endDate: end, location: request.location)
             )
             let dates = (event.startDate..<event.endDate).formatted()
-            return Message(text: event.title, symbol: "calendar", detail: dates)
+            return Message(
+                text: event.title, symbol: "calendar", detail: dates,
+                eventRequest: CalendarItemRequest(reference: event.reference, date: event.startDate)
+            )
         }
     }
 
