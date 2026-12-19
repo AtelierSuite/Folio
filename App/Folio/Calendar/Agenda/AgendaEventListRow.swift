@@ -21,6 +21,7 @@ struct AgendaEventListRow: View {
             header.padding(.vertical, 10)
             ForEach(reminders) { reminder in
                 AgendaReminderRow(reminder: reminder, eventStart: event.startDate) { onOpenReminder(reminder) }
+                    .padding(.vertical, 10)
                     .frame(minHeight: 44)
             }
         }
