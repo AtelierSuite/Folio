@@ -5,6 +5,8 @@ import SwiftUI
 struct IntelligenceThread: View {
     @Environment(CalendarStore.self) private var store
     @Environment(NotesLibrary.self) private var library
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var blurVisible = false
     @State private var agent: AddAgent?
     @State private var input = ""
     @State private var task: Task<Void, Never>?
@@ -40,8 +42,11 @@ struct IntelligenceThread: View {
             Rectangle()
                 .fill(.regularMaterial)
                 .ignoresSafeArea(.all, edges: .vertical)
+                .opacity(blurVisible || reduceMotion ? 1 : 0)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: blurVisible)
         }
         .onAppear {
+            blurVisible = true
             if agent == nil { agent = AddAgent(store: store, library: library) }
             focused = true
         }
