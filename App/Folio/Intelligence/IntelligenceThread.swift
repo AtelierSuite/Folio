@@ -34,7 +34,11 @@ struct IntelligenceThread: View {
         }
         .frame(maxWidth: 700)
         .frame(maxWidth: .infinity)
-        .background(.regularMaterial)
+        .background {
+            Rectangle()
+                .fill(.regularMaterial)
+                .ignoresSafeArea(.all, edges: .bottom)
+        }
         .onAppear {
             if agent == nil { agent = AddAgent(store: store, library: library) }
             focused = true
