@@ -32,13 +32,9 @@ struct ReminderEditorListSection: View {
             LabeledContent(title) {
                 Picker(title, selection: $draft.priority) {
                     ForEach([ReminderPriority.none, .low, .medium, .high]) { priority in
-                        if let symbol = priority.symbol {
-                            Image(systemName: symbol)
-                                .accessibilityLabel(priority.title)
-                                .tag(priority)
-                        } else {
-                            Text(priority.title).tag(priority)
-                        }
+                        Image(systemName: priority.symbol ?? "circle.slash")
+                            .accessibilityLabel(priority.title)
+                            .tag(priority)
                     }
                 }
                 .pickerStyle(.segmented)
