@@ -217,6 +217,7 @@ struct FolioApp: App {
         if arguments.contains(EventKitDataSource.testAlertLaunchArgument) {
             try? EventKitDataSource.shared.seedTestAlertEvent()
         }
+        try? await EventKitDataSource.shared.seedCurrentTestEventsIfRequested()
         if arguments.contains(EventKitDataSource.arrivalTestLaunchArgument),
            let reference = try? EventKitDataSource.shared.seedArrivalTestEvent() {
             await arrivalAlerts.setEnabled(true, for: reference)
