@@ -65,6 +65,10 @@ struct IntelligenceThread: View {
         .frame(maxWidth: .infinity, alignment: message.fromUser ? .trailing : .leading)
     }
 
+    private var canSend: Bool {
+        !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && task == nil
+    }
+
     private var composer: some View {
         HStack(alignment: .bottom, spacing: 8) {
             TextField(String(localized: "Prompt", table: "Intelligence"), text: $input, axis: .vertical)
@@ -73,8 +77,8 @@ struct IntelligenceThread: View {
                 .accessibilityIdentifier("Intelligence.Input")
                 .focused($focused)
                 .padding(.leading, 12)
-                .padding(.vertical, 12)
-            Button(String(localized: "Send", table: "Intelligence"), systemImage: "arrow.up") {
+                .padding(.vertical, 11)
+            Button {
                 guard let agent, task == nil else { return }
                 let request = input.trimmingCharacters(in: .whitespacesAndNewlines)
                 input = ""
@@ -82,16 +86,20 @@ struct IntelligenceThread: View {
                     await agent.send(request)
                     task = nil
                 }
+            } label: {
+                Image(systemName: "arrow.up")
+                    .font(.title3)
+                    .foregroundStyle(canSend ? Color.white : .secondary)
+                    .frame(width: 44, height: 44)
+                    .glassEffect(.regular.tint(canSend ? .accentColor : nil).interactive(), in: .circle)
             }
+            .accessibilityLabel(String(localized: "Send", table: "Intelligence"))
             .accessibilityIdentifier("Intelligence.Send")
-            .labelStyle(.iconOnly)
-            .buttonStyle(.glassProminent)
-            .buttonBorderShape(.circle)
-            .controlSize(.large)
-            .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || task != nil)
+            .buttonStyle(.plain)
+            .disabled(!canSend)
         }
         .padding(8)
-        .glassEffect(.regular, in: .rect(cornerRadius: 28))
+        .glassEffect(.regular, in: .rect(cornerRadius: 30, style: .circular))
         .padding([.horizontal, .bottom])
     }
 }
