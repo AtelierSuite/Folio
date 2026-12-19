@@ -5,8 +5,13 @@ public struct NewReminderRequest: Sendable, Equatable {
     public var dueDate: Date?
     public var listIdentifier: String?
     public var notes: String?
+    public var alertAtDueTime = false
 
-    public init(title: String, dueDate: Date? = nil, listIdentifier: String? = nil, notes: String? = nil) {
+    public init(
+        title: String, dueDate: Date? = nil, listIdentifier: String? = nil, notes: String? = nil,
+        alertAtDueTime: Bool = false
+    ) {
+        self.alertAtDueTime = alertAtDueTime
         self.title = title
         self.dueDate = dueDate
         self.listIdentifier = listIdentifier

@@ -24,6 +24,10 @@ public struct ReminderIntentActions {
         var draft = ReminderDraft(title: request.title, listIdentifier: listIdentifier, notes: request.notes ?? "")
         if let dueDate = request.dueDate {
             draft.setIntentDueDate(dueDate, calendar: calendar)
+            if request.alertAtDueTime {
+                draft.hasDueTime = true
+                draft.alarms = [.relative(0)]
+            }
         }
         guard !draft.trimmedTitle.isEmpty else { throw PlannerIntentError.emptyTitle }
         let identifier = try await PlannerIntentError.rewording(notFound: .reminderNotFound) {

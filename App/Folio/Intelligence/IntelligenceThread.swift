@@ -13,6 +13,7 @@ struct IntelligenceThread: View {
     @State private var selectedNote: NoteEntity?
     @State private var selectedAlarm: StandaloneAlarm?
     @State private var input = ""
+    @State private var inputID = UUID()
     @State private var task: Task<Void, Never>?
     @FocusState private var focused: Bool
 
@@ -58,7 +59,6 @@ struct IntelligenceThread: View {
         .onAppear {
             blurVisible = true
             if agent == nil { agent = AddAgent(store: store, library: library, alarms: alarms) }
-            focused = true
         }
         .onDisappear { task?.cancel() }
         .sheet(item: $selectedAlarm) { alarm in
@@ -140,6 +140,8 @@ struct IntelligenceThread: View {
                 .lineLimit(1...7)
                 .accessibilityIdentifier("Intelligence.Input")
                 .focused($focused)
+                .onAppear { focused = true }
+                .id(inputID)
                 .padding(.leading, 20)
                 .padding(.trailing, 60)
                 .padding(.vertical, 19)
@@ -155,6 +157,7 @@ struct IntelligenceThread: View {
             guard let agent, task == nil else { return }
             let request = input.trimmingCharacters(in: .whitespacesAndNewlines)
             input = ""
+            inputID = UUID()
             task = Task {
                 await agent.send(request)
                 task = nil

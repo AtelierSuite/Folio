@@ -1,12 +1,24 @@
 import Foundation
+import FoundationModels
 import Planner
 
 @available(iOS 27, macOS 27, *)
 extension AddAgent {
-    private enum LookupError: Error { case limitReached }
+    enum LookupError: Error {
+        case limitReached
+        case finished
+        case notEventTimed
+    }
+
+    func countStep() throws {
+        try Task.checkCancellation()
+        guard !settled else { throw LookupError.finished }
+        steps += 1
+        guard steps <= 8 else { throw LookupError.limitReached }
+    }
 
     func search(_ request: SearchAgenda.Arguments) async throws -> String {
-        try Task.checkCancellation()
+        try countStep()
         searches += 1
         guard searches <= 4 else { throw LookupError.limitReached }
         guard let start = parse(request.day + " 00:00"),
@@ -21,8 +33,7 @@ extension AddAgent {
             where query.isEmpty || event.title.localizedStandardContains(query) {
                 let number = events.count + 1
                 events[number] = event
-                let date = clock.string(from: event.startDate)
-                lines.append("\(event.title.prefix(60)) | \(date) | eventNumber=\(number)")
+                lines.append("\(event.title.prefix(60)) | \(span(of: event)) | eventNumber=\(number)")
                 if lines.count == 8 { break }
             }
         } else { lines.append("Calendar access unavailable") }
@@ -37,55 +48,48 @@ extension AddAgent {
         return lines.isEmpty ? "No matches" : lines.joined(separator: "\n")
     }
 
-    func schedule(_ request: ScheduleItem.Arguments) async throws -> String {
-        guard let start = parse(request.start) else { return "Invalid start. Use yyyy-MM-dd HH:mm." }
-        let end = request.end.flatMap(parse)
-        if request.kind == "event", request.end != nil, (end ?? start) <= start { return "Invalid end." }
-        if request.kind == "reminder", start <= .now { return "Choose a future time." }
-        return try await write {
-            if request.kind == "reminder" {
-                if store.reminderAuthorization == .notDetermined {
-                    _ = try await store.requestFullAccessToReminders()
-                }
-                try Task.checkCancellation()
-                let item = try await ReminderIntentActions(store: store).createReminder(
-                    NewReminderRequest(title: request.title, dueDate: start)
-                )
-                let request = CalendarItemRequest(reference: item.reference, date: item.dueDate ?? start)
-                return Message(
-                    text: item.title, symbol: "checklist", detail: item.dueDate?.formatted(),
-                    destination: .reminder(request)
-                )
-            }
-            if store.eventAuthorization == .notDetermined {
-                try await store.requestFullAccessToEvents()
-            }
-            try Task.checkCancellation()
-            let event = try await EventIntentActions(store: store).createEvent(
-                NewEventRequest(title: request.title, startDate: start, endDate: end, location: request.location)
-            )
-            let dates = (event.startDate..<event.endDate).formatted()
-            return Message(
-                text: event.title, symbol: "calendar", detail: dates,
-                destination: .event(CalendarItemRequest(reference: event.reference, date: event.startDate))
-            )
-        }
+    private func span(of event: CalendarEvent) -> String {
+        let start = clock.string(from: event.startDate)
+        if event.isAllDay { return "\(start.prefix(10)) all day" }
+        let end = clock.string(from: event.endDate)
+        return "\(start) to \(end.prefix(10) == start.prefix(10) ? end.suffix(5) : end[...])"
+    }
+
+    func clockTools(for input: String) -> [any Tool] {
+        if answeringAlarm { return [SetAlarm(agent: self)] }
+        return [ScheduleItem(agent: self)] + (mentionsAlarm(input) ? [SetAlarm(agent: self)] : [])
     }
 
     func setAlarm(_ request: SetAlarm.Arguments) async throws -> String {
+        try countStep()
         guard let date = parse(request.time) else { return "Invalid time. Use yyyy-MM-dd HH:mm." }
-        guard date > .now else { return "Choose a future time." }
-        try Task.checkCancellation()
-        guard !attemptedWrite else { return "Already attempted. Stop." }
+        answeringAlarm = true
+        guard date > .now else {
+            pose(String(localized: "TimePassed", table: "Intelligence"))
+            throw LookupError.finished
+        }
+        await ring(at: date, label: request.label ?? "")
+        throw LookupError.finished
+    }
+
+    func ring(at date: Date, label: String) async {
         attemptedWrite = true
+        #if DEBUG && targetEnvironment(simulator)
+        if UserDefaults.standard.object(forKey: "SchedulingTestCount") != nil {
+            messages.append(Message(text: String(localized: "AlarmsDenied", table: "Intelligence")))
+            return
+        }
+        #endif
         let known = Set(alarms.alarms.map(\.id))
-        switch await alarms.add(at: date, label: request.label ?? "") {
+        switch await alarms.add(at: date, label: label) {
         case .scheduled:
-            guard let alarm = alarms.alarms.first(where: { !known.contains($0.id) && $0.fireDate == date })
-            else { return "Saved. Stop." }
-            let detail = alarm.fireDate.formatted(date: .abbreviated, time: .shortened)
-            messages.append(Message(text: alarm.title, symbol: "alarm", detail: detail, destination: .alarm(alarm)))
-            return "Saved. Stop."
+            let minute = Calendar.current.dateInterval(of: .minute, for: date)?.start
+            if let alarm = alarms.alarms.first(where: { !known.contains($0.id) && $0.fireDate == minute }) {
+                let detail = alarm.fireDate.formatted(date: .abbreviated, time: .shortened)
+                messages.append(Message(text: alarm.title, symbol: "alarm", detail: detail, destination: .alarm(alarm)))
+            } else {
+                messages.append(Message(text: String(localized: "RequestFailed", table: "Intelligence")))
+            }
         case .denied:
             messages.append(Message(text: String(localized: "AlarmsDenied", table: "Intelligence")))
         case .pastDate:
@@ -93,7 +97,6 @@ extension AddAgent {
         case .failed:
             messages.append(Message(text: StandaloneAlarmComposerFailure.failed.message))
         }
-        return "Failed. Stop."
     }
 
     func readNote(_ request: ReadNote.Arguments) async throws -> String {
@@ -115,24 +118,25 @@ extension AddAgent {
     }
 
     func addNote(_ request: AddNote.Arguments) async throws -> String {
+        try countStep()
         guard !request.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return "Missing text." }
         let actions = NoteIntentActions(library: library)
         switch request.kind {
         case "event":
             guard let number = request.eventNumber, let event = events[number] else { return "Search first." }
-            return try await write {
+            return try await writeAndFinish {
                 let current = try await EventIntentActions(store: store).event(for: EventEntity(event))
                 let note = try await actions.appendToEventNote(request.text, for: current, calendarStore: store)
                 return Message(text: note.title, symbol: "note.text", detail: request.text, destination: .note(note))
             }
         case "daily":
             guard let day = request.day, let date = parse(day + " 00:00") else { return "Missing day." }
-            return try await write {
+            return try await writeAndFinish {
                 let note = try await actions.appendToDailyNote(request.text, on: date)
                 return Message(text: note.title, symbol: "note.text", detail: request.text, destination: .note(note))
             }
         default:
-            return try await write {
+            return try await writeAndFinish {
                 let title = request.title ?? String(request.text.prefix(40))
                 let note = try await actions.createNote(titled: title, text: request.text)
                 return Message(text: note.title, symbol: "note.text", detail: request.text, destination: .note(note))
@@ -140,21 +144,40 @@ extension AddAgent {
         }
     }
 
-    private func parse(_ value: String) -> Date? {
+    func parse(_ value: String) -> Date? {
         guard let date = clock.date(from: value), clock.string(from: date) == value else { return nil }
         return date
     }
 
-    private func write(_ action: () async throws -> Message) async throws -> String {
+    func write(_ action: () async throws -> Message) async throws {
         try Task.checkCancellation()
-        guard !attemptedWrite else { return "Already attempted. Stop." }
+        guard !settled else { throw LookupError.finished }
         attemptedWrite = true
         do {
             messages.append(try await action())
-            return "Saved. Stop."
         } catch {
             if !Task.isCancelled { showFailure(error) }
             throw error
         }
+    }
+
+    private func writeAndFinish(_ action: () async throws -> Message) async throws -> String {
+        try await write(action)
+        throw LookupError.finished
+    }
+
+    func showFailure(_ error: Error) {
+        let cause = (error as? LanguageModelSession.ToolCallError)?.underlyingError ?? error
+        if let intentError = cause as? PlannerIntentError {
+            messages.append(Message(text: String(localized: intentError.localizedStringResource)))
+        } else {
+            messages.append(Message(text: String(localized: "RequestFailed", table: "Intelligence")))
+        }
+    }
+
+    func mentionsAlarm(_ input: String) -> Bool {
+        let text = input.lowercased()
+        return text.contains(/alarm|wake|アラーム|目覚まし|起こして|闹钟|鬧鐘|叫我起|叫醒|알람|깨워/)
+            || text.contains(/réveil|wecker|weck mich|sveglia|wekker|wek me|báo thức|đánh thức/)
     }
 }

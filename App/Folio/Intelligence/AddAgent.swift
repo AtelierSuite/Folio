@@ -38,7 +38,18 @@ final class AddAgent {
     var busy = false
     var events: [Int: CalendarEvent] = [:]
     var attemptedWrite = false
+    var asked = false
+    var answering = false
+    var answeringAlarm = false
+    var saving = false
+    var timedByClock = false
+    var request = ""
     var searches = 0
+    var steps = 0
+    var pending: PendingChoice?
+    var declined = false
+    var noun = ""
+    var settled: Bool { attemptedWrite || asked || declined }
     let clock: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -48,7 +59,11 @@ final class AddAgent {
     }()
 
     init(store: CalendarStore, library: NotesLibrary, alarms: StandaloneAlarmCenter) {
+        #if DEBUG && targetEnvironment(simulator)
+        self.store = SchedulingTestSource().map { CalendarStore(source: $0) } ?? store
+        #else
         self.store = store
+        #endif
         self.library = library
         self.alarms = alarms
     }
@@ -92,21 +107,15 @@ final class AddAgent {
     private func classify(_ input: String, history: [String]) async throws -> RequestKind {
         if let kind = explicitReadRequest(input, hasReply: !history.isEmpty) { return kind }
         let intent = String(localized: "Intent", table: "IntelligencePrompts")
-        let classifier = LanguageModelSession(instructions: intent)
-        let choices = RequestKind.allCases.filter { !history.isEmpty || $0 != .reformatPreviousReply }
+        let classifier = Self.session(instructions: intent, tools: [])
+        let choices = RequestKind.allCases.filter { (!history.isEmpty && !answering) || $0 != .reformatPreviousReply }
         let kind = DynamicGenerationSchema(name: "Action", anyOf: choices.map(\.label))
         let root = DynamicGenerationSchema(name: "Intent", properties: [.init(name: "action", schema: kind)])
         let schema = try GenerationSchema(root: root, dependencies: [])
-        let request = try await compact(Array(history.suffix(1)), input: input, instructions: intent, tools: [])
+        let request = try await compact(Array(history.suffix(2)), input: input, instructions: intent, tools: [])
         let response = try await classifier.respond(to: request, schema: schema)
         let label = try response.content.value(String.self, forProperty: "action")
         return choices.first { $0.label == label } ?? .other
-    }
-
-    private func mentionsAlarm(_ input: String) -> Bool {
-        let text = input.lowercased()
-        return text.contains(/alarm|wake|アラーム|目覚まし|起こして|闹钟|鬧鐘|叫我起|叫醒|알람|깨워/)
-            || text.contains(/réveil|wecker|weck mich|sveglia|wekker|wek me|báo thức|đánh thức/)
     }
 
     private func tools(for kind: RequestKind, input: String) -> [any Tool] {
@@ -115,8 +124,11 @@ final class AddAgent {
         case .readNote: [SearchAgenda(agent: self), ReadNote(agent: self)]
         case .addNote: [SearchAgenda(agent: self), AddNote(agent: self)]
         case .createEventOrReminder:
-            alarms.isSupported && mentionsAlarm(input)
-                ? [ScheduleItem(agent: self), SetAlarm(agent: self)] : [ScheduleItem(agent: self)]
+            if !timedByClock {
+                [ScheduleAroundEvent(agent: self)]
+            } else {
+                clockTools(for: input)
+            }
         case .other, .reformatPreviousReply: []
         }
     }
@@ -128,6 +140,14 @@ final class AddAgent {
         events.removeAll()
         searches = 0
         attemptedWrite = false
+        answering = asked
+        answeringAlarm = answering && answeringAlarm
+        asked = false
+        saving = false
+        steps = 0
+        request = input
+        timedByClock = false
+        declined = false
         let history = recentContext
         messages.append(Message(text: input, fromUser: true))
         let now = Date.now
@@ -140,48 +160,78 @@ final class AddAgent {
         if let day = WeekdayMention.resolve(in: input, now: now, calendar: clock.calendar, locale: .current) {
             instructions += "\n\(day.name) = \(clock.string(from: day.date).prefix(10))"
         }
+        var reply: String?
+        var failure: Error?
+        let choice = pending
+        pending = nil
         do {
-            let kind = try await classify(input, history: history)
-            try Task.checkCancellation()
-            let tools = tools(for: kind, input: input)
-            let formatting = kind == .reformatPreviousReply
-            let rules = formatting ? String(localized: "Reformat", table: "IntelligencePrompts") : instructions
-            let session = Self.session(instructions: rules, tools: tools)
-            let prompt = try await compact(
-                formatting ? Array(history.suffix(1)) : history, input: input, instructions: rules, tools: tools
-            )
-            try Task.checkCancellation()
-            var response = try await session.respond(to: prompt)
-            let needsTool = kind == .searchSchedule || kind == .createEventOrReminder
-            for _ in 0..<2 where needsTool && !attemptedWrite && searches == 0 {
-                try Task.checkCancellation()
-                response = try await Self.session(instructions: rules, tools: tools).respond(to: prompt)
-            }
-            if !attemptedWrite {
-                let blocks = MarkdownDocument(parsing: response.content).blocks
-                messages.append(Message(text: response.content, reply: blocks.isEmpty ? nil : blocks))
-            }
+            if answering, try await settles(input, answering: choice) { return }
+            reply = try await respond(to: input, history: history, instructions: instructions)
         } catch {
-            if !Task.isCancelled && !attemptedWrite { showFailure(error) }
+            failure = error
         }
-    }
-
-    func showFailure(_ error: Error) {
-        let cause = (error as? LanguageModelSession.ToolCallError)?.underlyingError ?? error
-        if let intentError = cause as? PlannerIntentError {
-            messages.append(Message(text: String(localized: intentError.localizedStringResource)))
+        guard !Task.isCancelled, !settled else { return }
+        if let failure {
+            showFailure(failure)
+        } else if let reply, !saving {
+            let blocks = MarkdownDocument(parsing: reply).blocks
+            messages.append(Message(text: reply, reply: blocks.isEmpty ? nil : blocks))
         } else {
             messages.append(Message(text: String(localized: "RequestFailed", table: "Intelligence")))
         }
     }
 
-    private nonisolated static func session(instructions: String, tools: [any Tool]) -> LanguageModelSession {
+    private func respond(to input: String, history: [String], instructions: String) async throws -> String {
+        let kind = try await classify(input, history: history)
+        if kind == .createEventOrReminder, !timedByClock {
+            if !alarms.isSupported && (answeringAlarm || mentionsAlarm(input)) { throw LookupError.finished }
+            timedByClock = try await !countsFromEvent()
+        }
+        do {
+            return try await respond(to: input, as: kind, history: history, instructions: instructions)
+        } catch let error as LanguageModelSession.ToolCallError
+            where error.underlyingError as? LookupError == .notEventTimed {
+            timedByClock = true
+            return try await respond(to: input, as: kind, history: history, instructions: instructions)
+        }
+    }
+
+    private func respond(
+        to input: String, as kind: RequestKind, history: [String], instructions: String
+    ) async throws -> String {
+        try Task.checkCancellation()
+        let tools = tools(for: kind, input: input)
+        let formatting = kind == .reformatPreviousReply
+        saving = kind == .createEventOrReminder
+        var rules = formatting ? String(localized: "Reformat", table: "IntelligencePrompts") : instructions
+        if saving {
+            let key: String.LocalizationValue = answering ? "Instructions.Answering" : "Instructions.Saving"
+            rules += "\n" + String(localized: key, table: "IntelligencePrompts")
+        }
+        let session = Self.session(instructions: rules, tools: tools, mustCallTools: saving)
+        let prompt = try await compact(
+            formatting ? Array(history.suffix(1)) : history, input: input, instructions: rules, tools: tools
+        )
+        try Task.checkCancellation()
+        var reply = try await session.respond(to: prompt).content
+        let retry = saving ? String(localized: "Instructions.NothingSaved", table: "IntelligencePrompts") : prompt
+        for _ in 0..<2 where !settled && (saving || (kind == .searchSchedule && searches == 0)) {
+            try Task.checkCancellation()
+            reply = try await session.respond(to: retry).content
+        }
+        return reply
+    }
+
+    nonisolated static func session(
+        instructions: String, tools: [any Tool], mustCallTools: Bool = false
+    ) -> LanguageModelSession {
         let profile = LanguageModelSession.Profile {
             Instructions(instructions)
             tools
         }
-        .toolCallingMode(tools.isEmpty ? .disallowed : .allowed)
+        .toolCallingMode(tools.isEmpty ? .disallowed : mustCallTools ? .required : .allowed)
         .maximumResponseTokens(512)
+        .samplingMode(.greedy)
         .historyTransform { entries in
             let calls = entries.indices.filter { if case .toolCalls = entries[$0] { true } else { false } }
             guard calls.count > 2, let first = calls.first else { return entries }
