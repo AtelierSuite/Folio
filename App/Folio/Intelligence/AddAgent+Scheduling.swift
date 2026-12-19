@@ -15,9 +15,11 @@ extension AddAgent {
     func schedule(_ request: ScheduleItem.Arguments) async throws -> String {
         try countStep()
         guard let parsed = parse(request.start) else { return "Invalid start. Use yyyy-MM-dd HH:mm." }
-        guard let start = keepingStatedClock(parsed) else { return "Start must be the clock time the user gave." }
         var draft = Draft(kind: request.kind, title: request.title, location: request.location)
         let stated = request.end?.trimmingCharacters(in: .whitespaces) ?? ""
+        let finish = draft.isReminder || stated.isEmpty ? nil : end(stated, after: parsed)
+        guard let start = StatedClock.start(in: self.request, proposed: parsed, end: finish, calendar: clock.calendar)
+        else { return "Start must be the clock time the user gave." }
         if !draft.isReminder, !stated.isEmpty {
             guard let end = end(stated, after: start) else { return "Invalid end. Use yyyy-MM-dd HH:mm." }
             guard end > start else {
@@ -34,22 +36,6 @@ extension AddAgent {
             try await save(draft, at: start)
         }
         throw LookupError.finished
-    }
-
-    /// When the request spells out clock times such as 9:30, the start has to be one of them.
-    /// A lone stated time replaces a different one from the model, in the half of the day the model chose.
-    private func keepingStatedClock(_ start: Date) -> Date? {
-        let text = request.folding(options: .widthInsensitive, locale: nil)
-        let stated = text.matches(of: /(\d{1,2}):(\d{2})/).compactMap { match -> (hour: Int, minute: Int)? in
-            guard let hour = Int(match.1), let minute = Int(match.2), hour < 24, minute < 60 else { return nil }
-            return (hour, minute)
-        }
-        let time = clock.calendar.dateComponents([.hour, .minute], from: start)
-        guard let hour = time.hour, let minute = time.minute, let only = stated.first else { return start }
-        if stated.contains(where: { $0.hour % 12 == hour % 12 && $0.minute == minute }) { return start }
-        guard stated.count == 1 else { return nil }
-        let fixed = only.hour > 12 || hour < 12 ? only.hour : only.hour % 12 + 12
-        return clock.calendar.date(bySettingHour: fixed, minute: only.minute, second: 0, of: start)
     }
 
     private func end(_ stated: String, after start: Date) -> Date? {
