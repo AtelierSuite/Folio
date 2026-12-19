@@ -15,29 +15,35 @@ struct IntelligenceThread: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        VStack(spacing: 12) {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 16) {
-                        ForEach(agent?.messages ?? []) { message in
-                            row(message)
-                        }
-                        if agent?.busy == true {
-                            ProgressView()
-                                .progressViewStyle(TypingIndicatorStyle())
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        Color.clear.frame(height: 1).id("end")
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(spacing: 16) {
+                    ForEach(agent?.messages ?? []) { message in
+                        row(message)
                     }
-                    .padding()
+                    if agent?.busy == true {
+                        ProgressView()
+                            .progressViewStyle(TypingIndicatorStyle())
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    Color.clear.frame(height: 1).id("end")
                 }
-                .scrollDismissesKeyboard(.interactively)
-                .onChange(of: agent?.messages.count) {
-                    withAnimation { proxy.scrollTo("end", anchor: .bottom) }
+                .padding()
+            }
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.containerSize.height - geometry.contentInsets.bottom
+            } action: { previous, current in
+                if current < previous && focused {
+                    proxy.scrollTo("end", anchor: .bottom)
                 }
             }
-            composer
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: agent?.messages.count) {
+                withAnimation { proxy.scrollTo("end", anchor: .bottom) }
+            }
         }
+        .safeAreaBar(edge: .bottom, spacing: 0) { composer }
         .frame(maxWidth: 700)
         .frame(maxWidth: .infinity)
         .background {
