@@ -61,13 +61,20 @@ struct EventDetailHeader: View {
         if calendar.isDate(event.startDate, inSameDayAs: event.endDate) {
             return [
                 event.startDate.formatted(dayStyle),
-                (event.startDate..<event.endDate).formatted(.interval.hour().minute())
+                includingDuration((event.startDate..<event.endDate).formatted(.interval.hour().minute()))
             ]
         }
         let dateTimeStyle = Date.FormatStyle.dateTime.month(.abbreviated).day().year().hour().minute()
-        return [
-            String(localized: "Detail.From \(event.startDate.formatted(dateTimeStyle))", table: "EventEditor"),
-            String(localized: "Detail.To \(event.endDate.formatted(dateTimeStyle))", table: "EventEditor")
-        ]
+        let start = String(localized: "Detail.From \(event.startDate.formatted(dateTimeStyle))", table: "EventEditor")
+        let end = String(localized: "Detail.To \(event.endDate.formatted(dateTimeStyle))", table: "EventEditor")
+        return [start, includingDuration(end)]
+    }
+
+    private func includingDuration(_ time: String) -> String {
+        let seconds = event.endDate.timeIntervalSince(event.startDate)
+        guard seconds > 0 else { return time }
+        let units: Set<Duration.UnitsFormatStyle.Unit> = seconds < 60 ? [.seconds] : [.days, .hours, .minutes]
+        let duration = Duration.seconds(seconds).formatted(.units(allowed: units, width: .wide))
+        return String(localized: "Detail.TimeWithDuration \(time) \(duration)", table: "EventEditor")
     }
 }
