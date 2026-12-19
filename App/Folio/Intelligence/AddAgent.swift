@@ -46,7 +46,9 @@ final class AddAgent {
     var searches = 0
     var steps = 0
     var pending: PendingChoice?
-    var settled: Bool { attemptedWrite || asked }
+    var declined = false
+    var noun = ""
+    var settled: Bool { attemptedWrite || asked || declined }
     let clock: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -104,7 +106,7 @@ final class AddAgent {
     private func classify(_ input: String, history: [String]) async throws -> RequestKind {
         if let kind = explicitReadRequest(input, hasReply: !history.isEmpty) { return kind }
         let intent = String(localized: "Intent", table: "IntelligencePrompts")
-        let classifier = LanguageModelSession(instructions: intent)
+        let classifier = Self.session(instructions: intent, tools: [])
         let choices = RequestKind.allCases.filter { (!history.isEmpty && !answering) || $0 != .reformatPreviousReply }
         let kind = DynamicGenerationSchema(name: "Action", anyOf: choices.map(\.label))
         let root = DynamicGenerationSchema(name: "Intent", properties: [.init(name: "action", schema: kind)])
@@ -113,12 +115,6 @@ final class AddAgent {
         let response = try await classifier.respond(to: request, schema: schema)
         let label = try response.content.value(String.self, forProperty: "action")
         return choices.first { $0.label == label } ?? .other
-    }
-
-    private func mentionsAlarm(_ input: String) -> Bool {
-        let text = input.lowercased()
-        return text.contains(/alarm|wake|アラーム|目覚まし|起こして|闹钟|鬧鐘|叫我起|叫醒|알람|깨워/)
-            || text.contains(/réveil|wecker|weck mich|sveglia|wekker|wek me|báo thức|đánh thức/)
     }
 
     private func tools(for kind: RequestKind, input: String) -> [any Tool] {
@@ -147,7 +143,8 @@ final class AddAgent {
         saving = false
         steps = 0
         request = input
-        timedByClock = answering
+        timedByClock = false
+        declined = false
         let history = recentContext
         messages.append(Message(text: input, fromUser: true))
         let now = Date.now
@@ -165,13 +162,7 @@ final class AddAgent {
         let choice = pending
         pending = nil
         do {
-            if let choice {
-                switch try await self.reply(input, to: choice) {
-                case .event(let event): return try await place(choice.draft, choice.anchor, on: event)
-                case .unclear where !choice.repeated: return repeatQuestion(choice)
-                case .unclear, .other: break
-                }
-            }
+            if answering, try await settles(input, answering: choice) { return }
             reply = try await respond(to: input, history: history, instructions: instructions)
         } catch {
             failure = error
@@ -192,7 +183,13 @@ final class AddAgent {
         if kind == .createEventOrReminder, !timedByClock {
             timedByClock = try await !countsFromEvent()
         }
-        return try await respond(to: input, as: kind, history: history, instructions: instructions)
+        do {
+            return try await respond(to: input, as: kind, history: history, instructions: instructions)
+        } catch let error as LanguageModelSession.ToolCallError
+            where error.underlyingError as? LookupError == .notEventTimed {
+            timedByClock = true
+            return try await respond(to: input, as: kind, history: history, instructions: instructions)
+        }
     }
 
     private func respond(
@@ -221,7 +218,7 @@ final class AddAgent {
         return reply
     }
 
-    private nonisolated static func session(
+    nonisolated static func session(
         instructions: String, tools: [any Tool], mustCallTools: Bool = false
     ) -> LanguageModelSession {
         let profile = LanguageModelSession.Profile {

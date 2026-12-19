@@ -36,7 +36,7 @@ nonisolated struct ScheduleItem: Tool {
         var title: String
         @Guide(description: "Local yyyy-MM-dd HH:mm. Infer a sensible time if omitted, future for reminders.")
         var start: String
-        @Guide(description: "Optional event end, yyyy-MM-dd HH:mm")
+        @Guide(description: "Event end when the user gives one, such as to 10 or until 4:30, yyyy-MM-dd HH:mm")
         var end: String?
         @Guide(description: "Only when the user gives a length such as 45 minutes. Use end when they give an end time.")
         var durationMinutes: Int?
@@ -67,9 +67,10 @@ nonisolated struct ScheduleAroundEvent: Tool {
             .anyOf(["current", "next", "named"])
         )
         var event: String
-        @Guide(description: "For named, the words the user used for that event")
-        var eventName: String?
-        @Guide(description: "reminder when the user asks to be reminded, else event", .anyOf(["event", "reminder"]))
+        @Guide(
+            description: "reminder when the user asks to be reminded, alarm only when they say alarm, else event",
+            .anyOf(["event", "reminder", "alarm"])
+        )
         var kind: String
         @Guide(description: "What to do or attend, without the timing words")
         var title: String

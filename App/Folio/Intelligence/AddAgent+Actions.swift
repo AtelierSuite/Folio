@@ -7,6 +7,7 @@ extension AddAgent {
     enum LookupError: Error {
         case limitReached
         case finished
+        case notEventTimed
     }
 
     func countStep() throws {
@@ -61,9 +62,14 @@ extension AddAgent {
             pose(String(localized: "TimePassed", table: "Intelligence"))
             throw LookupError.finished
         }
+        await ring(at: date, label: request.label ?? "")
+        throw LookupError.finished
+    }
+
+    func ring(at date: Date, label: String) async {
         attemptedWrite = true
         let known = Set(alarms.alarms.map(\.id))
-        switch await alarms.add(at: date, label: request.label ?? "") {
+        switch await alarms.add(at: date, label: label) {
         case .scheduled:
             if let alarm = alarms.alarms.first(where: { !known.contains($0.id) && $0.fireDate == date }) {
                 let detail = alarm.fireDate.formatted(date: .abbreviated, time: .shortened)
@@ -78,7 +84,6 @@ extension AddAgent {
         case .failed:
             messages.append(Message(text: StandaloneAlarmComposerFailure.failed.message))
         }
-        throw LookupError.finished
     }
 
     func readNote(_ request: ReadNote.Arguments) async throws -> String {
@@ -155,5 +160,11 @@ extension AddAgent {
         } else {
             messages.append(Message(text: String(localized: "RequestFailed", table: "Intelligence")))
         }
+    }
+
+    func mentionsAlarm(_ input: String) -> Bool {
+        let text = input.lowercased()
+        return text.contains(/alarm|wake|アラーム|目覚まし|起こして|闹钟|鬧鐘|叫我起|叫醒|알람|깨워/)
+            || text.contains(/réveil|wecker|weck mich|sveglia|wekker|wek me|báo thức|đánh thức/)
     }
 }

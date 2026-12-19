@@ -13,8 +13,15 @@ public enum EventReference: Equatable, Sendable {
     public enum Resolution: Equatable, Sendable {
         case event(CalendarEvent)
         case choose([CalendarEvent])
-        case unmatched([CalendarEvent])
         case missing
+
+        public var events: [CalendarEvent] {
+            switch self {
+            case .event(let event): [event]
+            case .choose(let events): events
+            case .missing: []
+            }
+        }
     }
 
     public enum Reply: Equatable, Sendable {
@@ -27,7 +34,9 @@ public enum EventReference: Equatable, Sendable {
         !event.isAllDay && event.startDate <= moment && moment < event.endDate
     }
 
-    public func resolve(in events: [CalendarEvent], at moment: Date) -> Resolution {
+    public func resolve(
+        in events: [CalendarEvent], at moment: Date, calendar: Calendar = .current
+    ) -> Resolution {
         var seen = Set<CalendarItemReference>()
         let timed = events
             .filter { !$0.isAllDay && $0.endDate > moment && seen.insert($0.reference).inserted }
@@ -39,20 +48,51 @@ public enum EventReference: Equatable, Sendable {
             let upcoming = timed.filter { $0.startDate > moment }
             return Self.resolution(upcoming.filter { $0.startDate == upcoming.first?.startDate })
         case .named(let name):
-            let query = name.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !query.isEmpty else { return timed.isEmpty ? .missing : .unmatched(timed) }
-            let matches = timed.filter {
-                $0.title.localizedStandardContains(query) || query.localizedStandardContains($0.title)
-            }
-            guard !matches.isEmpty else { return timed.isEmpty ? .missing : .unmatched(timed) }
-            var titles = Set<String>()
-            return Self.resolution(matches.filter { titles.insert($0.title.lowercased()).inserted })
+            return Self.resolution(Self.matches(for: name, in: timed, calendar: calendar))
         }
     }
 
-    private static func resolution(_ events: [CalendarEvent]) -> Resolution {
+    public static func resolution(_ events: [CalendarEvent]) -> Resolution {
         guard let first = events.first else { return .missing }
         return events.count == 1 ? .event(first) : .choose(events)
+    }
+
+    /// The best title matches, in the order given. Same-title events on later days are left out.
+    private static func matches(
+        for name: String, in events: [CalendarEvent], calendar: Calendar
+    ) -> [CalendarEvent] {
+        let query = folded(name)
+        let queryWords = words(in: query)
+        guard !queryWords.isEmpty else { return [] }
+        let scores = events.map { event -> Int in
+            let title = folded(event.title)
+            let titleWords = words(in: title)
+            guard !titleWords.isEmpty else { return 0 }
+            if title.contains(query) || query.contains(title) { return Int.max }
+            let shared = queryWords.intersection(titleWords).count
+            return shared * 2 >= min(queryWords.count, titleWords.count) ? shared : 0
+        }
+        guard let best = scores.max(), best > 0 else { return [] }
+        var firstDays: [String: Date] = [:]
+        return zip(events, scores).filter { $0.1 == best }.map(\.0).filter { event in
+            let day = calendar.startOfDay(for: event.startDate)
+            let first = firstDays[folded(event.title), default: day]
+            firstDays[folded(event.title)] = first
+            return day == first
+        }
+    }
+
+    private static func folded(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func words(in text: String) -> Set<String> {
+        var words = Set<String>()
+        text.enumerateSubstrings(in: text.startIndex..., options: .byWords) { word, _, _, _ in
+            if let word { words.insert(word) }
+        }
+        return words
     }
 
     public static func time(
@@ -63,12 +103,17 @@ public enum EventReference: Equatable, Sendable {
     }
 
     /// Reads a reply to a numbered list of events without a model: its number or its exact title.
-    /// Anything else carrying a number is treated as a change of plan, never as a choice.
     public static func reply(_ text: String, choosingFrom titles: [String]) -> Reply {
-        let answer = text.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
-        let exact = titles.indices.filter { titles[$0].compare(answer, options: [.caseInsensitive]) == .orderedSame }
+        let answer = folded(text).trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+        let exact = titles.indices.filter { folded(titles[$0]) == answer }
         if exact.count == 1 { return .option(exact[0]) }
         if let number = Int(answer) { return titles.indices.contains(number - 1) ? .option(number - 1) : .other }
-        return answer.contains(where: \.isNumber) ? .other : .unclear
+        return .unclear
+    }
+
+    /// Whether the digits in a reply allow it to mean the given option: none, or that option's number alone.
+    public static func digits(in text: String, allow option: Int) -> Bool {
+        let numbers = folded(text).split { !$0.isASCII || !$0.isNumber }.compactMap { Int($0) }
+        return numbers.isEmpty || numbers == [option + 1]
     }
 }
