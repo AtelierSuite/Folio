@@ -41,7 +41,11 @@ struct MarkdownFormattingBarIcon: View {
     var body: some View {
         Label(title, systemImage: systemImage)
             .labelStyle(.iconOnly)
+            #if os(iOS)
+            .font(.title3.weight(.medium))
+            #else
             .font(.body.weight(.medium))
+            #endif
             .frame(width: 44, height: 44)
             .contentShape(.rect)
     }
