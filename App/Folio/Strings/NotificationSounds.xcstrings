@@ -202,61 +202,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Mac spielt die Töne von Folio nur aus dem Ordner „Sounds“ in deiner Library ab. Bis du sie dort installierst, verwenden Hinweise den Standardton."
+            "value": "macOS erfordert, dass eigene Hinweistöne im Ordner „Sounds“ deiner Library installiert sind."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac only plays Folio’s sounds from the Sounds folder in your Library. Until you install them there, alerts use the default sound."
+            "value": "macOS requires custom alert sounds to be installed in your Library’s Sounds folder."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le Mac ne lit les sons de Folio que depuis le dossier Sounds de votre bibliothèque. Tant qu’ils n’y sont pas installés, les alertes utilisent le son par défaut."
+            "value": "macOS exige que les sons d’alerte personnalisés soient installés dans le dossier Sounds de votre Bibliothèque."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il Mac riproduce i suoni di Folio solo dalla cartella Sounds della tua Libreria. Finché non li installi lì, gli avvisi usano il suono predefinito."
+            "value": "macOS richiede che i suoni personalizzati siano installati nella cartella Sounds della Libreria."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac では、Folio のサウンドはライブラリの「Sounds」フォルダからのみ再生されます。そこにインストールするまでは、通知にデフォルトのサウンドが使われます。"
+            "value": "macOSでカスタム通知音を再生するには、ライブラリの「Sounds」フォルダへのインストールが必要です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac에서는 Folio의 사운드를 라이브러리의 Sounds 폴더에서만 재생합니다. 그곳에 설치하기 전까지는 알림에 기본 사운드가 사용됩니다."
+            "value": "macOS에서 사용자 지정 알림음을 재생하려면 라이브러리의 Sounds 폴더에 설치해야 합니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De Mac speelt de geluiden van Folio alleen af vanuit de map Sounds in je bibliotheek. Totdat je ze daar installeert, gebruiken meldingen het standaardgeluid."
+            "value": "macOS vereist dat aangepaste meldingsgeluiden in de map Sounds van je Bibliotheek staan."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Máy Mac chỉ phát âm thanh của Folio từ thư mục Sounds trong Thư viện của bạn. Cho đến khi bạn cài đặt chúng vào đó, thông báo sẽ dùng âm thanh mặc định."
+            "value": "macOS yêu cầu âm thanh thông báo tùy chỉnh phải được cài vào thư mục Sounds trong Thư viện."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac 只会播放“资源库”中“Sounds”文件夹里的 Folio 声音。在安装到该文件夹之前，提醒会使用默认声音。"
+            "value": "macOS 要求将自定义提示音安装到资源库的 Sounds 文件夹中。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac 只會播放「資料庫」中「Sounds」檔案夾裡的 Folio 聲音。在安裝到該檔案夾之前，提醒會使用預設聲音。"
+            "value": "macOS 要求將自訂提示音安裝到資料庫的 Sounds 資料夾中。"
           }
         }
       }
@@ -647,71 +647,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "行程"
-          }
-        }
-      }
-    },
-    "Section.Footer": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalender und Listen ohne eigenen Ton verwenden den Standardton."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calendars and lists without their own sound use the default."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les calendriers et listes sans son propre utilisent le son par défaut."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I calendari e gli elenchi senza un suono proprio usano quello predefinito."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "サウンドを設定していないカレンダーやリストでは、デフォルトのサウンドが使われます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사운드를 설정하지 않은 캘린더와 목록에는 기본 사운드가 사용됩니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agenda's en lijsten zonder eigen geluid gebruiken het standaardgeluid."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lịch và danh sách không có âm thanh riêng sẽ dùng âm thanh mặc định."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未设置提示音的日历和列表将使用默认提示音。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未設定提示聲的行事曆和列表會使用預設提示聲。"
           }
         }
       }

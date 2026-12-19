@@ -617,61 +617,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio erinnert dich einige Minuten nach deiner Heimkehr. Ankünfte vor „Nicht vor“ zählen nicht, und bist du bis „Spätestens“ nicht zu Hause, erinnert dich Folio dann."
+            "value" : "Erinnert dich kurz nach deiner Heimkehr oder spätestens zur gewählten Zeit."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio reminds you a few minutes after you get home. Arrivals before the Not Before time don't count, and if you're not home by the latest time, it reminds you then."
+            "value" : "Reminds you shortly after you get home, or at the latest time if you’re still out."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio vous prévient quelques minutes après votre retour. Les arrivées avant l’heure « Pas avant » ne comptent pas, et si vous n’êtes pas rentré à l’heure limite, le rappel arrive à ce moment-là."
+            "value" : "Vous avertit peu après votre retour, ou à l’heure limite si vous êtes encore dehors."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio ti avvisa qualche minuto dopo il tuo arrivo a casa. Gli arrivi prima dell’orario «Non prima delle» non contano e, se entro l’orario limite non sei a casa, ti avvisa allora."
+            "value" : "Ti avvisa poco dopo il rientro a casa, o all’orario limite se sei ancora fuori."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "帰宅して数分後に通知します。「この時刻以降」より前の帰宅は対象外で、「遅くともこの時刻」までに帰宅しなかった場合はその時刻に通知します。"
+            "value" : "帰宅後まもなく通知します。まだ外出中なら「遅くともこの時刻」に通知します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "집에 도착하고 몇 분 뒤에 알려 줍니다. '이 시간 이후'보다 이른 도착은 제외되며, '늦어도' 시간까지 집에 오지 않으면 그 시간에 알려 줍니다."
+            "value" : "귀가 직후 알리며, 아직 외출 중이면 가장 늦은 시각에 알립니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio herinnert je een paar minuten nadat je thuiskomt. Aankomsten vóór de ‘Niet vóór’-tijd tellen niet, en ben je uiterlijk niet thuis, dan krijg je de herinnering op dat tijdstip."
+            "value" : "Herinnert je kort na thuiskomst, of op de uiterste tijd als je nog weg bent."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio nhắc bạn vài phút sau khi về đến nhà. Những lần về trước giờ “Không trước” sẽ không tính, và nếu đến giờ muộn nhất bạn chưa về, Folio sẽ nhắc vào lúc đó."
+            "value" : "Nhắc bạn ngay sau khi về nhà, hoặc vào giờ muộn nhất nếu bạn vẫn ở ngoài."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio 会在你到家几分钟后提醒你。早于“不早于”时间的到达不计入；如果到“最晚”时间仍未到家，会在那时提醒你。"
+            "value" : "到家后不久提醒你；如果仍在外，则按最晚时间提醒。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio 會在你到家幾分鐘後提醒你。早於「不早於」時間的抵達不計入；如果到「最晚」時間仍未到家，會在那時提醒你。"
+            "value" : "到家後不久提醒你；如果仍在外，則按最晚時間提醒。"
           }
         }
       }
@@ -812,61 +812,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Am Ende des Tages erinnert dich Folio daran, deine Termine durchzugehen, Erinnerungen abzuhaken und Notizen zu ergänzen. Tage ohne Einträge werden übersprungen."
+            "value" : "Erinnert dich am Tagesende daran, Ereignisse, Erinnerungen und Notizen durchzugehen. Leere Tage werden übersprungen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At the end of the day, Folio reminds you to go over its events, check off reminders and update your notes. Days with nothing on them are skipped."
+            "value" : "Prompts you to review events, reminders, and notes at the end of the day. Empty days are skipped."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En fin de journée, Folio vous rappelle de revoir vos événements, de cocher vos rappels et de mettre à jour vos notes. Les jours sans rien de prévu sont ignorés."
+            "value" : "Vous invite en fin de journée à revoir vos événements, rappels et notes. Les jours vides sont ignorés."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A fine giornata, Folio ti ricorda di ripassare gli eventi, spuntare i promemoria e aggiornare le note. I giorni senza nulla vengono saltati."
+            "value" : "Ti ricorda a fine giornata di rivedere eventi, promemoria e note. I giorni vuoti vengono saltati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一日の終わりに、予定の確認、リマインダーのチェック、メモの見直しを促す通知を送ります。何もない日は通知しません。"
+            "value" : "一日の終わりに予定・リマインダー・メモの見直しを通知します。予定のない日はスキップされます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "하루가 끝날 때 일정을 돌아보고, 미리 알림을 체크하고, 메모를 정리하도록 알려 줍니다. 아무것도 없는 날은 건너뜁니다."
+            "value" : "하루 끝에 일정, 미리 알림, 메모를 돌아보도록 알립니다. 비어 있는 날은 건너뜁니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aan het eind van de dag herinnert Folio je eraan je afspraken door te nemen, herinneringen af te vinken en je notities bij te werken. Lege dagen worden overgeslagen."
+            "value" : "Herinnert je aan het eind van de dag om activiteiten, herinneringen en notities door te nemen. Lege dagen worden overgeslagen."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuối ngày, Folio nhắc bạn xem lại các sự kiện, đánh dấu lời nhắc và cập nhật ghi chú. Những ngày không có gì sẽ được bỏ qua."
+            "value" : "Nhắc bạn xem lại sự kiện, lời nhắc và ghi chú vào cuối ngày. Những ngày trống sẽ được bỏ qua."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在一天结束时，Folio 会提醒你回顾当天的日程、勾选提醒事项并更新笔记。没有安排的日子不会提醒。"
+            "value" : "在一天结束时提醒你回顾日程、提醒事项和笔记。没有安排的日子会跳过。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在一天結束時，Folio 會提醒你回顧當天的行程、勾選提醒事項並更新筆記。沒有安排的日子不會提醒。"
+            "value" : "在一天結束時提醒你回顧行程、提醒事項和備忘錄。沒有安排的日子會略過。"
           }
         }
       }

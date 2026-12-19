@@ -2347,61 +2347,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ergänzt „Was anziehen“ um Luftqualität und Maskenhinweise. Die Daten stammen von Open-Meteo.com, das deinen ungefähren Wetterort erhält."
+            "value" : "Ergänzt „Was anziehen“ um Luftqualität und Maskenhinweise. Daten von Open-Meteo.com anhand deines ungefähren Wetterorts."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adds air quality and mask advice to What to Wear. Air quality comes from Open-Meteo.com, which receives your approximate weather location."
+            "value" : "Adds air quality and mask advice to What to Wear. Data from Open-Meteo.com using your approximate weather location."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoute la qualité de l'air et des conseils sur le masque à « Que porter ». Les données viennent d'Open-Meteo.com, qui reçoit la position météo approximative."
+            "value" : "Ajoute la qualité de l’air et des conseils de masque à « Que porter ». Données fournies par Open-Meteo.com selon votre position météo approximative."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiunge qualità dell'aria e consigli sulla mascherina a «Cosa indossare». I dati provengono da Open-Meteo.com, che riceve la posizione meteo approssimativa."
+            "value" : "Aggiunge qualità dell’aria e consigli sulla mascherina a «Cosa indossare». Dati da Open-Meteo.com tramite la tua posizione meteo approssimativa."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「今日の服装」に大気質とマスクのアドバイスを追加します。大気質データはOpen-Meteo.comから取得し、おおよその天気の場所が送信されます。"
+            "value" : "「今日の服装」に大気質とマスクのアドバイスを追加します。おおよその天気の場所をもとにOpen-Meteo.comから取得します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "옷차림 가이드에 대기질과 마스크 조언을 추가합니다. 대기질 데이터는 Open-Meteo.com에서 가져오며, 대략적인 날씨 위치가 전송됩니다."
+            "value" : "옷차림 가이드에 대기질과 마스크 조언을 추가합니다. 대략적인 날씨 위치를 사용해 Open-Meteo.com에서 데이터를 가져옵니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voegt luchtkwaliteit en mondkapjesadvies toe aan Wat trek je aan. De gegevens komen van Open-Meteo.com, dat je globale weerlocatie ontvangt."
+            "value" : "Voegt luchtkwaliteit en mondkapjesadvies toe aan Wat trek je aan. Gegevens van Open-Meteo.com op basis van je globale weerlocatie."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thêm chất lượng không khí và lời khuyên đeo khẩu trang vào phần Mặc gì. Dữ liệu từ Open-Meteo.com, dịch vụ này nhận vị trí thời tiết gần đúng của bạn."
+            "value" : "Thêm chất lượng không khí và lời khuyên đeo khẩu trang vào phần Mặc gì. Dữ liệu từ Open-Meteo.com theo vị trí thời tiết gần đúng của bạn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在穿衣建议中加入空气质量和口罩建议。空气质量数据来自 Open-Meteo.com，你的大致天气位置会发送给该服务。"
+            "value" : "在穿衣建议中加入空气质量和口罩建议。数据来自 Open-Meteo.com，使用你的大致天气位置。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在穿衣建議中加入空氣品質與口罩建議。空氣品質資料來自 Open-Meteo.com，你的大致天氣位置會傳送給該服務。"
+            "value" : "在穿衣建議中加入空氣品質與口罩建議。資料來自 Open-Meteo.com，使用你的大致天氣位置。"
           }
         }
       }
@@ -2542,61 +2542,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erhalte jeden Morgen eine Mitteilung, was du bei dem Wetter anziehen solltest. Tippe auf das Wetter über einem Tag, um es dort zu sehen."
+            "value" : "Sendet tägliche Kleidungstipps nach der Vorhersage. Du kannst auch auf das Wetter über jedem Tag tippen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get a notification each morning with what to wear for the day's weather. Tap the weather above any day to see it there too."
+            "value" : "Sends daily clothing advice based on the forecast. You can also tap the weather above any day."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recevez chaque matin une notification indiquant quoi porter selon la météo. Touchez la météo d'un jour pour la voir aussi."
+            "value" : "Envoie chaque matin des conseils vestimentaires selon la météo. Vous pouvez aussi toucher la météo au-dessus d’un jour."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ricevi ogni mattina una notifica su cosa indossare in base al meteo. Tocca il meteo di un giorno per vederlo anche lì."
+            "value" : "Invia consigli giornalieri sull’abbigliamento in base alle previsioni. Puoi anche toccare il meteo sopra ogni giorno."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "毎朝、その日の天気に合った服装を通知します。各日の天気をタップしても確認できます。"
+            "value" : "天気予報に合わせて毎朝おすすめの服装を通知します。各日の天気をタップしても確認できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매일 아침 그날 날씨에 맞는 옷차림을 알려 줍니다. 각 날짜의 날씨를 탭해도 볼 수 있어요."
+            "value" : "일기예보에 맞춰 매일 옷차림 조언을 보냅니다. 각 날짜 위의 날씨를 탭해서도 볼 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krijg elke ochtend een melding met wat je aantrekt bij het weer. Tik op het weer boven een dag om het daar ook te zien."
+            "value" : "Stuurt dagelijks kledingadvies op basis van het weerbericht. Je kunt ook op het weer boven elke dag tikken."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nhận thông báo mỗi sáng về trang phục hợp với thời tiết. Chạm vào thời tiết của một ngày để xem tại đó."
+            "value" : "Gửi gợi ý trang phục hằng ngày theo dự báo thời tiết. Bạn cũng có thể chạm vào thời tiết phía trên mỗi ngày."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每天早上通知你适合当天天气的穿着。轻点任意一天的天气也可以查看。"
+            "value" : "根据天气预报每日推送穿衣建议。也可点击任意日期上方的天气查看。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每天早上通知你適合當天天氣的穿著。點一下任一天的天氣也可以查看。"
+            "value" : "根據天氣預報每日推送穿衣建議。也可點選任一日期上方的天氣查看。"
           }
         }
       }

@@ -267,61 +267,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erinnert dich, wenn du am Ort eines Termins ankommst. Für jeden Termin einzeln aktivieren."
+            "value": "Für jedes Ereignis einzeln aktivieren."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alerts you when you arrive at an event. Turn it on for each event."
+            "value": "Enable individually on each event."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous alerte à votre arrivée sur le lieu d’un évènement. Activez-le pour chaque évènement."
+            "value": "Activez cette option sur chaque événement."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ti avvisa quando arrivi al luogo di un evento. Attivalo per ogni evento."
+            "value": "Attivalo singolarmente su ogni evento."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "予定の場所に着くと通知します。予定ごとにオンにしてください。"
+            "value": "予定ごとに個別にオンにして使います。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "일정 장소에 도착하면 알려 줍니다. 일정마다 켜십시오."
+            "value": "각 일정에서 개별적으로 켜서 사용합니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waarschuwt je wanneer je bij een afspraak aankomt. Zet het per afspraak aan."
+            "value": "Schakel dit per activiteit in."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Báo khi bạn đến địa điểm sự kiện. Bật cho từng sự kiện."
+            "value": "Bật riêng trên từng sự kiện."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "到达日程地点时提醒你。请为每个日程单独打开。"
+            "value": "需在各个日程中单独开启。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "抵達行程地點時提醒你。請為每個行程個別開啟。"
+            "value": "需在各個行程中單獨開啟。"
           }
         }
       }

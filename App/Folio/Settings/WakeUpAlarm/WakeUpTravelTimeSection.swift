@@ -30,8 +30,6 @@ struct WakeUpTravelTimeSection: View {
             }
         } header: {
             Text(String(localized: "Section.TravelTime", table: "WakeUpAlarms"))
-        } footer: {
-            Text(String(localized: "TravelTime.Footer", table: "WakeUpAlarms"))
         }
     }
 

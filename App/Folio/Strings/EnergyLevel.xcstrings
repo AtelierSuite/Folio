@@ -72,61 +72,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Energielevel schätzt anhand deines Schlafs in der Health-App, wann du voraussichtlich am wachsten bist. Nimm es als groben Anhaltspunkt."
+            "value": "Schätzt deine Konzentrationsphasen als grobe Orientierung anhand deiner Health-Schlafdaten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Energy Level estimates when you’re likely to be at your sharpest, based on your sleep in the Health app. Treat it as a rough guide."
+            "value": "Estimates your focus levels from Health sleep data as a rough guide."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le niveau d’énergie estime les moments où vous serez probablement le plus alerte, à partir de votre sommeil dans l’app Santé. Considérez-le comme un repère approximatif."
+            "value": "Estime votre niveau de concentration à titre indicatif d’après vos données de sommeil Santé."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il livello di energia stima quando sarai probabilmente più lucido, in base al sonno registrato in Salute. Consideralo un riferimento approssimativo."
+            "value": "Stima in modo indicativo i tuoi livelli di concentrazione dai dati sul sonno di Salute."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "エネルギーレベルは、ヘルスケアの睡眠データをもとに、集中しやすい時間帯を推定します。目安としてご利用ください。"
+            "value": "ヘルスケアの睡眠データから集中しやすい時間帯の目安を推定します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "에너지 레벨은 건강 앱의 수면 데이터를 바탕으로 가장 집중하기 좋은 시간대를 추정합니다. 대략적인 참고용으로 활용하세요."
+            "value": "건강 앱의 수면 데이터로 집중도 흐름을 대략적으로 추정합니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Het energieniveau schat op basis van je slaap in de Gezondheid-app wanneer je waarschijnlijk het scherpst bent. Zie het als een ruwe richtlijn."
+            "value": "Schat je concentratieniveau als globale richtlijn op basis van slaapgegevens uit Gezondheid."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mức năng lượng ước tính thời điểm bạn có khả năng tỉnh táo nhất, dựa trên giấc ngủ trong ứng dụng Sức khỏe. Hãy xem như một gợi ý tương đối."
+            "value": "Ước tính mức độ tập trung mang tính tham khảo dựa trên dữ liệu giấc ngủ từ Sức khỏe."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "精力程度会根据健康 App 中的睡眠数据，估算你最可能精力充沛的时段。请作为大致参考。"
+            "value": "根据“健康”睡眠数据粗略估算你的专注度变化，仅供参考。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "精力程度會根據健康 App 中的睡眠資料，估算你最可能精神最好的時段。請當作大致參考。"
+            "value": "根據「健康」睡眠資料粗略估算你的專注度變化，僅供參考。"
           }
         }
       }

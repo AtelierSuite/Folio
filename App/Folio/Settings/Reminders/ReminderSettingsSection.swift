@@ -16,8 +16,6 @@ struct ReminderSettingsSection: View {
                 }
             }
             .accessibilityIdentifier("OverdueReminderPolicyPicker")
-        } footer: {
-            Text(String(localized: "Settings.Overdue.Footer", table: "Reminders"))
         }
     }
 }

@@ -14,8 +14,6 @@ struct DragSettingsSection: View {
             .accessibilityIdentifier("DragSnapPicker")
         } header: {
             Text(String(localized: "Settings.Header", table: "Drag"))
-        } footer: {
-            Text(String(localized: "Settings.SnapTo.Footer", table: "Drag"))
         }
     }
 }

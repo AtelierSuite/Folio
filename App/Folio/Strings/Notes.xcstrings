@@ -2022,61 +2022,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notizen werden als Textdateien gesichert. iCloud Drive synchronisiert sie auf deinen Geräten, und mit einem Ordner deiner Wahl kannst du sie mit anderen Apps wie Obsidian teilen."
+            "value": "Notizen werden als Klartext gespeichert. Nutze iCloud Drive zur Synchronisierung oder wähle einen Ordner zum Teilen mit Apps wie Obsidian."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notes are saved as plain text files. iCloud Drive keeps them in sync across your devices, and a folder of your choice lets you share them with other apps, such as Obsidian."
+            "value": "Notes are saved as plain text. Use iCloud Drive to sync across devices, or choose a folder to share with apps like Obsidian."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les notes sont enregistrées en fichiers texte. iCloud Drive les synchronise sur vos appareils, et un dossier de votre choix permet de les partager avec d’autres apps, comme Obsidian."
+            "value": "Les notes sont enregistrées en texte brut. Utilisez iCloud Drive pour les synchroniser ou choisissez un dossier à partager avec des apps comme Obsidian."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le note vengono salvate come file di testo. iCloud Drive le sincronizza sui tuoi dispositivi e una cartella a scelta ti permette di condividerle con altre app, come Obsidian."
+            "value": "Le note vengono salvate come testo semplice. Usa iCloud Drive per sincronizzarle o scegli una cartella da condividere con app come Obsidian."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "メモはテキストファイルとして保存されます。iCloud Driveではデバイス間で同期され、選択したフォルダではObsidianなどほかのAppと共有できます。"
+            "value": "メモはプレーンテキストで保存されます。iCloud Driveでデバイス間同期するか、フォルダを選んでObsidianなどと共有できます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "메모는 텍스트 파일로 저장됩니다. iCloud Drive는 기기 간에 메모를 동기화하고, 선택한 폴더를 사용하면 Obsidian 등 다른 앱과 메모를 공유할 수 있습니다."
+            "value": "메모는 일반 텍스트로 저장됩니다. iCloud Drive로 기기 간 동기화하거나 폴더를 선택해 Obsidian 같은 앱과 공유할 수 있습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notities worden bewaard als tekstbestanden. iCloud Drive houdt ze synchroon op je apparaten en met een map naar keuze kun je ze delen met andere apps, zoals Obsidian."
+            "value": "Notities worden als platte tekst opgeslagen. Gebruik iCloud Drive om te synchroniseren of kies een map om te delen met apps zoals Obsidian."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ghi chú được lưu dưới dạng tệp văn bản. iCloud Drive đồng bộ ghi chú trên các thiết bị của bạn, còn thư mục bạn chọn cho phép chia sẻ ghi chú với ứng dụng khác như Obsidian."
+            "value": "Ghi chú được lưu dưới dạng văn bản thuần. Dùng iCloud Drive để đồng bộ giữa các thiết bị, hoặc chọn thư mục để chia sẻ với ứng dụng như Obsidian."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "笔记会存储为文本文件。iCloud 云盘可在你的设备间同步笔记，所选文件夹则可让你与 Obsidian 等其他 App 共享笔记。"
+            "value": "笔记以纯文本保存。使用 iCloud 云盘在设备间同步，或选择文件夹与 Obsidian 等应用共享。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "筆記會儲存為文字檔案。iCloud 雲碟可在你的裝置間同步筆記，所選檔案夾則可讓你與 Obsidian 等其他 App 共享筆記。"
+            "value": "備忘錄以純文字儲存。使用 iCloud 雲碟跨裝置同步，或選擇資料夾與 Obsidian 等 App 共享。"
           }
         }
       }

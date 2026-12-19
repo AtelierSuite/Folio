@@ -137,61 +137,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geburtstage ohne eigene Hinweise werden zur für den Kalender festgelegten Uhrzeit gemeldet."
+            "value": "Gilt für Geburtstage ohne eigene Erinnerung zur eingestellten Kalenderzeit."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Birthdays without alerts of their own alert at the time set for the calendar."
+            "value": "Applies to birthdays without their own alert, using the calendar’s alert time."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les anniversaires sans alerte propre sont signalés à l’heure définie pour le calendrier."
+            "value": "S’applique aux anniversaires sans alerte propre, à l’heure définie pour le calendrier."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I compleanni senza avvisi propri vengono notificati all’ora impostata per il calendario."
+            "value": "Si applica ai compleanni senza avviso proprio, all’orario impostato per il calendario."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "独自の通知がない誕生日は、カレンダーに設定した時刻に通知されます。"
+            "value": "個別の通知がない誕生日に、カレンダーの通知時刻で適用されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "자체 알림이 없는 생일은 캘린더에 설정한 시간에 알림을 받습니다."
+            "value": "별도 알림이 없는 생일에 캘린더의 알림 시각으로 적용됩니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verjaardagen zonder eigen meldingen worden gemeld op het tijdstip dat voor de agenda is ingesteld."
+            "value": "Geldt voor verjaardagen zonder eigen melding, op de ingestelde agendatijd."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinh nhật không có cảnh báo riêng sẽ cảnh báo vào giờ đã đặt cho lịch."
+            "value": "Áp dụng cho sinh nhật không có thông báo riêng, theo giờ báo của lịch."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "没有设置提醒的生日会在为该日历设置的时间提醒。"
+            "value": "适用于未单独设置提醒的生日，并使用该日历的提醒时间。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "沒有設定提醒的生日會在為該行事曆設定的時間提醒。"
+            "value": "適用於未單獨設定提醒的生日，並使用該行事曆的提醒時間。"
           }
         }
       }
@@ -397,61 +397,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ereignisse in diesen Kalendern werden wie der Geburtstagskalender als Geburtstage angezeigt und gemeldet."
+            "value": "Ereignisse in diesen Kalendern werden als Geburtstage behandelt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Events in these calendars are shown and alerted as birthdays, like the Birthdays calendar."
+            "value": "Events in these calendars are treated as birthdays."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les événements de ces calendriers sont affichés et signalés comme des anniversaires, comme le calendrier Anniversaires."
+            "value": "Les événements de ces calendriers sont traités comme des anniversaires."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gli eventi di questi calendari vengono mostrati e notificati come compleanni, come il calendario Compleanni."
+            "value": "Gli eventi di questi calendari vengono trattati come compleanni."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "これらのカレンダーのイベントは、誕生日カレンダーと同じように誕生日として表示・通知されます。"
+            "value": "これらのカレンダーの予定は誕生日として扱われます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 캘린더의 이벤트는 생일 캘린더처럼 생일로 표시되고 알림을 받습니다."
+            "value": "이 캘린더의 일정은 생일로 처리됩니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activiteiten in deze agenda’s worden net als de verjaardagsagenda als verjaardagen getoond en gemeld."
+            "value": "Activiteiten in deze agenda’s worden als verjaardagen behandeld."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sự kiện trong các lịch này được hiển thị và cảnh báo như sinh nhật, giống lịch Sinh nhật."
+            "value": "Sự kiện trong các lịch này được xem là sinh nhật."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这些日历中的日程会像生日日历一样作为生日显示和提醒。"
+            "value": "这些日历中的日程将被视为生日。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這些行事曆中的行程會像生日行事曆一樣以生日顯示和提醒。"
+            "value": "這些行事曆中的行程將被視為生日。"
           }
         }
       }
@@ -907,71 +907,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示生日"
-          }
-        }
-      }
-    },
-    "Show.Footer": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geburtstage stammen von Kontakten, bei denen ein Geburtstag gespeichert ist."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Birthdays come from the people in your contacts who have a birthday saved."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les anniversaires proviennent des contacts dont la date de naissance est enregistrée."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I compleanni provengono dai contatti con una data di nascita salvata."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連絡先に誕生日が登録されている人の誕生日が表示されます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "연락처에 생일이 저장된 사람의 생일이 표시됩니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verjaardagen komen van contacten waarvan een verjaardag is opgeslagen."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sinh nhật được lấy từ những người trong danh bạ có lưu ngày sinh."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "生日来自通讯录中保存了生日的联系人。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "生日來自聯絡人中已儲存生日的人。"
           }
         }
       }
