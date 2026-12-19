@@ -40,7 +40,7 @@ struct IntelligenceThread: View {
         .frame(maxWidth: .infinity)
         .background {
             Rectangle()
-                .fill(.regularMaterial)
+                .fill(.ultraThinMaterial)
                 .ignoresSafeArea(.all, edges: .vertical)
                 .opacity(blurVisible || reduceMotion ? 1 : 0)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: blurVisible)
