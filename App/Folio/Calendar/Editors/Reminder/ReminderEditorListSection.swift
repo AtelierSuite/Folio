@@ -32,7 +32,7 @@ struct ReminderEditorListSection: View {
             LabeledContent(title) {
                 Picker(title, selection: $draft.priority) {
                     ForEach([ReminderPriority.none, .low, .medium, .high]) { priority in
-                        Image(systemName: priority.symbol ?? "circle.slash")
+                        Image(systemName: priority.symbol ?? "nosign")
                             .accessibilityLabel(priority.title)
                             .tag(priority)
                     }
