@@ -28,8 +28,6 @@ struct CalendarNotificationSettingsView: View {
                     .accessibilityIdentifier("NotificationsIncludeToggle")
                 NotificationSoundPicker(kind: kind, calendar: nil, player: player)
                     .disabled(!isIncluded)
-            } footer: {
-                Text(String(localized: "Section.Footer", table: "NotificationSounds"))
             }
             if kind == .event && capabilities.supports(.keptEventAlerts) {
                 KeepEventAlertsSection()

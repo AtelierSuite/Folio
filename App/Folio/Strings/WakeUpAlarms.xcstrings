@@ -7,61 +7,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur Ereignisse in aktivierten Kalendern können den Weckalarm auslösen. Deaktiviere Kalender, die du für Notizen oder Erinnerungen an dich selbst nutzt."
+            "value": "Nur Ereignisse in aktivierten Kalendern lösen den Weckalarm aus."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only events in the calendars that are turned on can set off the wake-up alarm. Turn off calendars you use for notes or reminders to yourself."
+            "value": "Only events in enabled calendars trigger the wake-up alarm."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seuls les événements des calendriers activés peuvent déclencher l’alarme de réveil. Désactivez les calendriers qui vous servent de notes ou de pense-bêtes."
+            "value": "Seuls les événements des calendriers activés déclenchent l’alarme de réveil."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo gli eventi dei calendari attivati possono far suonare la sveglia. Disattiva i calendari che usi per note o promemoria personali."
+            "value": "Solo gli eventi nei calendari attivi attivano la sveglia mattutina."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "オンにしたカレンダーの予定だけが目覚ましの対象になります。メモや自分用の覚え書きに使っているカレンダーはオフにしてください。"
+            "value": "オンにしたカレンダーの予定だけが目覚ましアラームの対象になります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "켜져 있는 캘린더의 이벤트만 기상 알람을 울립니다. 메모나 자신을 위한 알림으로 사용하는 캘린더는 끄십시오."
+            "value": "켠 캘린더의 일정만 기상 알람을 울립니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alleen activiteiten in ingeschakelde agenda's kunnen het wekalarm laten afgaan. Schakel agenda's uit die je gebruikt voor notities of herinneringen aan jezelf."
+            "value": "Alleen activiteiten in ingeschakelde agenda’s laten de wekker afgaan."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chỉ sự kiện trong các lịch đang bật mới có thể kích hoạt báo thức. Hãy tắt các lịch bạn dùng để ghi chú hoặc tự nhắc nhở."
+            "value": "Chỉ sự kiện trong các lịch đã bật mới kích hoạt báo thức dậy."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "只有已开启日历中的日程才会触发起床闹钟。请关闭用于记事或自我提醒的日历。"
+            "value": "仅已启用日历中的日程会触发起床闹钟。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "只有已開啟行事曆中的活動才會觸發起床鬧鐘。請關閉用於記事或提醒自己的行事曆。"
+            "value": "僅已啟用行事曆中的行程會觸發起床鬧鐘。"
           }
         }
       }
@@ -267,61 +267,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klingelt jeden Morgen vor deinem ersten Termin, auch im Stumm-Modus oder in einem Fokus."
+            "value": "Klingelt auch im Stummmodus oder bei einem Fokus."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rings before your first event each morning, even in Silent mode or a Focus."
+            "value": "Rings even in Silent mode or a Focus."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sonne avant votre premier évènement chaque matin, même en mode silencieux ou avec un mode de concentration."
+            "value": "Sonne même en mode Silence ou Concentration."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suona ogni mattina prima del tuo primo evento, anche in modalità Silenzioso o Full immersion."
+            "value": "Suona anche in modalità Silenzioso o Full immersion."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "毎朝、最初の予定の前に鳴ります。サイレントモードや集中モード中でも鳴ります。"
+            "value": "サイレントモードや集中モード中でも鳴ります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "매일 아침 첫 일정 전에 울립니다. 무음 모드나 집중 모드에서도 울립니다."
+            "value": "무음 모드나 집중 모드에서도 울립니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gaat elke ochtend af vóór je eerste afspraak, ook in de stille modus of met een focus."
+            "value": "Gaat ook af in de stille modus of bij een Focus."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đổ chuông trước sự kiện đầu tiên mỗi sáng, kể cả khi ở chế độ Im lặng hoặc Tập trung."
+            "value": "Vẫn đổ chuông ngay cả khi bật chế độ Im lặng hoặc Tập trung."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每天早上在第一个日程前响铃，静音模式或专注模式下也会响铃。"
+            "value": "在静音模式或专注模式下也会响铃。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每天早上在第一個行程前響鈴，靜音模式或專注模式下也會響鈴。"
+            "value": "在靜音模式或專注模式下也會響鈴。"
           }
         }
       }
@@ -1167,71 +1167,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "加上交通時間"
-          }
-        }
-      }
-    },
-    "TravelTime.Footer": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klingelt früher, damit du rechtzeitig von deinem Standort dort ankommst."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rings earlier to allow time to get there from where you are."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sonne plus tôt pour vous laisser le temps de vous y rendre depuis l’endroit où vous êtes."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suona prima per darti il tempo di arrivare da dove ti trovi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "現在地から予定の場所までの移動時間を考慮して、早めに鳴ります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "현재 위치에서 일정 장소까지 가는 시간을 고려해 더 일찍 울립니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gaat eerder af, zodat je op tijd vanaf je locatie daar bent."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đổ chuông sớm hơn để bạn có thời gian đi từ vị trí hiện tại đến nơi."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "根据从你所在位置前往日程地点所需的时间提前响铃。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "根據從你所在位置前往活動地點所需的時間提前響鈴。"
           }
         }
       }

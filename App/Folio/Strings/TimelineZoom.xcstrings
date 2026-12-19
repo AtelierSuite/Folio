@@ -267,61 +267,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Text von Terminen wird in der Tages-, Wochen- und Monatsansicht horizontal gestaucht, statt abgeschnitten zu werden. In der Tages- und Wochenansicht werden Termine, die für Text zu klein sind, als farbiger Balken angezeigt."
+            "value" : "Verkleinert Ereignistitel horizontal, statt sie abzuschneiden. Zu kurze Ereignisse erscheinen als farbige Balken."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Event text is squeezed horizontally to fit instead of being cut off, in the day, week and month views. In the day and week views, events too small for text show as a colored bar."
+            "value" : "Shrinks event titles horizontally to fit instead of truncating them. Events too short for text appear as colored bars."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le texte des évènements est resserré horizontalement pour tenir au lieu d’être tronqué, dans les vues Jour, Semaine et Mois. Dans les vues Jour et Semaine, les évènements trop petits pour du texte s’affichent sous forme de barre colorée."
+            "value" : "Compresse horizontalement les titres d’événements au lieu de les tronquer. Les événements trop courts s’affichent en barres colorées."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il testo degli eventi viene compresso orizzontalmente per adattarsi invece di essere troncato, nelle viste Giorno, Settimana e Mese. Nelle viste Giorno e Settimana, gli eventi troppo piccoli per il testo appaiono come una barra colorata."
+            "value" : "Comprime orizzontalmente i titoli degli eventi invece di troncarli. Gli eventi troppo brevi appaiono come barre colorate."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日表示、週表示、月表示で、予定のテキストを省略せずに横方向に縮めて収めます。日表示と週表示では、テキストが入らないほど小さい予定はカラーバーで表示されます。"
+            "value" : "予定のタイトルを省略せず横方向に縮めて収めます。文字が入らない短い予定はカラーバーで表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일, 주, 월 보기에서 일정 텍스트가 잘리지 않고 가로로 좁혀져 맞춰집니다. 일 및 주 보기에서 텍스트를 표시하기에 너무 작은 일정은 색상 막대로 표시됩니다."
+            "value" : "일정 제목이 잘리지 않도록 가로로 줄여 맞춥니다. 글자가 들어가지 않는 짧은 일정은 색상 막대로 표시됩니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gebeurtenistekst wordt in de dag-, week- en maandweergave horizontaal samengedrukt in plaats van afgekapt. In de dag- en weekweergave worden gebeurtenissen die te klein zijn voor tekst als gekleurde balk getoond."
+            "value" : "Versmalt activiteitstitels horizontaal in plaats van ze af te kappen. Te korte activiteiten verschijnen als gekleurde balken."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Văn bản sự kiện được nén theo chiều ngang cho vừa thay vì bị cắt bớt, trong chế độ xem ngày, tuần và tháng. Trong chế độ xem ngày và tuần, các sự kiện quá nhỏ để hiển thị văn bản sẽ hiện dưới dạng thanh màu."
+            "value" : "Thu hẹp tiêu đề sự kiện theo chiều ngang thay vì cắt bớt. Sự kiện quá ngắn sẽ hiển thị dạng thanh màu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在日、周和月视图中，日程文字会横向压缩以完整显示，而不会被截断。在日视图和周视图中，太小而无法显示文字的日程会显示为彩色条。"
+            "value" : "横向压缩日程标题以完整显示，避免截断。过短无法显示文字的日程将以彩色条显示。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在日、週和月檢視中，行程文字會橫向壓縮以完整顯示，而不會被截斷。在日檢視和週檢視中，太小而無法顯示文字的行程會顯示為彩色條。"
+            "value" : "橫向壓縮行程標題以完整顯示，避免截斷。過短無法顯示文字的行程將以色條顯示。"
           }
         }
       }

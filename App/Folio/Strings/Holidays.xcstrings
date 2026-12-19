@@ -137,61 +137,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruhetage sind die Tage außerhalb deiner Arbeitswoche. Feiertage werden in Japan vom Cabinet Office, im Vereinigten Königreich von GOV.UK (England und Wales) und anderswo von Nager.Date geladen."
+            "value" : "Ruhetage folgen deiner Arbeitswoche. Feiertagsdaten vom Cabinet Office (Japan), GOV.UK (England & Wales) und Nager.Date."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rest days are the days outside your working week. Holidays are downloaded from the Cabinet Office in Japan, GOV.UK in the United Kingdom (England and Wales) and Nager.Date elsewhere."
+            "value" : "Rest days follow your Working Week. Holiday data from the Cabinet Office (Japan), GOV.UK (England & Wales), and Nager.Date."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les jours de repos sont les jours hors de votre semaine de travail. Les jours fériés sont téléchargés depuis le Cabinet Office au Japon, GOV.UK au Royaume-Uni (Angleterre et pays de Galles) et Nager.Date ailleurs."
+            "value" : "Les jours de repos suivent votre Semaine de travail. Données des jours fériés : Cabinet Office (Japon), GOV.UK (Angleterre et Pays de Galles) et Nager.Date."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I giorni di riposo sono i giorni fuori dalla tua settimana lavorativa. Le festività vengono scaricate dal Cabinet Office in Giappone, da GOV.UK nel Regno Unito (Inghilterra e Galles) e da Nager.Date altrove."
+            "value" : "I giorni di riposo seguono la Settimana lavorativa. Dati festività da Cabinet Office (Giappone), GOV.UK (Inghilterra e Galles) e Nager.Date."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休日は勤務週に含まれない日です。祝日は、日本では内閣府、イギリスではGOV.UK（イングランドおよびウェールズ）、その他の地域ではNager.Dateからダウンロードされます。"
+            "value" : "休日は「勤務週」の設定に従います。祝日データは内閣府（日本）、GOV.UK（イングランドおよびウェールズ）、Nager.Dateから取得しています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "휴무일은 근무 주에 포함되지 않는 날입니다. 공휴일은 일본은 내각부, 영국은 GOV.UK(잉글랜드 및 웨일스), 그 외 지역은 Nager.Date에서 다운로드됩니다."
+            "value" : "휴일은 근무 주 설정을 따릅니다. 공휴일 데이터는 일본 내각부, GOV.UK(잉글랜드 및 웨일스), Nager.Date에서 제공합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rustdagen zijn de dagen buiten je werkweek. Feestdagen worden in Japan gedownload van het Cabinet Office, in het Verenigd Koninkrijk van GOV.UK (Engeland en Wales) en elders van Nager.Date."
+            "value" : "Rustdagen volgen je werkweek. Feestdagen zijn afkomstig van Cabinet Office (Japan), GOV.UK (Engeland & Wales) en Nager.Date."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ngày nghỉ là những ngày ngoài tuần làm việc của bạn. Ngày lễ được tải về từ Văn phòng Nội các ở Nhật Bản, GOV.UK ở Vương quốc Anh (Anh và Xứ Wales) và Nager.Date ở các nơi khác."
+            "value" : "Ngày nghỉ theo Tuần làm việc của bạn. Dữ liệu ngày lễ từ Cabinet Office (Nhật Bản), GOV.UK (Anh & Wales) và Nager.Date."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休息日是指工作周以外的日子。节假日数据在日本从内阁府下载，在英国从 GOV.UK（英格兰和威尔士）下载，其他地区从 Nager.Date 下载。"
+            "value" : "休息日遵循“工作周”设置。节假日数据来自日本内阁府、GOV.UK（英格兰和威尔士）和 Nager.Date。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休息日是指工作週以外的日子。假日資料在日本從內閣府下載，在英國從 GOV.UK（英格蘭和威爾斯）下載，其他地區從 Nager.Date 下載。"
+            "value" : "休息日遵循「工作週」設定。假日資料來自日本內閣府、GOV.UK（英格蘭與威爾斯）與 Nager.Date。"
           }
         }
       }

@@ -72,61 +72,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In der Arbeitswochenansicht erscheinen nur Ereignisse aus den hier aktivierten Kalendern."
+            "value": "Nur aktivierte Kalender erscheinen in der Arbeitswochenansicht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only events from the calendars turned on here appear in the working week view."
+            "value": "Only enabled calendars appear in the working week view."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seuls les événements des calendriers activés ici apparaissent dans la vue Semaine de travail."
+            "value": "Seuls les calendriers activés apparaissent dans la vue Semaine de travail."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nella vista Settimana lavorativa compaiono solo gli eventi dei calendari attivati qui."
+            "value": "Nella vista Settimana lavorativa appaiono solo i calendari attivi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "平日表示には、ここでオンにしたカレンダーのイベントだけが表示されます。"
+            "value": "オンにしたカレンダーだけが平日表示に現れます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "주중 보기에는 여기에서 켠 캘린더의 이벤트만 표시됩니다."
+            "value": "켠 캘린더만 근무 주 보기에 표시됩니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alleen activiteiten uit de agenda's die hier zijn ingeschakeld, verschijnen in de werkweekweergave."
+            "value": "Alleen ingeschakelde agenda’s verschijnen in de werkweekweergave."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chỉ sự kiện từ các lịch được bật ở đây mới xuất hiện trong chế độ xem tuần làm việc."
+            "value": "Chỉ các lịch đã bật mới hiển thị trong chế độ xem tuần làm việc."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "工作周视图中只显示此处已打开的日历中的日程。"
+            "value": "工作周视图中仅显示已启用的日历。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "工作週視圖只會顯示此處已開啟之行事曆中的行程。"
+            "value": "工作週檢視中僅顯示已啟用的行事曆。"
           }
         }
       }
@@ -192,71 +192,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "工作日"
-          }
-        }
-      }
-    },
-    "WorkWeek.Section.Days.Footer": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Arbeitswochenansicht zeigt nur diese Tage. Standardmäßig richten sie sich nach dem Wochenende deiner Region."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The working week view shows only these days. By default they follow the weekend of your region."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La vue Semaine de travail n’affiche que ces jours. Par défaut, ils suivent le week-end de votre région."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La vista Settimana lavorativa mostra solo questi giorni. Per impostazione predefinita seguono il fine settimana della tua zona."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "平日表示ではこれらの曜日だけが表示されます。デフォルトでは地域の週末に合わせて設定されます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "주중 보기에는 이 요일만 표시됩니다. 기본적으로 사용자 지역의 주말에 맞춰 설정됩니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De werkweekweergave toont alleen deze dagen. Standaard volgen ze het weekend van je regio."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chế độ xem tuần làm việc chỉ hiển thị những ngày này. Theo mặc định, chúng tuân theo ngày cuối tuần của khu vực bạn."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "工作周视图只显示这些日子。默认根据你所在地区的周末设置。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "工作週視圖只會顯示這些日子。預設會依照你所在地區的週末設定。"
           }
         }
       }

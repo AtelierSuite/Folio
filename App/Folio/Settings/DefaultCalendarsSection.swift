@@ -23,8 +23,6 @@ struct DefaultCalendarsSection: View {
                     )
                     .accessibilityIdentifier("DefaultListPicker")
                 }
-            } footer: {
-                Text(String(localized: "Defaults.Footer", table: "CalendarVisibility"))
             }
         }
     }

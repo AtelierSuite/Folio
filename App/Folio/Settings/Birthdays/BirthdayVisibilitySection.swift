@@ -12,8 +12,6 @@ struct BirthdayVisibilitySection: View {
                 set: { store.setVisible($0, for: calendar) }
             ))
             .accessibilityIdentifier("BirthdaysVisibleToggle")
-        } footer: {
-            Text(String(localized: "Show.Footer", table: "Birthdays"))
         }
     }
 }

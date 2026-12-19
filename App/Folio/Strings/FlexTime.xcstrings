@@ -1177,61 +1177,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn du Folio an diesen Tagen zum ersten Mal öffnest, bietet es an, die Termine des Tages zu verschieben, falls du für den ersten zu spät aufgestanden bist. Ruhetage sind die Tage außerhalb deiner Arbeitswoche. Feiertage sind nur bekannt, wenn „Feiertage rot anzeigen“ in Kalender aktiviert ist."
+            "value": "Schlägt vor, deinen Zeitplan zu verschieben, wenn du zu spät für das erste Ereignis aufwachst. Für Feiertage muss „Feiertage rot anzeigen“ unter Kalender aktiviert sein."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The first time you open Folio on these days, it offers to delay the day’s events if you got up too late for the first one. Rest days are the days outside your working week. Public holidays are only known while Show Holidays in Red is on in Calendars."
+            "value": "Offers to shift your schedule if you wake up too late for your first event. Public holidays require Show Holidays in Red in Calendars."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La première fois que vous ouvrez Folio ces jours-là, il propose de décaler les événements du jour si vous vous êtes levé trop tard pour le premier. Les jours de repos sont les jours hors de votre semaine de travail. Les jours fériés ne sont connus que si « Afficher les jours fériés en rouge » est activé dans Calendriers."
+            "value": "Propose de décaler votre journée si vous vous réveillez trop tard pour le premier événement. Les jours fériés nécessitent « Afficher les jours fériés en rouge » dans Calendriers."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La prima volta che apri Folio in questi giorni, ti propone di posticipare gli eventi della giornata se ti sei alzato troppo tardi per il primo. I giorni di riposo sono i giorni fuori dalla tua settimana lavorativa. Le festività sono note solo se “Mostra festività in rosso” è attivo in Calendari."
+            "value": "Propone di posticipare la giornata se ti svegli troppo tardi per il primo evento. Le festività richiedono «Mostra le festività in rosso» in Calendari."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "これらの日に初めてFolioを開いたとき、最初の予定に間に合わない時刻に起きていた場合は、その日の予定を遅らせるか確認します。休日は勤務日以外の日です。祝日は「カレンダー」で「祝日を赤で表示」がオンの場合にのみ判別されます。"
+            "value": "最初の予定に間に合わない時刻に起きたとき、その日の予定をずらす提案をします。祝日の判別には「カレンダー」で「祝日を赤で表示」が必要です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이러한 날에 Folio를 처음 열 때 첫 일정에 맞추기에 너무 늦게 일어났다면 그날의 일정을 늦출지 묻습니다. 휴무일은 근무 요일 이외의 날입니다. 공휴일은 캘린더에서 ‘공휴일을 빨간색으로 표시’가 켜져 있을 때만 인식됩니다."
+            "value": "첫 일정에 늦게 일어났을 때 일정을 미루도록 제안합니다. 공휴일은 캘린더에서 ‘공휴일을 빨간색으로 표시’를 켜야 합니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De eerste keer dat je Folio op deze dagen opent, biedt het aan de afspraken van die dag uit te stellen als je te laat bent opgestaan voor de eerste. Rustdagen zijn de dagen buiten je werkweek. Feestdagen zijn alleen bekend als ‘Toon feestdagen in rood’ aanstaat in Agenda’s."
+            "value": "Stelt voor je planning te verschuiven als je te laat wakker wordt voor je eerste activiteit. Voor feestdagen moet ‘Feestdagen in rood tonen’ in Agenda’s aan staan."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lần đầu bạn mở Folio vào những ngày này, ứng dụng sẽ đề xuất lùi các sự kiện trong ngày nếu bạn dậy quá muộn so với sự kiện đầu tiên. Ngày nghỉ là những ngày ngoài tuần làm việc của bạn. Ngày lễ chỉ được nhận biết khi bật “Hiển thị ngày lễ màu đỏ” trong Lịch."
+            "value": "Gợi ý dời lịch nếu bạn dậy quá muộn cho sự kiện đầu tiên. Ngày lễ yêu cầu bật Hiển thị ngày lễ màu đỏ trong Lịch."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在这些日期首次打开 Folio 时，如果你起床太晚而赶不上第一个日程，Folio 会询问是否推迟当天的日程。休息日是工作周以外的日子。只有在“日历”中打开“以红色显示节假日”时才能识别公共假日。"
+            "value": "若醒来太晚赶不上首个日程，会提示推迟当天安排。识别节假日需在“日历”中开启“以红色显示节假日”。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在這些日期首次打開 Folio 時，如果你起床太晚而趕不上第一個行程，Folio 會詢問是否延後當天的行程。休息日是工作週以外的日子。只有在「行事曆」中開啟「以紅色顯示假日」時才能辨識國定假日。"
+            "value": "若醒來太晚趕不上首個行程，會提示推遲當天安排。辨識假日需在「行事曆」中開啟「以紅色顯示假日」。"
           }
         }
       }
@@ -1307,61 +1307,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Zeitpunkt, zu dem du Folio jeden Tag zum ersten Mal öffnest, gilt als Aufwachzeit."
+            "value": "Verwendet die Zeit, zu der du Folio täglich zuerst öffnest."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The time you first open Folio each day counts as your wake-up time."
+            "value": "Uses the time you first open Folio each day."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’heure à laquelle vous ouvrez Folio pour la première fois chaque jour compte comme heure de réveil."
+            "value": "Utilise l’heure de première ouverture de Folio chaque jour."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’ora in cui apri Folio per la prima volta ogni giorno vale come ora del risveglio."
+            "value": "Usa l’ora in cui apri Folio per la prima volta ogni giorno."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "毎日初めてFolioを開いた時刻を起床時刻とみなします。"
+            "value": "毎日初めてFolioを開いた時刻を起床時刻として使います。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "매일 Folio를 처음 연 시간이 기상 시간으로 간주됩니다."
+            "value": "매일 Folio를 처음 여는 시각을 사용합니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Het moment waarop je Folio elke dag voor het eerst opent, telt als je wektijd."
+            "value": "Gebruikt het tijdstip waarop je Folio elke dag als eerste opent."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thời điểm bạn mở Folio lần đầu mỗi ngày được tính là giờ thức dậy."
+            "value": "Dùng thời điểm bạn mở Folio lần đầu mỗi ngày."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每天首次打开 Folio 的时间将视为起床时间。"
+            "value": "使用每天首次打开 Folio 的时间。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每天首次打開 Folio 的時間將視為起床時間。"
+            "value": "使用每天首次開啟 Folio 的時間。"
           }
         }
       }
@@ -1437,61 +1437,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folio liest deine Aufwachzeit aus der Health-App. Ohne Schlafdaten gilt der Zeitpunkt, zu dem du Folio an dem Tag zum ersten Mal öffnest, als Aufwachzeit."
+            "value": "Verwendet deine Aufwachzeit aus Health oder die Zeit, zu der du Folio erstmals öffnest."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folio reads when you woke up from the Health app. Without sleep data, the time you first open Folio that day counts as your wake-up time."
+            "value": "Uses your wake-up time from Health, or the time you first open Folio if unavailable."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folio lit votre heure de réveil dans l’app Santé. Sans données de sommeil, l’heure à laquelle vous ouvrez Folio pour la première fois ce jour-là compte comme heure de réveil."
+            "value": "Utilise votre heure de réveil de Santé, ou l’heure de première ouverture de Folio sinon."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folio legge l’ora del risveglio dall’app Salute. Senza dati sul sonno, l’ora in cui apri Folio per la prima volta quel giorno vale come ora del risveglio."
+            "value": "Usa l’orario di risveglio da Salute o l’ora in cui apri Folio per la prima volta."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folioはヘルスケアから起床時刻を読み取ります。睡眠データがない場合は、その日に初めてFolioを開いた時刻を起床時刻とみなします。"
+            "value": "ヘルスケアの起床時刻を使います。データがない場合は、その日初めてFolioを開いた時刻を使います。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folio는 건강 앱에서 기상 시간을 읽습니다. 수면 데이터가 없으면 그날 Folio를 처음 연 시간이 기상 시간으로 간주됩니다."
+            "value": "건강 앱의 기상 시각을 사용하며, 데이터가 없으면 그날 Folio를 처음 연 시각을 사용합니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folio leest in de Gezondheid-app wanneer je wakker werd. Zonder slaapgegevens telt het moment waarop je Folio die dag voor het eerst opent als je wektijd."
+            "value": "Gebruikt je wektijd uit Gezondheid, of het tijdstip waarop je Folio voor het eerst opent."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folio đọc giờ bạn thức dậy từ ứng dụng Sức khỏe. Nếu không có dữ liệu giấc ngủ, thời điểm bạn mở Folio lần đầu trong ngày được tính là giờ thức dậy."
+            "value": "Dùng giờ thức dậy từ Sức khỏe, hoặc thời điểm bạn mở Folio lần đầu nếu không có dữ liệu."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folio 会从“健康”中读取你的起床时间。没有睡眠数据时，当天首次打开 Folio 的时间将视为起床时间。"
+            "value": "使用“健康”中的起床时间；若无数据，则使用当天首次打开 Folio 的时间。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folio 會從「健康」中讀取你的起床時間。沒有睡眠資料時，當天首次打開 Folio 的時間將視為起床時間。"
+            "value": "使用「健康」中的起床時間；若無資料，則使用當天首次開啟 Folio 的時間。"
           }
         }
       }

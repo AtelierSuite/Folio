@@ -23,8 +23,6 @@ struct WorkWeekDaysSection: View {
             }
         } header: {
             Text(String(localized: "WorkWeek.Section.Days", table: "Week"))
-        } footer: {
-            Text(String(localized: "WorkWeek.Section.Days.Footer", table: "Week"))
         }
     }
 }

@@ -982,61 +982,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn du eine Notiz für ein Ereignis erstellst, wird ihr Link zur URL des Ereignisses hinzugefügt, damit du die Notiz aus Apple Kalender öffnen kannst. Ereignisse, die bereits eine URL haben oder nicht bearbeitet werden können, bleiben unverändert."
+            "value": "Fügt der Ereignis-URL einen Link hinzu, um die Notiz aus Apple Kalender zu öffnen. Bestehende URLs bleiben unverändert."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When you create a note for an event, its link is added to the event’s URL so you can open the note from Apple Calendar. Events that already have a URL or can’t be edited are left as they are."
+            "value": "Adds a link to the event’s URL so you can open the note from Apple Calendar. Existing URLs won’t be replaced."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorsque vous créez une note pour un événement, son lien est ajouté à l’URL de l’événement pour ouvrir la note depuis Calendrier d’Apple. Les événements qui ont déjà une URL ou qui ne peuvent pas être modifiés restent inchangés."
+            "value": "Ajoute un lien dans l’URL de l’événement pour ouvrir la note depuis Calendrier Apple. Les URL existantes ne sont pas remplacées."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quando crei una nota per un evento, il suo link viene aggiunto all’URL dell’evento per aprire la nota da Calendario di Apple. Gli eventi che hanno già un URL o che non possono essere modificati restano invariati."
+            "value": "Aggiunge un link all’URL dell’evento per aprire la nota da Calendario Apple. Gli URL esistenti non vengono sostituiti."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "予定メモを作成すると、そのメモへのリンクがイベントのURLに追加され、Appleのカレンダーからメモを開けるようになります。すでにURLがあるイベントや編集できないイベントは変更されません。"
+            "value": "予定のURLにメモへのリンクを追加し、Appleのカレンダーから開けるようにします。既存のURLは上書きされません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이벤트 메모를 만들면 메모 링크가 이벤트의 URL에 추가되어 Apple 캘린더에서 메모를 열 수 있습니다. 이미 URL이 있거나 편집할 수 없는 이벤트는 그대로 유지됩니다."
+            "value": "일정 URL에 메모 링크를 추가해 Apple 캘린더에서 열 수 있습니다. 기존 URL은 덮어쓰지 않습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Als je een notitie voor een activiteit aanmaakt, wordt de link ervan aan de URL van de activiteit toegevoegd, zodat je de notitie vanuit Apple Agenda kunt openen. Activiteiten die al een URL hebben of niet kunnen worden gewijzigd, blijven ongewijzigd."
+            "value": "Voegt een link toe aan de URL van de activiteit om de notitie vanuit Apple Agenda te openen. Bestaande URL’s worden niet vervangen."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khi bạn tạo ghi chú cho một sự kiện, liên kết của ghi chú sẽ được thêm vào URL của sự kiện để bạn có thể mở ghi chú từ Lịch của Apple. Các sự kiện đã có URL hoặc không thể sửa sẽ được giữ nguyên."
+            "value": "Thêm liên kết vào URL sự kiện để mở ghi chú từ Lịch Apple. Các URL có sẵn sẽ không bị thay thế."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "为日程创建笔记时，笔记链接会添加到日程的 URL 中，以便从 Apple 日历打开笔记。已有 URL 或无法编辑的日程保持不变。"
+            "value": "将笔记链接添加到日程 URL，方便从 Apple 日历打开。不会替换已有 URL。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "為行程建立筆記時，筆記連結會加入行程的 URL，讓你可從 Apple 行事曆打開筆記。已有 URL 或無法編輯的行程會保持不變。"
+            "value": "將備忘錄連結加入行程 URL，方便從 Apple 行事曆開啟。不會取代現有 URL。"
           }
         }
       }

@@ -267,61 +267,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt direkt über jedem Termin im Kalender, wie lange du zu anstehenden Terminen mit Ort brauchst. Jede Fahrt beginnt beim vorherigen Termin mit Ort an diesem Tag, die erste an dem Ort, den du auswählst."
+            "value" : "Jede Strecke startet am Ort des vorherigen Ereignisses, die erste des Tages an deinem gewählten Startort."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows how long it takes to get to upcoming events that have a location, just above each event in the calendar. Each trip starts from the previous event with a location that day, and the first one starts from the place you choose."
+            "value" : "Trips start from the previous event’s location, or from your chosen starting place for the first event of the day."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indique le temps nécessaire pour vous rendre aux prochains événements qui ont un lieu, juste au-dessus de chaque événement dans le calendrier. Chaque trajet part de l’événement précédent avec un lieu ce jour-là, et le premier part du lieu que vous choisissez."
+            "value" : "Chaque trajet part du lieu de l’événement précédent, ou du point de départ choisi pour le premier événement de la journée."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra quanto tempo serve per arrivare ai prossimi eventi con un luogo, appena sopra ogni evento nel calendario. Ogni tragitto parte dall’evento precedente con un luogo di quel giorno e il primo parte dal luogo che scegli."
+            "value" : "Ogni tragitto parte dal luogo dell’evento precedente, o dal punto di partenza scelto per il primo evento del giorno."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "場所が設定された今後の予定までの移動時間を、カレンダーの各予定のすぐ上に表示します。移動はその日の場所が設定された前の予定から始まり、最初の予定は選択した場所から始まります。"
+            "value" : "各移動は前の予定の場所から計算され、その日最初の予定は指定した出発地から計算されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "장소가 지정된 다가오는 일정까지 걸리는 시간을 캘린더의 각 일정 바로 위에 표시합니다. 각 이동은 그날 장소가 지정된 이전 일정에서 출발하며, 첫 일정은 선택한 위치에서 출발합니다."
+            "value" : "이동은 이전 일정의 위치에서 시작하며, 하루의 첫 일정은 선택한 출발지에서 시작합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toont direct boven elk agenda-item hoelang je erover doet om naar komende items met een locatie te gaan. Elke rit start bij het vorige item met een locatie die dag, en de eerste start vanaf de plek die je kiest."
+            "value" : "Elke rit start vanaf de locatie van de vorige activiteit, of vanaf je gekozen vertrekpunt voor de eerste activiteit van de dag."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiển thị thời gian để đi đến các sự kiện sắp tới có địa điểm, ngay phía trên mỗi sự kiện trong lịch. Mỗi chuyến đi bắt đầu từ sự kiện có địa điểm trước đó trong ngày, và chuyến đầu tiên bắt đầu từ nơi bạn chọn."
+            "value" : "Mỗi chuyến đi bắt đầu từ vị trí sự kiện trước đó, hoặc từ điểm xuất phát bạn chọn cho sự kiện đầu ngày."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在日历中每个日程的上方，显示前往即将开始且设有地点的日程所需的时间。每段行程从当天上一个设有地点的日程出发，第一个日程则从你选择的位置出发。"
+            "value" : "每次行程从上一个日程的地点出发，当天首个日程从你选择的出发地开始。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在行事曆中每個活動的上方，顯示前往即將開始且設有地點的活動所需的時間。每段行程從當天上一個設有地點的活動出發，第一個活動則從你選擇的位置出發。"
+            "value" : "每次行程從上一個行程的地點出發，當天首個行程從你選擇的出發地開始。"
           }
         }
       }

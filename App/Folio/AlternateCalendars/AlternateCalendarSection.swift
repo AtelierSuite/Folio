@@ -19,8 +19,6 @@ struct AlternateCalendarSection: View {
             .accessibilityIdentifier("AlternateCalendarPicker")
         } header: {
             Text(String(localized: "Settings.Header", table: "AlternateCalendars"))
-        } footer: {
-            Text(String(localized: "Settings.Footer", table: "AlternateCalendars"))
         }
         .onChange(of: storedCalendar) {
             WidgetCenter.shared.reloadAllTimelines()

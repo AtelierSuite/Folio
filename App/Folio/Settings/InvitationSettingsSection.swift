@@ -13,8 +13,6 @@ struct InvitationSettingsSection: View {
             .accessibilityIdentifier("HideDeclinedEventsToggle")
         } header: {
             Text(String(localized: "Settings.Header", table: "Invitations"))
-        } footer: {
-            Text(String(localized: "Settings.Footer", table: "Invitations"))
         }
     }
 }
