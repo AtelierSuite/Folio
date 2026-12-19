@@ -20,6 +20,8 @@ struct IntelligenceThread: View {
                         }
                         if agent?.busy == true {
                             ProgressView()
+                                .progressViewStyle(TypingIndicatorStyle())
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         Color.clear.frame(height: 1).id("end")
                     }
@@ -104,5 +106,26 @@ struct IntelligenceThread: View {
         .padding(8)
         .glassEffect(.regular, in: .rect(cornerRadius: 30, style: .circular))
         .padding([.horizontal, .bottom])
+    }
+}
+
+private struct TypingIndicatorStyle: ProgressViewStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        PhaseAnimator(reduceMotion ? [0] : [0, 1, 2, 3]) { phase in
+            HStack(spacing: 5) {
+                ForEach(1...3, id: \.self) { index in
+                    Circle()
+                        .frame(width: 7, height: 7)
+                        .opacity(reduceMotion || phase == index ? 0.9 : 0.4)
+                }
+            }
+        } animation: { _ in
+            .easeInOut(duration: 0.28)
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 44)
+        .glassEffect(.regular, in: .capsule)
     }
 }
