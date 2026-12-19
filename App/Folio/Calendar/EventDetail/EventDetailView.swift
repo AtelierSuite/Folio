@@ -58,7 +58,7 @@ struct EventDetailView: View {
                 }
                 EventDetailDuplicatesSection(duplicates: duplicates, onSelect: show)
                 EventDetailAttendeesSection(event: event)
-                Section {
+                Section(String(localized: "Field.Notes", table: "EventEditor")) {
                     EventLinkedNoteButton(event: event) { dismiss() }
                 }
                 EventCountdownSection(event: event)

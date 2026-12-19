@@ -18,8 +18,6 @@ struct EventLinkedNoteButton: View {
         } label: {
             if let note {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Image(systemName: "note.text")
-                        .foregroundStyle(.tint)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(note.title)
                             .font(.headline)
@@ -40,7 +38,7 @@ struct EventLinkedNoteButton: View {
                 .padding(.vertical, 4)
                 .contentShape(.rect)
             } else {
-                Label(String(localized: "Event.CreateNote", table: "LinkedNotes"), systemImage: "square.and.pencil")
+                Text(String(localized: "Event.CreateNote", table: "LinkedNotes"))
                     .foregroundStyle(.tint)
             }
         }
