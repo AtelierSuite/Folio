@@ -101,4 +101,34 @@ struct AssociatedRemindersTests {
         #expect(await denied.associatedReminders(for: event, calendar: Fixtures.calendar).isEmpty)
         #expect(source.requestedKinds.isEmpty)
     }
+
+    @MainActor
+    @Test func disablingGroupingKeepsRemindersStandaloneAndPersists() async throws {
+        let event = Fixtures.event(local: "Meeting", start: start)
+        let reminders = [timed("First"), timed("Second")]
+        let entries = AssociatedReminders.entries(
+            events: [event], reminders: reminders, calendar: Fixtures.calendar, grouping: false
+        )
+        #expect(entries.first?.associatedReminderCount == 0)
+        #expect(entries.count == 3)
+
+        let defaults = try #require(UserDefaults(suiteName: "AssociatedRemindersTests.\(UUID().uuidString)"))
+        let source = FakeCalendarDataSource(events: [event], reminders: reminders)
+        let store = CalendarStore(
+            source: source, reminderSettings: ReminderSettings(defaults: defaults), now: { [start] in start }
+        )
+        #expect(store.groupsRemindersWithEvents)
+        let initialRevision = store.contentRevision
+        store.setGroupsRemindersWithEvents(false)
+        #expect(!store.groupsRemindersWithEvents)
+        #expect(store.contentRevision == initialRevision + 1)
+        #expect(await store.associatedReminders(for: event, calendar: Fixtures.calendar).isEmpty)
+        #expect(source.requestedKinds.isEmpty)
+
+        let reloaded = CalendarStore(source: source, reminderSettings: ReminderSettings(defaults: defaults))
+        #expect(!reloaded.groupsRemindersWithEvents)
+        ReminderSettings(defaults: defaults).groupsWithEvents = true
+        reloaded.reloadDisplaySettings()
+        #expect(reloaded.groupsRemindersWithEvents)
+    }
 }

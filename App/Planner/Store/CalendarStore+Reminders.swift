@@ -52,6 +52,13 @@ extension CalendarStore {
         contentRevision += 1
     }
 
+    public func setGroupsRemindersWithEvents(_ groups: Bool) {
+        guard groups != groupsRemindersWithEvents else { return }
+        groupsRemindersWithEvents = groups
+        reminderSettings.groupsWithEvents = groups
+        contentRevision += 1
+    }
+
     private func visibleReminders(_ reminders: [ReminderItem]) -> [ReminderItem] {
         applyingPendingChanges(to: reminders).filter {
             !hiddenCalendarIdentifiers.contains($0.listIdentifier)

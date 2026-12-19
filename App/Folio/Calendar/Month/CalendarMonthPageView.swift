@@ -62,7 +62,12 @@ struct CalendarMonthPageView: View {
         let events = await loadedEvents
         let reminders = await loadedReminders
         guard !Task.isCancelled else { return }
-        let content = await Self.buildPageContent(grid: currentGrid, events: events, reminders: reminders)
+        let content = await Self.buildPageContent(
+            grid: currentGrid,
+            events: events,
+            reminders: reminders,
+            groupsRemindersWithEvents: store.groupsRemindersWithEvents
+        )
         guard !Task.isCancelled else { return }
         self.events = events
         eventsByEntryIdentifier = content.eventsByEntryIdentifier
@@ -74,11 +79,14 @@ struct CalendarMonthPageView: View {
     private nonisolated static func buildPageContent(
         grid: MonthGrid,
         events: [CalendarEvent],
-        reminders: [ReminderItem]
+        reminders: [ReminderItem],
+        groupsRemindersWithEvents: Bool
     ) async -> PageContent {
         let eventsByEntryIdentifier = Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let remindersByEntryIdentifier = Dictionary(timelineEntriesFor: reminders)
-        let entries = AssociatedReminders.entries(events: events, reminders: reminders, calendar: grid.calendar)
+        let entries = AssociatedReminders.entries(
+            events: events, reminders: reminders, calendar: grid.calendar, grouping: groupsRemindersWithEvents
+        )
         let buckets = MonthDayBuckets(grid: grid, entries: entries)
         return PageContent(
             eventsByEntryIdentifier: eventsByEntryIdentifier,

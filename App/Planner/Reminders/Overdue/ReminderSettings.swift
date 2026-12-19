@@ -3,6 +3,8 @@ import Foundation
 public struct ReminderSettings: @unchecked Sendable {
     public static let overduePolicyKey = "Reminders.OverduePolicy"
     public static let defaultOverduePolicy = OverdueReminderPolicy.carryForward
+    public static let groupsWithEventsKey = "Reminders.GroupsWithEvents"
+    public static let defaultGroupsWithEvents = true
 
     private let defaults: UserDefaults
 
@@ -16,5 +18,12 @@ public struct ReminderSettings: @unchecked Sendable {
                 ?? Self.defaultOverduePolicy
         }
         nonmutating set { defaults.set(newValue.rawValue, forKey: Self.overduePolicyKey) }
+    }
+
+    public var groupsWithEvents: Bool {
+        get {
+            defaults.object(forKey: Self.groupsWithEventsKey) as? Bool ?? Self.defaultGroupsWithEvents
+        }
+        nonmutating set { defaults.set(newValue, forKey: Self.groupsWithEventsKey) }
     }
 }
