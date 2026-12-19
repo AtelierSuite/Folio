@@ -21,8 +21,9 @@ struct TimelineReminderCardView: View {
         Group {
             if presentation.detail == .bar {
                 shape.fill(color.opacity(entry.isCompleted ? 0.4 : 0.85))
+                    .timelinePriorityTint(entry.reminderPriority, overBar: true)
                     .timelineEntrySelection(entry, onSelect: onSelect)
-                    .accessibilityLabel(entry.title)
+                    .accessibilityLabel(entry.reminderAccessibilityTitle)
             } else {
                 let formattedTime = timeDescription
                 let titleOnly = presentation.detail == .title
@@ -40,10 +41,11 @@ struct TimelineReminderCardView: View {
                         maxWidth: .infinity, maxHeight: .infinity,
                         alignment: titleOnly ? .leading : .topLeading
                     )
+                    .timelinePriority(entry.reminderPriority)
                     .contentShape(.rect)
                     .timelineEntrySelection(entry, onSelect: onSelect)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(entry.title)
+                    .accessibilityLabel(entry.reminderAccessibilityTitle)
                     .accessibilityValue(formattedTime)
                     .accessibilityHint(String(localized: "Card.OpenHint", table: "Reminders"))
                 }
@@ -51,6 +53,7 @@ struct TimelineReminderCardView: View {
                 .padding(.trailing, 3)
                 .padding(.vertical, presentation.showsPadding ? textMetrics.verticalPadding / 2 : 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .timelinePriorityTint(entry.reminderPriority)
                 .background(color.opacity(entry.isCompleted ? 0.1 : 0.22), in: shape)
                 .overlay(alignment: .leading) {
                     Rectangle()

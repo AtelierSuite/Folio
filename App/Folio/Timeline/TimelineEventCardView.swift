@@ -22,6 +22,7 @@ struct TimelineEventCardView: View {
         Group {
             if presentation.detail == .bar {
                 shape.fill(color.opacity(0.85))
+                    .timelinePriorityTint(entry.reminderPriority, overBar: true)
             } else {
                 TimelineEventCardText(
                     entry: entry,
@@ -30,11 +31,13 @@ struct TimelineEventCardView: View {
                     textMetrics: textMetrics,
                     compressesText: compressesText
                 )
+                .timelinePriority(entry.reminderPriority)
                 .padding(.leading, 6)
                 .padding(.trailing, 3 + trailingInset)
                 .padding(.vertical, presentation.showsPadding ? textMetrics.verticalPadding / 2 : 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .foregroundStyle(color)
+                .timelinePriorityTint(entry.reminderPriority)
                 .background {
                     if entry.isTentativeHold {
                         DiagonalHatchBackground(color: color)
@@ -66,6 +69,9 @@ struct TimelineEventCardView: View {
             if entry.associatedReminderCount > 0 {
                 parts.append(String(localized: "Title", table: "AssociatedReminders"))
                 parts.append(entry.associatedReminderCount.formatted())
+            }
+            if let priority = entry.priorityDescription {
+                parts.append(priority)
             }
             if let reference = entry.eventReference, library.linkedNotes.hasNote(linkedTo: reference) {
                 parts.append(String(localized: "Event.OpenNote", table: "LinkedNotes"))

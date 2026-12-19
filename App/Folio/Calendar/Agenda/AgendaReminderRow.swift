@@ -41,6 +41,8 @@ struct AgendaReminderRow: View {
                         }
                     }
                     Spacer(minLength: 0)
+                    ReminderPriorityIcon(priority: ReminderPriority(eventKitPriority: reminder.priority))
+                        .font(.subheadline)
                     if reminder.isReadOnly {
                         Image(systemName: "lock.fill")
                             .font(.caption)

@@ -19,16 +19,10 @@ struct ReminderDetailForm: View {
                     Text(draft.notes).textSelection(.enabled)
                 }
             }
-            if draft.url != nil || draft.priority != .none || draft.recurrence != nil {
+            if draft.url != nil || draft.recurrence != nil {
                 Section {
                     if let url = draft.url {
                         Link(url.absoluteString, destination: url)
-                    }
-                    if let symbol = draft.priority.symbol {
-                        LabeledContent(String(localized: "Field.Priority", table: "ReminderEditor")) {
-                            Label(draft.priority.title, systemImage: symbol)
-                                .labelStyle(.titleAndIcon)
-                        }
                     }
                     if let recurrence = draft.recurrence {
                         let frequency = recurrence.frequency
@@ -52,12 +46,26 @@ struct ReminderDetailForm: View {
 
     private var header: some View {
         CalendarDetailHeader(color: reminder.color.color) {
-            if let list = store.reminderLists.first(where: { $0.id == draft.listIdentifier }) {
-                Text(list.title)
+            HStack {
+                if let list = store.reminderLists.first(where: { $0.id == draft.listIdentifier }) {
+                    Text(list.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(reminder.color.color)
+                        .accessibilityLabel(String(localized: "Field.List", table: "ReminderEditor"))
+                        .accessibilityValue(list.title)
+                }
+                if draft.priority != .none {
+                    Spacer(minLength: 4)
+                    HStack(spacing: 5) {
+                        ReminderPriorityIcon(priority: draft.priority)
+                            .accessibilityHidden(true)
+                        Text(draft.priority.title)
+                    }
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(reminder.color.color)
-                    .accessibilityLabel(String(localized: "Field.List", table: "ReminderEditor"))
-                    .accessibilityValue(list.title)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(String(localized: "Field.Priority", table: "ReminderEditor"))
+                    .accessibilityValue(draft.priority.title)
+                }
             }
             Text(draft.title)
                 .font(.title.bold())
