@@ -68,6 +68,7 @@ struct IntelligenceThread: View {
         }
         .textSelection(.enabled)
         .padding(14)
+        .clipShape(.rect(cornerRadius: 20))
         .glassEffect(
             message.fromUser ? .regular.tint(.accentColor.opacity(0.22)) : glass,
             in: .rect(cornerRadius: 20)
