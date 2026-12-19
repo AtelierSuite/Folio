@@ -7,6 +7,7 @@ struct EventDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var event: CalendarEvent
     @State private var draft: EventDraft?
+    @State private var openedReminder: ReminderItem?
     @State private var associatedReminders: [ReminderItem] = []
     @State private var duplicates: [CalendarEvent] = []
     @State private var isEditing = false
@@ -51,7 +52,7 @@ struct EventDetailView: View {
                 EventDetailPollSection(event: event)
                 EventDetailInfoSection(event: event, draft: draft, calendar: eventCalendar)
                 if !associatedReminders.isEmpty {
-                    AssociatedRemindersSection(reminders: associatedReminders)
+                    AssociatedRemindersSection(reminders: associatedReminders) { openedReminder = $0 }
                 }
                 EventDetailDuplicatesSection(duplicates: duplicates, onSelect: show)
                 EventDetailAttendeesSection(event: event)
@@ -83,6 +84,9 @@ struct EventDetailView: View {
                 Button(String(localized: "OK", table: "EventEditor"), role: .cancel) {}
             } message: {
                 Text(errorMessage ?? "")
+            }
+            .sheet(item: $openedReminder) { reminder in
+                ReminderEditorView(reminder: reminder)
             }
             .sheet(isPresented: $isEditing) {
                 if let draft {
