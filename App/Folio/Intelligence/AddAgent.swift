@@ -49,6 +49,63 @@ final class AddAgent {
         self.library = library
     }
 
+    enum RequestKind: CaseIterable {
+        case searchSchedule
+        case reformatPreviousReply
+        case readNote
+        case addNote
+        case createEventOrReminder
+        case other
+
+        var label: String {
+            switch self {
+            case .searchSchedule: String(localized: "Intent.Agenda", table: "IntelligencePrompts")
+            case .reformatPreviousReply: String(localized: "Intent.Format", table: "IntelligencePrompts")
+            case .readNote: String(localized: "Intent.ReadNote", table: "IntelligencePrompts")
+            case .addNote: String(localized: "Intent.WriteNote", table: "IntelligencePrompts")
+            case .createEventOrReminder: String(localized: "Intent.Schedule", table: "IntelligencePrompts")
+            case .other: String(localized: "Intent.Other", table: "IntelligencePrompts")
+            }
+        }
+    }
+
+    private func explicitReadRequest(_ input: String, hasReply: Bool) -> RequestKind? {
+        let text = input.lowercased()
+        let table = text.contains(/表にして|表にまとめ|表形式に|整理成表格|改成表格|转成表格|轉成表格|표로/)
+            || text.contains(/\b(as a table|into a table|en tableau|als tabelle|in tabella|als tabel|thành bảng)\b/)
+        let dated = text.contains(/明日|今日|昨日|明天|今天|昨天|本周|下周|今週|来週|내일|오늘/)
+            || text.contains(/\b(today|tomorrow|demain|heute|morgen|oggi|domani|vandaag|mai)\b/)
+        let listing = text.contains(/予定.*(教えて|一覧|リスト|見せて)|列出|有哪些安排|有什么安排|有什麼安排|일정.*보여/)
+            || text.contains(/\b(list|show|affiche|zeige|mostra|toon|liệt kê)\b/)
+        if hasReply, table, !dated { return .reformatPreviousReply }
+        if listing, dated { return .searchSchedule }
+        return nil
+    }
+
+    private func classify(_ input: String, history: [String]) async throws -> RequestKind {
+        if let kind = explicitReadRequest(input, hasReply: !history.isEmpty) { return kind }
+        let intent = String(localized: "Intent", table: "IntelligencePrompts")
+        let classifier = LanguageModelSession(instructions: intent)
+        let choices = RequestKind.allCases.filter { !history.isEmpty || $0 != .reformatPreviousReply }
+        let kind = DynamicGenerationSchema(name: "Action", anyOf: choices.map(\.label))
+        let root = DynamicGenerationSchema(name: "Intent", properties: [.init(name: "action", schema: kind)])
+        let schema = try GenerationSchema(root: root, dependencies: [])
+        let request = try await compact(Array(history.suffix(1)), input: input, instructions: intent, tools: [])
+        let response = try await classifier.respond(to: request, schema: schema)
+        let label = try response.content.value(String.self, forProperty: "action")
+        return choices.first { $0.label == label } ?? .other
+    }
+
+    private func tools(for kind: RequestKind) -> [any Tool] {
+        switch kind {
+        case .searchSchedule: [SearchAgenda(agent: self)]
+        case .readNote: [SearchAgenda(agent: self), ReadNote(agent: self)]
+        case .addNote: [SearchAgenda(agent: self), AddNote(agent: self)]
+        case .createEventOrReminder: [ScheduleItem(agent: self)]
+        case .other, .reformatPreviousReply: []
+        }
+    }
+
     func send(_ input: String) async {
         guard !busy else { return }
         busy = true
@@ -65,12 +122,16 @@ final class AddAgent {
             localized: "Instructions \(localTime) \(weekday)",
             table: "IntelligencePrompts"
         )
-        let tools: [any Tool] = [
-            SearchAgenda(agent: self), ScheduleItem(agent: self), ReadNote(agent: self), AddNote(agent: self)
-        ]
-        let session = Self.session(instructions: instructions, tools: tools)
         do {
-            let prompt = try await compact(history, input: input, instructions: instructions, tools: tools)
+            let kind = try await classify(input, history: history)
+            try Task.checkCancellation()
+            let tools = tools(for: kind)
+            let formatting = kind == .reformatPreviousReply
+            let rules = formatting ? String(localized: "Reformat", table: "IntelligencePrompts") : instructions
+            let session = Self.session(instructions: rules, tools: tools)
+            let prompt = try await compact(
+                formatting ? Array(history.suffix(1)) : history, input: input, instructions: rules, tools: tools
+            )
             try Task.checkCancellation()
             let response = try await session.respond(to: prompt)
             if !attemptedWrite {
@@ -78,7 +139,16 @@ final class AddAgent {
                 messages.append(Message(text: response.content, reply: blocks.isEmpty ? nil : blocks))
             }
         } catch {
-            if !Task.isCancelled && !attemptedWrite { messages.append(Message(text: error.localizedDescription)) }
+            if !Task.isCancelled && !attemptedWrite { showFailure(error) }
+        }
+    }
+
+    func showFailure(_ error: Error) {
+        let cause = (error as? LanguageModelSession.ToolCallError)?.underlyingError ?? error
+        if let intentError = cause as? PlannerIntentError {
+            messages.append(Message(text: String(localized: intentError.localizedStringResource)))
+        } else {
+            messages.append(Message(text: String(localized: "RequestFailed", table: "Intelligence")))
         }
     }
 
@@ -87,7 +157,7 @@ final class AddAgent {
             Instructions(instructions)
             tools
         }
-        .toolCallingMode(.allowed)
+        .toolCallingMode(tools.isEmpty ? .disallowed : .allowed)
         .maximumResponseTokens(512)
         .historyTransform { entries in
             let calls = entries.indices.filter { if case .toolCalls = entries[$0] { true } else { false } }

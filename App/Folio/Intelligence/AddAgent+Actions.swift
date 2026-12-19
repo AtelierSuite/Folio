@@ -3,10 +3,12 @@ import Planner
 
 @available(iOS 27, macOS 27, *)
 extension AddAgent {
+    private enum LookupError: Error { case limitReached }
+
     func search(_ request: SearchAgenda.Arguments) async throws -> String {
         try Task.checkCancellation()
         searches += 1
-        guard searches <= 4 else { throw CancellationError() }
+        guard searches <= 4 else { throw LookupError.limitReached }
         guard let start = parse(request.day + " 00:00"),
               let end = clock.calendar.date(byAdding: .day, value: min(31, max(1, request.days ?? 1)), to: start)
         else { return "Invalid date. Use yyyy-MM-dd." }
@@ -73,7 +75,7 @@ extension AddAgent {
     func readNote(_ request: ReadNote.Arguments) async throws -> String {
         try Task.checkCancellation()
         searches += 1
-        guard searches <= 4 else { throw CancellationError() }
+        guard searches <= 4 else { throw LookupError.limitReached }
         let actions = NoteIntentActions(library: library)
         let note: NoteEntity?
         if let number = request.eventNumber {
@@ -127,7 +129,7 @@ extension AddAgent {
             messages.append(try await action())
             return "Saved. Stop."
         } catch {
-            messages.append(Message(text: error.localizedDescription))
+            if !Task.isCancelled { showFailure(error) }
             throw error
         }
     }
