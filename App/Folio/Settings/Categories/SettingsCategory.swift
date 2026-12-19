@@ -11,6 +11,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     case locations
     case notes
     case notifications
+    case intelligence
     case eventNotifications
     case reminderNotifications
     case recap
@@ -41,6 +42,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .flexTime: String(localized: "Title", table: "FlexTime")
         case .locations: String(localized: "Settings.Header", table: "Locations")
         case .notes: String(localized: "Category.Notes", table: "Settings")
+        case .intelligence: String(localized: "Title", table: "Intelligence")
         case .notifications: String(localized: "Group.NotificationsAndAlarms", table: "Settings")
         case .eventNotifications: String(localized: "Section.Events", table: "NotificationSounds")
         case .reminderNotifications: String(localized: "Section.Reminders", table: "NotificationSounds")
@@ -73,6 +75,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .locations: .settingsLocations
         case .notes: .settingsNotes
         case .notifications: .settingsNotifications
+        case .intelligence: .settingsIntelligence
         case .eventNotifications: .settingsEventNotifications
         case .reminderNotifications: .settingsReminderNotifications
         case .recap: .settingsRecap
@@ -102,6 +105,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
 
     func isAvailable(with capabilities: PlatformCapabilities) -> Bool {
         switch self {
+        case .intelligence: capabilities.supportsIntelligence
         case .wakeUpAlarm: capabilities.supports(.alarms)
         case .countdowns: capabilities.supports(.liveActivityCountdown)
         case .energyLevel, .sleep: capabilities.supports(.sleep)
