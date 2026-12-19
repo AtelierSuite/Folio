@@ -4,17 +4,20 @@ import Planner
 import Synchronization
 
 nonisolated final class SchedulingTestSource: CalendarDataSource {
-    private let events: [CalendarEvent]
+    private let events: Mutex<[CalendarEvent]>
     private let reminders = Mutex<[ReminderItem]>([])
 
     init?() {
         let defaults = UserDefaults.standard
         let count = defaults.integer(forKey: "SchedulingTestCount")
         let timestamp = defaults.double(forKey: "SchedulingTestTime")
-        guard (1...2).contains(count), timestamp > 0 else { return nil }
+        guard (0...2).contains(count), timestamp > 0, defaults.object(forKey: "SchedulingTestCount") != nil
+        else { return nil }
         let now = Date(timeIntervalSince1970: timestamp)
-        events = ["Design Review", "Team Sync"].prefix(count).enumerated().map { index, title in
-            let start = now.addingTimeInterval(TimeInterval(index * 300 - 600))
+        let titles = ["Design Review", "Team Sync"].prefix(count) + ["Lunch with Aiko", "Budget Check"]
+        events = Mutex(titles.enumerated().map { index, title in
+            let offset = index < count ? index * 300 - 600 : (index - count + 1) * 5400
+            let start = now.addingTimeInterval(TimeInterval(offset))
             let reference = CalendarItemReference(
                 externalIdentifier: nil, localIdentifier: title, calendarIdentifier: "events",
                 title: title, startDate: start
@@ -23,7 +26,7 @@ nonisolated final class SchedulingTestSource: CalendarDataSource {
                 reference: reference, calendarIdentifier: "events", title: title,
                 startDate: start, endDate: start.addingTimeInterval(1800)
             )
-        }
+        })
     }
 
     func authorizationStatus(for kind: CalendarItemKind) -> CalendarAuthorizationStatus { .fullAccess }
@@ -41,7 +44,7 @@ nonisolated final class SchedulingTestSource: CalendarDataSource {
     }
 
     @concurrent func events(in interval: DateInterval) async -> [CalendarEvent] {
-        events.filter { $0.overlaps(interval) }
+        events.withLock { $0.filter { $0.overlaps(interval) } }
     }
 
     @concurrent func createReminder(_ draft: ReminderDraft) async throws -> String {
@@ -77,7 +80,16 @@ nonisolated final class SchedulingTestSource: CalendarDataSource {
         throw CalendarDataSourceError.itemNotFound
     }
     @concurrent func createEvent(_ draft: EventDraft) async throws -> CalendarItemReference {
-        throw CalendarDataSourceError.readOnly
+        let reference = CalendarItemReference(
+            externalIdentifier: nil, localIdentifier: UUID().uuidString, calendarIdentifier: "events",
+            title: draft.title, startDate: draft.startDate
+        )
+        let event = CalendarEvent(
+            reference: reference, calendarIdentifier: "events", title: draft.title,
+            startDate: draft.startDate, endDate: draft.endDate
+        )
+        events.withLock { $0.append(event) }
+        return reference
     }
     @concurrent func updateEvent(
         _ reference: CalendarItemReference, with draft: EventDraft, span: EventEditSpan

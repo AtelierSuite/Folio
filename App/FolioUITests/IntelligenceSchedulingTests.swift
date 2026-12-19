@@ -30,6 +30,50 @@ final class IntelligenceSchedulingTests: XCTestCase {
     }
 
     @MainActor
+    func testAcceptsAnOrdinalAnswer() throws {
+        let app = try launch(currentEvents: 2)
+        send("Remind me to buy milk when my current meeting is over", in: app)
+        let question = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Team Sync'")).firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 120))
+        send("the second one", in: app)
+        assertReminder(titled: "ilk", minutesFromLaunch: 25, in: app)
+    }
+
+    @MainActor
+    func testCountsBackFromTheEndOfTheCurrentEvent() throws {
+        let app = try launch(currentEvents: 1)
+        send("この会議が終わる5分前に、資料を送るようリマインドして", in: app)
+        assertReminder(titled: "資料", minutesFromLaunch: 15, in: app)
+    }
+
+    @MainActor
+    func testCountsBackFromANamedEvent() throws {
+        let app = try launch(currentEvents: 1)
+        send("Remind me to call Sam 10 minutes before Design Review ends", in: app)
+        assertReminder(titled: "Sam", minutesFromLaunch: 10, in: app)
+    }
+
+    @MainActor
+    func testAsksForATimeWhenNoEventIsHappening() throws {
+        let app = try launch(currentEvents: 0)
+        send("今のイベントが終わったあと、コンビニに寄るようリマインドしてくれ", in: app)
+        let question = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS 'No event is happening right now'")
+        ).firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 120))
+        XCTAssertFalse(app.buttons["Intelligence.OpenReminder"].exists)
+    }
+
+    @MainActor
+    func testKeepsAStatedTime() throws {
+        let app = try launch(currentEvents: 1)
+        send("Remind me to call mum tomorrow at 9:13am", in: app)
+        let card = app.buttons["Intelligence.OpenReminder"]
+        XCTAssertTrue(card.waitForExistence(timeout: 120))
+        XCTAssertTrue(card.label.contains("9:13"), card.label)
+    }
+
+    @MainActor
     private func launch(currentEvents: Int) throws -> XCUIApplication {
         guard #available(iOS 27, *), SystemLanguageModel.default.isAvailable else {
             throw XCTSkip("Apple Intelligence is unavailable")
