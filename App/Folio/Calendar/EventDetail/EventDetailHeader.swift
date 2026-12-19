@@ -38,25 +38,9 @@ struct EventDetailHeader: View {
         }
     }
 
-    @ViewBuilder private var schedule: some View {
-        let lines = dateLines
-        if calendar.isDate(event.startDate, inSameDayAs: event.endDate), let time = lines.last {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    Text(event.startDate, format: .dateTime.weekday().month().day().year())
-                    Circle().frame(width: 3, height: 3).accessibilityHidden(true)
-                    Text(time)
-                }
-                stackedDate(lines)
-            }
-        } else {
-            stackedDate(lines)
-        }
-    }
-
-    private func stackedDate(_ lines: [String]) -> some View {
+    private var schedule: some View {
         VStack(alignment: .leading, spacing: 3) {
-            ForEach(lines, id: \.self) { line in
+            ForEach(dateLines, id: \.self) { line in
                 Text(line)
             }
         }
