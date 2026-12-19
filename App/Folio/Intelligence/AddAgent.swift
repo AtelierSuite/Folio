@@ -74,11 +74,14 @@ final class AddAgent {
         let table = text.contains(/表にして|表にまとめ|表形式に|整理成表格|改成表格|转成表格|轉成表格|표로/)
             || text.contains(/\b(as a table|into a table|en tableau|als tabelle|in tabella|als tabel|thành bảng)\b/)
         let dated = text.contains(/明日|今日|昨日|明天|今天|昨天|本周|下周|今週|来週|내일|오늘/)
-            || text.contains(/\b(today|tomorrow|demain|heute|morgen|oggi|domani|vandaag|mai)\b/)
+            || text.contains(/\b(today|tomorrow)(['’]s)?\b/)
+            || text.contains(/\b(demain|heute|morgen|oggi|domani|vandaag|mai)\b/)
         let listing = text.contains(/予定.*(教えて|一覧|リスト|見せて)|列出|有哪些安排|有什么安排|有什麼安排|일정.*보여/)
             || text.contains(/\b(list|show|affiche|zeige|mostra|toon|liệt kê)\b/)
         if hasReply, table, !dated { return .reformatPreviousReply }
-        if listing, dated { return .searchSchedule }
+        let query = text.contains(/^\s*(please |(can|could|would) you (please )?)?(list|show|what['’]s|what|when)\b/)
+        let schedule = text.contains(/\b(events?|calendar|schedule|agenda|plans?|reminders?|appointments?)\b/)
+        if (listing && dated) || (query && (schedule || dated)) { return .searchSchedule }
         return nil
     }
 
