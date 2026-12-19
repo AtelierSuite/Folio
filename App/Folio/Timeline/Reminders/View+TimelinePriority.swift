@@ -53,7 +53,6 @@ private struct TimelinePrioritySymbol: ViewModifier {
                 ReminderPriorityIcon(priority: priority, foreground: .primary)
                     .font(titleFont)
                     .imageScale(.small)
-                    .padding(.trailing, 3)
             }
         }
         .onGeometryChange(for: Bool.self) { geometry in
