@@ -4,14 +4,23 @@ import SwiftUI
 struct EventDetailHeader: View {
     let event: CalendarEvent
     let recurrence: EventRecurrence?
+    let eventCalendar: PlannerCalendar?
     var calendar: Calendar = .current
 
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 6) {
-                Text(event.title.isEmpty ? String(localized: "Detail.Untitled", table: "EventEditor") : event.title)
-                    .font(.title2.bold())
-                    .textSelection(.enabled)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        title
+                        Spacer(minLength: 0)
+                        calendarLabel
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        title
+                        calendarLabel
+                    }
+                }
                 ForEach(dateLines, id: \.self) { line in
                     Text(line)
                         .foregroundStyle(.secondary)
@@ -24,6 +33,29 @@ struct EventDetailHeader: View {
                 }
             }
             .padding(.vertical, 4)
+        }
+    }
+
+    private var title: some View {
+        Text(event.title.isEmpty ? String(localized: "Detail.Untitled", table: "EventEditor") : event.title)
+            .font(.title2.bold())
+            .textSelection(.enabled)
+    }
+
+    @ViewBuilder
+    private var calendarLabel: some View {
+        if let eventCalendar {
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(event.color.color)
+                    .frame(width: 10, height: 10)
+                Text(eventCalendar.title)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(localized: "Field.Calendar", table: "EventEditor"))
+            .accessibilityValue(eventCalendar.title)
         }
     }
 

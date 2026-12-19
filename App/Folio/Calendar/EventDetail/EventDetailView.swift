@@ -34,7 +34,7 @@ struct EventDetailView: View {
     var body: some View {
         NavigationStack {
             Form {
-                EventDetailHeader(event: event, recurrence: draft?.recurrence)
+                EventDetailHeader(event: event, recurrence: draft?.recurrence, eventCalendar: eventCalendar)
                 #if os(iOS)
                 if let contactIdentifier = event.birthdayContactIdentifier {
                     BirthdayContactSection(event: event, contactIdentifier: contactIdentifier)
@@ -50,7 +50,7 @@ struct EventDetailView: View {
                     EventDetailLocationSection(location: location)
                 }
                 EventDetailPollSection(event: event)
-                EventDetailInfoSection(event: event, draft: draft, calendar: eventCalendar)
+                EventDetailInfoSection(event: event, draft: draft)
                 if !associatedReminders.isEmpty {
                     AssociatedRemindersSection(eventStart: event.startDate, reminders: associatedReminders) {
                         openedReminder = $0
