@@ -126,10 +126,13 @@ final class AddAgent {
         let now = Date.now
         let localTime = clock.string(from: now)
         let weekday = now.formatted(.dateTime.weekday(.wide))
-        let instructions = String(
+        var instructions = String(
             localized: "Instructions \(localTime) \(weekday)",
             table: "IntelligencePrompts"
         )
+        if let day = WeekdayMention.resolve(in: input, now: now, calendar: clock.calendar, locale: .current) {
+            instructions += "\n\(day.name) = \(clock.string(from: day.date).prefix(10))"
+        }
         do {
             let kind = try await classify(input, history: history)
             try Task.checkCancellation()
