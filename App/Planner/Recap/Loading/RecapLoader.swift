@@ -22,13 +22,27 @@ public struct RecapLoader: Sendable {
     }
 
     public func day(_ date: Date) async -> RecapDay {
+        await load(date, includingTomorrow: false).recap
+    }
+
+    public func summary(_ date: Date) async -> RecapSummary {
+        await load(date, includingTomorrow: true)
+    }
+
+    private func load(_ date: Date, includingTomorrow: Bool) async -> RecapSummary {
         let start = calendar.startOfDay(for: date)
         guard let day = calendar.dateInterval(of: .day, for: start) else {
-            return RecapDay(day: DateInterval(start: start, duration: 86_400))
+            let empty = RecapDay(day: DateInterval(start: start, duration: 86_400))
+            return RecapSummary(recap: empty, tomorrow: [], timedReminders: [])
+        }
+        let tomorrow = includingTomorrow ? calendar.dateInterval(of: .day, for: day.end) : nil
+        let interval = DateInterval(start: start, end: tomorrow?.end ?? day.end)
+        if Task.isCancelled {
+            return RecapSummary(recap: RecapDay(day: day), tomorrow: [], timedReminders: [])
         }
         let focus = focusFilterStorage.activeFilter
         let hiddenLists = visibilityStorage.hiddenCalendarIdentifiers
-        async let fetchedEvents = events.visibleEvents(in: day)
+        async let fetchedEvents = events.visibleEvents(in: interval)
         async let incomplete = source.incompleteReminders()
         async let completed = source.completedReminders(in: day)
         let shownEvents = EventDuplicateDetector(calendar: calendar)
@@ -38,12 +52,21 @@ public struct RecapLoader: Sendable {
             !hiddenLists.contains($0.listIdentifier) && focus.showsReminder(inList: $0.listIdentifier)
         }
         let open = await incomplete.filter(isShown)
-        return RecapDay(
+        let recap = RecapDay(
             day: day,
             events: shownEvents.filter { $0.overlaps(day) }.sorted(by: Self.isOrderedBefore),
             openReminders: open.filter { $0.isDue(before: day.end) }.sorted(by: Self.isDueBefore),
             completedReminders: await completed.filter { isShown($0) && $0.isCompleted }
                 .sorted { ($0.completionDate ?? .distantPast) < ($1.completionDate ?? .distantPast) }
+        )
+        let nextEvents = tomorrow.map { interval in
+            shownEvents.filter { $0.overlaps(interval) && $0.userStatus != .declined }
+                .sorted(by: Self.isOrderedBefore)
+        } ?? []
+        return RecapSummary(
+            recap: recap,
+            tomorrow: nextEvents,
+            timedReminders: open.filter(\.hasDueTime).compactMap(\.dueDate)
         )
     }
 
