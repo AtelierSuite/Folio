@@ -55,7 +55,11 @@ final class AddAgent {
     }()
 
     init(store: CalendarStore, library: NotesLibrary, alarms: StandaloneAlarmCenter) {
+        #if DEBUG && targetEnvironment(simulator)
+        self.store = SchedulingTestSource().map { CalendarStore(source: $0) } ?? store
+        #else
         self.store = store
+        #endif
         self.library = library
         self.alarms = alarms
     }

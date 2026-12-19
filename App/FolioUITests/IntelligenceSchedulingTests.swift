@@ -1,3 +1,4 @@
+#if DEBUG && targetEnvironment(simulator)
 import FoundationModels
 import XCTest
 
@@ -34,11 +35,12 @@ final class IntelligenceSchedulingTests: XCTestCase {
             throw XCTSkip("Apple Intelligence is unavailable")
         }
         let app = XCUIApplication()
+        launched = Date(timeIntervalSince1970: floor(Date.now.timeIntervalSince1970 / 60) * 60)
         app.launchArguments += [
-            "-FolioSkipOnboarding", "-Intelligence.Add", "YES", "-SeedCurrentTestEvents", "\(currentEvents)",
+            "-FolioSkipOnboarding", "-Intelligence.Add", "YES", "-SchedulingTestCount", "\(currentEvents)",
+            "-SchedulingTestTime", "\(launched.timeIntervalSince1970)",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
         ]
-        launched = .now
         app.launch()
         let add = app.buttons["Intelligence.Add"]
         XCTAssertTrue(add.waitForExistence(timeout: 10))
@@ -61,13 +63,11 @@ final class IntelligenceSchedulingTests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 120))
         XCTAssertEqual(app.buttons.matching(identifier: "Intelligence.OpenReminder").count, 1)
         XCTAssertTrue(card.label.contains(title), card.label)
-        let sinceFiveMinuteMark = launched.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 300)
-        let end = launched.addingTimeInterval(minutesFromLaunch * 60 - sinceFiveMinuteMark)
-        let times = [0, 300].map { offset in
-            end.addingTimeInterval(offset).formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
-        }
-        XCTAssertTrue(times.contains { card.label.contains($0) }, card.label)
+        let end = launched.addingTimeInterval(minutesFromLaunch * 60)
+        let time = end.formatted(.dateTime.hour().minute().locale(Locale(identifier: "en_US")))
+        XCTAssertTrue(card.label.contains(time), "Expected \(time) in \(card.label)")
     }
 
     private var launched = Date.now
 }
+#endif
