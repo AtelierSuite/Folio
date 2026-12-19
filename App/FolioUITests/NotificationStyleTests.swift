@@ -30,6 +30,7 @@ final class NotificationStyleTests: XCTestCase {
         let isDenied = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Folio isn’t allowed"))
             .firstMatch.waitForExistence(timeout: 5)
         app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         app.openSettingsCategory("advanced")
         let alarmCount = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@", "Alarms Scheduled")).firstMatch

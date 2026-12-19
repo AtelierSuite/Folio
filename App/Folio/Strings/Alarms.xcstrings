@@ -72,61 +72,61 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Default Snooze Time"
+            "value": "Default Duration"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "デフォルトのスヌーズの間隔"
+            "value": "デフォルトの間隔"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "默认稍后提醒时长"
+            "value": "默认时长"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "預設稍後提醒時長"
+            "value": "預設時長"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "기본 다시 알림 간격"
+            "value": "기본 간격"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Durée de répétition par défaut"
+            "value": "Durée par défaut"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Standard-Schlummerdauer"
+            "value": "Standarddauer"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Durata posticipo predefinita"
+            "value": "Durata predefinita"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Standaardsluimertijd"
+            "value": "Standaardduur"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thời gian báo lại mặc định"
+            "value": "Thời lượng mặc định"
           }
         }
       }
@@ -257,6 +257,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thời gian báo lại"
+          }
+        }
+      }
+    },
+    "Snooze.Section": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarm Snooze"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームのスヌーズ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "闹钟稍后提醒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鬧鐘稍後提醒"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알람 다시 울리기"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Répétition des alarmes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlummern für Wecker"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posticipo sveglie"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wekkers sluimeren"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Báo lại báo thức"
           }
         }
       }
