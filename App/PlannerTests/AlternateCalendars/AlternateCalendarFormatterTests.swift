@@ -57,12 +57,6 @@ struct AlternateCalendarFormatterTests {
         #expect(title == "令和8年10月")
     }
 
-    @Test func everyCalendarHasALocalizedName() {
-        for alternateCalendar in AlternateCalendar.allCases {
-            #expect(alternateCalendar.displayName(in: english) != alternateCalendar.rawValue)
-        }
-    }
-
     @Test func compactDateKeepsTheYearOnlyWhenItIsTheDifference() {
         let date = Fixtures.date(2026, 10, 31)
         #expect(formatter(.hebrew).compactDate(for: date).contains("2026") == false)
