@@ -6,13 +6,23 @@ struct TimelineEntryTitleView: View {
     @Environment(NotesLibrary.self) private var library
     let entry: TimelineEntry
     var compressesText = false
+    var iconRow = false
 
     var body: some View {
         let linked = entry.eventReference.map { library.linkedNotes.hasNote(linkedTo: $0) } ?? false
         if entry.associatedReminderCount > 0 || linked {
-            ViewThatFits(in: .horizontal) {
-                title(linked: linked, compact: false)
-                title(linked: linked, compact: true)
+            if iconRow {
+                VStack(alignment: .leading, spacing: 1) {
+                    title(linked: linked, compact: true)
+                    HStack(spacing: 3) {
+                        icons(linked: linked, compact: true)
+                    }
+                }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    title(linked: linked, compact: false)
+                    title(linked: linked, compact: true)
+                }
             }
         } else {
             title(linked: false, compact: false)
@@ -33,17 +43,24 @@ struct TimelineEntryTitleView: View {
             }
             Text(entry.title)
                 .horizontalTextFit(isEnabled: compressesText && compact)
-            if entry.associatedReminderCount > 0 {
-                icon(Image(systemName: "checklist"), compact: compact)
-                    .accessibilityLabel(String(localized: "Title", table: "AssociatedReminders"))
-                    .accessibilityValue(entry.associatedReminderCount.formatted())
-            }
-            if linked {
-                icon(Image("steno"), compact: compact)
-                    .scaleEffect(1.12)
-                    .accessibilityLabel(String(localized: "Event.OpenNote", table: "LinkedNotes"))
+            if !iconRow {
+                icons(linked: linked, compact: compact)
             }
             DuplicateCountBadge(count: entry.duplicateCount)
+        }
+    }
+
+    @ViewBuilder
+    private func icons(linked: Bool, compact: Bool) -> some View {
+        if entry.associatedReminderCount > 0 {
+            icon(Image(systemName: "checklist"), compact: compact)
+                .accessibilityLabel(String(localized: "Title", table: "AssociatedReminders"))
+                .accessibilityValue(entry.associatedReminderCount.formatted())
+        }
+        if linked {
+            icon(Image("steno"), compact: compact)
+                .scaleEffect(1.12)
+                .accessibilityLabel(String(localized: "Event.OpenNote", table: "LinkedNotes"))
         }
     }
 

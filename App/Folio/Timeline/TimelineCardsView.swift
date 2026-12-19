@@ -52,7 +52,8 @@ struct TimelineCardsView: View {
                             presentation: presentation,
                             textMetrics: resolver.metrics,
                             compressesText: compressesText,
-                            trailingInset: showsJoinButton ? joinButtonWidth : 0
+                            trailingInset: showsJoinButton ? joinButtonWidth : 0,
+                            prefersIconRow: size.width < 100
                         )
                         .timelineEntrySelection(placement.entry, onSelect: onSelectEntry)
                         .timelineJoinButton(

@@ -9,6 +9,7 @@ struct TimelineEventCardView: View {
     let textMetrics: TimelineCardTextMetrics
     let compressesText: Bool
     var trailingInset: CGFloat = 0
+    var prefersIconRow = false
 
     private var entry: TimelineEntry {
         placement.entry
@@ -29,7 +30,8 @@ struct TimelineEventCardView: View {
                     timeDescription: formattedTime,
                     presentation: presentation,
                     textMetrics: textMetrics,
-                    compressesText: compressesText
+                    compressesText: compressesText,
+                    prefersIconRow: prefersIconRow
                 )
                 .timelinePriority(entry.reminderPriority)
                 .padding(.leading, 6)
