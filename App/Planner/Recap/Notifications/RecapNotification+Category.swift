@@ -7,6 +7,12 @@ extension RecapNotification {
             identifier: categoryIdentifier,
             actions: [
                 UNNotificationAction(
+                    identifier: openActionIdentifier,
+                    title: String(localized: "Notification.Open", table: "Recap", bundle: #bundle),
+                    options: .foreground,
+                    icon: UNNotificationActionIcon(systemImageName: "calendar")
+                ),
+                UNNotificationAction(
                     identifier: laterActionIdentifier,
                     title: String(localized: "Notification.Later", table: "Recap", bundle: #bundle),
                     options: [],

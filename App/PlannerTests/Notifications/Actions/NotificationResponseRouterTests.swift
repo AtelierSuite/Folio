@@ -148,6 +148,8 @@ struct NotificationResponseRouterTests {
 
         #expect(router.outcome(actionIdentifier: UNNotificationDefaultActionIdentifier, userInfo: userInfo)
             == .open(.item(.recap(day), meetingURL: nil)))
+        #expect(router.outcome(actionIdentifier: RecapNotification.openActionIdentifier, userInfo: userInfo)
+            == .open(.item(.recap(day), meetingURL: nil)))
         #expect(router.outcome(actionIdentifier: RecapNotification.laterActionIdentifier, userInfo: userInfo)
             == .remindRecapLater(dayKey: "2026-10-29"))
         #expect(router.outcome(actionIdentifier: UNNotificationDismissActionIdentifier, userInfo: userInfo) == nil)

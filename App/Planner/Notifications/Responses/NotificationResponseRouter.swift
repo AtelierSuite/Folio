@@ -29,7 +29,7 @@ public struct NotificationResponseRouter: Sendable {
 
     private func recapOutcome(actionIdentifier: String, dayKey: String) -> NotificationResponseOutcome? {
         switch actionIdentifier {
-        case UNNotificationDefaultActionIdentifier:
+        case UNNotificationDefaultActionIdentifier, RecapNotification.openActionIdentifier:
             DailyNoteNaming.date(forDayKey: dayKey).map { .open(.item(.recap($0), meetingURL: nil)) }
         case RecapNotification.laterActionIdentifier:
             .remindRecapLater(dayKey: dayKey)
