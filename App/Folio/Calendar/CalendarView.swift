@@ -25,6 +25,7 @@ struct CalendarView: View {
                 .overlay {
                     if showsIntelligence, #available(iOS 27, macOS 27, *) {
                         IntelligenceThread(itemRequest: $itemRequest)
+                            .transition(.identity)
                     }
                 }
                 .navigationTitle(navigation.selectedDate.formatted(.dateTime.year().month(.wide)))

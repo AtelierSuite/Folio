@@ -2,6 +2,7 @@ import SwiftUI
 import Planner
 
 struct CalendarToolbar: ToolbarContent {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var showsIntelligence: Bool
     @AppStorage("Intelligence.Add") private var usesIntelligence = false
     @Binding var mode: CalendarViewMode
@@ -24,7 +25,7 @@ struct CalendarToolbar: ToolbarContent {
     var body: some ToolbarContent {
         if showsIntelligence {
             ToolbarItem(placement: .primaryAction) {
-                Button(role: .close) { showsIntelligence = false }
+                Button(role: .close) { setIntelligenceVisible(false) }
                     .accessibilityIdentifier("Intelligence.Close")
             }
         } else {
@@ -34,6 +35,12 @@ struct CalendarToolbar: ToolbarContent {
                 regularActions
             }
             navigationActions
+        }
+    }
+
+    private func setIntelligenceVisible(_ visible: Bool) {
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) {
+            showsIntelligence = visible
         }
     }
 
@@ -63,7 +70,7 @@ struct CalendarToolbar: ToolbarContent {
         if usesIntelligence && capabilities.canUseIntelligence {
             Button(String(localized: "Toolbar.Add", table: "Calendar"), systemImage: "plus") {
                 isShowingInbox = false
-                showsIntelligence = true
+                setIntelligenceVisible(true)
             }
             .accessibilityIdentifier("Intelligence.Add")
             .contextMenu { CalendarAddMenu(composer: $composer) }
