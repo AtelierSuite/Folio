@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ReminderDetailForm: View {
     @Environment(CalendarStore.self) private var store
+    @ScaledMetric(relativeTo: .title) private var halfTitleCapHeight: CGFloat = 10
     let reminder: ReminderItem
     let draft: ReminderDraft
     let earlyAlerts: [ReminderEarlyAlert]
@@ -72,6 +73,9 @@ struct ReminderDetailForm: View {
                 .buttonStyle(.plain)
                 .padding(.horizontal, -10)
                 .padding(.vertical, -6)
+                .alignmentGuide(.firstTextBaseline) { dimensions in
+                    dimensions[VerticalAlignment.center] + halfTitleCapHeight
+                }
                 .disabled(reminder.isReadOnly)
                 .accessibilityLabel(String(
                     localized: reminder.isCompleted ? "Reminder.MarkIncomplete" : "Reminder.MarkCompleted",
