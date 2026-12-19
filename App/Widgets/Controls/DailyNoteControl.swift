@@ -7,7 +7,7 @@ struct DailyNoteControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "DailyNoteControl") {
             ControlWidgetButton(action: OpenDailyNoteIntent()) {
-                Label(String(localized: "Control.DailyNote", table: "IntentControls"), systemImage: "note.text")
+                Label(String(localized: "Control.DailyNote", table: "IntentControls"), image: "steno")
             }
         }
         .displayName(LocalizedStringResource("Control.DailyNote", table: "IntentControls"))

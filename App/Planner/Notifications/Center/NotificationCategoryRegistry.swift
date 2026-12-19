@@ -45,7 +45,7 @@ public enum NotificationCategoryRegistry {
             identifier: action.identifier,
             title: action.title(joining: provider, snoozing: durations),
             options: action.opensApp ? [.foreground] : [],
-            icon: UNNotificationActionIcon(systemImageName: action.systemImage(joining: provider))
+            icon: action.icon(joining: provider)
         )
     }
 }

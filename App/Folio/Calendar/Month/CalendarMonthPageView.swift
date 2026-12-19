@@ -78,8 +78,7 @@ struct CalendarMonthPageView: View {
     ) async -> PageContent {
         let eventsByEntryIdentifier = Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let remindersByEntryIdentifier = Dictionary(timelineEntriesFor: reminders)
-        let entries = EventDuplicateDetector(calendar: grid.calendar).groups(in: events).map(TimelineEntry.init(group:))
-            + reminders.compactMap { TimelineEntry(reminder: $0, calendar: grid.calendar) }
+        let entries = AssociatedReminders.entries(events: events, reminders: reminders, calendar: grid.calendar)
         let buckets = MonthDayBuckets(grid: grid, entries: entries)
         return PageContent(
             eventsByEntryIdentifier: eventsByEntryIdentifier,

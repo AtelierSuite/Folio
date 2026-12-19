@@ -4,6 +4,7 @@ import SwiftUI
 struct AgendaReminderRow: View {
     @Environment(UndoCoordinator.self) private var undoCoordinator
     let reminder: ReminderItem
+    var eventStart: Date?
     var showsDueDay = false
     let onOpen: () -> Void
     @State private var pendingCompletion: Bool?
@@ -26,7 +27,7 @@ struct AgendaReminderRow: View {
                 table: "Agenda"
             ))
             Button(action: onOpen) {
-                HStack {
+                HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(reminder.title)
                             .strikethrough(isCompleted)
@@ -40,6 +41,8 @@ struct AgendaReminderRow: View {
                         }
                     }
                     Spacer(minLength: 0)
+                    ReminderPriorityIcon(priority: ReminderPriority(eventKitPriority: reminder.priority))
+                        .font(.subheadline)
                     if reminder.isReadOnly {
                         Image(systemName: "lock.fill")
                             .font(.caption)
@@ -69,7 +72,13 @@ struct AgendaReminderRow: View {
     }
 
     private var dueDateFormat: Date.FormatStyle? {
-        switch (showsDueDay, reminder.hasDueTime) {
+        if let eventStart, let due = reminder.dueDate {
+            if Calendar.current.isDate(eventStart, equalTo: due, toGranularity: .minute) { return nil }
+            if !Calendar.current.isDate(eventStart, inSameDayAs: due) {
+                return .dateTime.weekday().month().day().hour().minute()
+            }
+        }
+        return switch (showsDueDay, reminder.hasDueTime) {
         case (true, true): .dateTime.weekday().month().day().hour().minute()
         case (true, false): .dateTime.weekday().month().day()
         case (false, true): .dateTime.hour().minute()

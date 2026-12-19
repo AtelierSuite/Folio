@@ -25,7 +25,14 @@ public struct CalendarItemReference: Sendable, Hashable, Codable {
     }
 
     public var storageKey: String {
-        let identity = externalIdentifier ?? "\(Self.localIdentityPrefix)\(localIdentifier)"
+        storageKey(identity: externalIdentifier ?? "\(Self.localIdentityPrefix)\(localIdentifier)")
+    }
+
+    var localStorageKey: String {
+        storageKey(identity: "\(Self.localIdentityPrefix)\(localIdentifier)")
+    }
+
+    private func storageKey(identity: String) -> String {
         guard let occurrenceDate else { return identity }
         return "\(identity)@\(Int(occurrenceDate.timeIntervalSince1970.rounded()))"
     }

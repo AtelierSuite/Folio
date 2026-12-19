@@ -2,12 +2,14 @@ import Planner
 import SwiftUI
 
 struct TimelineEventCardView: View {
+    @Environment(NotesLibrary.self) private var library
     let placement: TimelineTimedPlacement
     let timeZone: TimeZone
     let presentation: TimelineCardPresentation
     let textMetrics: TimelineCardTextMetrics
     let compressesText: Bool
     var trailingInset: CGFloat = 0
+    var prefersIconRow = false
 
     private var entry: TimelineEntry {
         placement.entry
@@ -21,19 +23,23 @@ struct TimelineEventCardView: View {
         Group {
             if presentation.detail == .bar {
                 shape.fill(color.opacity(0.85))
+                    .timelinePriorityTint(entry.reminderPriority, overBar: true)
             } else {
                 TimelineEventCardText(
                     entry: entry,
                     timeDescription: formattedTime,
                     presentation: presentation,
                     textMetrics: textMetrics,
-                    compressesText: compressesText
+                    compressesText: compressesText,
+                    prefersIconRow: prefersIconRow
                 )
+                .timelinePriority(entry.reminderPriority, titleFont: .system(size: textMetrics.titlePointSize))
                 .padding(.leading, 6)
                 .padding(.trailing, 3 + trailingInset)
                 .padding(.vertical, presentation.showsPadding ? textMetrics.verticalPadding / 2 : 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .foregroundStyle(color)
+                .timelinePriorityTint(entry.reminderPriority)
                 .background {
                     if entry.isTentativeHold {
                         DiagonalHatchBackground(color: color)
@@ -58,8 +64,21 @@ struct TimelineEventCardView: View {
 
     private var accessibilityTitle: String {
         guard entry.kind == .reminder else {
-            guard entry.hasDuplicates else { return entry.title }
-            return "\(entry.title), \(DuplicateCountBadge.accessibilityDescription(count: entry.duplicateCount))"
+            var parts = [entry.title]
+            if entry.hasDuplicates {
+                parts.append(DuplicateCountBadge.accessibilityDescription(count: entry.duplicateCount))
+            }
+            if entry.associatedReminderCount > 0 {
+                parts.append(String(localized: "Title", table: "AssociatedReminders"))
+                parts.append(entry.associatedReminderCount.formatted())
+            }
+            if let priority = entry.priorityDescription {
+                parts.append(priority)
+            }
+            if let reference = entry.eventReference, library.linkedNotes.hasNote(linkedTo: reference) {
+                parts.append(String(localized: "Event.OpenNote", table: "LinkedNotes"))
+            }
+            return parts.joined(separator: ", ")
         }
         return "\(String(localized: "Accessibility.Reminder", table: "Timeline")), \(entry.title)"
     }

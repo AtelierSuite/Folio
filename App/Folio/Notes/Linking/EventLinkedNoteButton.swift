@@ -7,23 +7,51 @@ struct EventLinkedNoteButton: View {
     @Environment(AppRouter.self) private var router
     let event: CalendarEvent
     var onOpen: () -> Void = {}
+    @State private var preview = ""
     @State private var isWorking = false
     @State private var errorMessage: String?
 
     var body: some View {
-        let isLinked = library.linkedNote(for: event) != nil
+        let note = library.linkedNote(for: event)
         Button {
             Task { await open() }
         } label: {
-            Label(
-                isLinked
-                    ? String(localized: "Event.OpenNote", table: "LinkedNotes")
-                    : String(localized: "Event.CreateNote", table: "LinkedNotes"),
-                systemImage: isLinked ? "note.text" : "square.and.pencil"
-            )
+            if let note {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(note.title)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        if !preview.isEmpty {
+                            Text(preview)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(5)
+                        }
+                    }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.bold())
+                        .foregroundStyle(.tertiary)
+                }
+                .padding(.vertical, 4)
+                .contentShape(.rect)
+            } else {
+                Text(String(localized: "Event.CreateNote", table: "LinkedNotes"))
+                    .foregroundStyle(.tint)
+            }
+        }
+        .buttonStyle(.plain)
+        .task(id: note?.file) {
+            preview = ""
+            guard let note else { return }
+            let text = await library.preview(of: note.url)
+            guard !Task.isCancelled else { return }
+            preview = text.trimmingCharacters(in: .whitespacesAndNewlines)
         }
         .disabled(library.store == nil || isWorking)
-        .accessibilityIdentifier(isLinked ? "LinkedNote.Open" : "LinkedNote.Create")
+        .accessibilityIdentifier(note != nil ? "LinkedNote.Open" : "LinkedNote.Create")
         .notesErrorAlert(message: $errorMessage)
     }
 

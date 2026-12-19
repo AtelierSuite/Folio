@@ -7,13 +7,14 @@ struct SearchKindFilterMenu: View {
     var body: some View {
         SearchFilterChip(
             title: filters.kind?.title ?? String(localized: "Kind.All", table: "Search"),
-            systemImage: filters.kind?.systemImage ?? "square.stack",
+            icon: filters.kind?.icon ?? Image(systemName: "square.stack"),
             isActive: filters.kind != nil
         ) {
             Picker(String(localized: "Filter.Kind", table: "Search"), selection: $filters.kind) {
                 Text(String(localized: "Kind.All", table: "Search")).tag(SearchItemKind?.none)
                 ForEach(SearchItemKind.allCases, id: \.self) { kind in
-                    Label(kind.title, systemImage: kind.systemImage).tag(Optional(kind))
+                    Label { Text(kind.title) } icon: { kind.icon }
+                        .tag(Optional(kind))
                 }
             }
             .pickerStyle(.inline)

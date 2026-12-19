@@ -8,7 +8,7 @@ struct SearchDateFilterMenu: View {
     var body: some View {
         SearchFilterChip(
             title: dateFilter?.title ?? String(localized: "Date.Any", table: "Search"),
-            systemImage: "calendar.badge.clock",
+            icon: Image(systemName: "calendar.badge.clock"),
             isActive: dateFilter != nil
         ) {
             Picker(String(localized: "Filter.Date", table: "Search"), selection: $dateFilter) {

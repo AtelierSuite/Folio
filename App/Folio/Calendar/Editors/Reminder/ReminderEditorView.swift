@@ -6,12 +6,13 @@ struct ReminderEditorView: View {
     @Environment(UndoCoordinator.self) private var undoCoordinator
     @Environment(NotificationScheduler.self) private var notificationScheduler
     @Environment(\.dismiss) private var dismiss
-    let mode: ReminderEditorMode
+    @State private var mode: ReminderEditorMode
     @State private var draft: ReminderDraft
     @State private var originalDraft: ReminderDraft
     @State private var urlText: String
     @State private var styleDraft: NotificationStyleDraft
     @State private var earlyAlertDraft: ReminderEarlyAlertDraft
+    @State private var isEditing = false
     @State private var isWorking = false
     @State private var failure: ReminderEditorFailure?
     @State private var isConfirmingConversion = false
@@ -25,7 +26,7 @@ struct ReminderEditorView: View {
     }
 
     private init(mode: ReminderEditorMode) {
-        self.mode = mode
+        _mode = State(initialValue: mode)
         let draft = mode.initialDraft
         _draft = State(initialValue: draft)
         _originalDraft = State(initialValue: draft)
@@ -34,10 +35,18 @@ struct ReminderEditorView: View {
         _earlyAlertDraft = State(initialValue: ReminderEarlyAlertDraft(reference: mode.reminder?.reference))
     }
 
+    private var showsDetails: Bool {
+        mode.reminder != nil && !isEditing
+    }
+
+    private var title: String {
+        showsDetails ? String(localized: "Title.Details", table: "ReminderEditor") : mode.title
+    }
+
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle(mode.title)
+                .navigationTitle(title)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
@@ -69,7 +78,20 @@ struct ReminderEditorView: View {
 
     @ViewBuilder
     private var content: some View {
-        if mode.reminder == nil && !store.reminderAuthorization.allowsReading {
+        if showsDetails, let reminder = mode.reminder {
+            ReminderDetailForm(reminder: reminder, draft: draft, earlyAlerts: earlyAlertDraft.alerts) {
+                Task { await toggleCompletion(reminder) }
+            }
+            .disabled(isWorking)
+            .undoToastHost()
+            .task(id: store.contentRevision) {
+                guard let current = await store.reminder(matching: reminder.reference),
+                      !Task.isCancelled, current.id == reminder.id, current.isCompleted != reminder.isCompleted else {
+                    return
+                }
+                mode = .edit(current)
+            }
+        } else if mode.reminder == nil && !store.reminderAuthorization.allowsReading {
             PermissionBlockedView(kind: .reminders, requestable: [])
         } else {
             ReminderEditorForm(
@@ -94,13 +116,19 @@ struct ReminderEditorView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        if mode.isReadOnly {
+        if showsDetails {
+            if !mode.isReadOnly {
+                ToolbarItem(placement: .primaryAction) {
+                    Button(String(localized: "Detail.Edit", table: "EventEditor")) { isEditing = true }
+                        .disabled(isWorking)
+                }
+            }
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) { dismiss() }
             }
         } else {
             ToolbarItem(placement: .cancellationAction) {
-                Button(role: .cancel) { dismiss() }
+                Button(role: .cancel) { cancel() }
                     .accessibilityLabel(String(localized: "Action.Cancel", table: "ReminderEditor"))
             }
             ToolbarItem(placement: .confirmationAction) {
@@ -111,6 +139,29 @@ struct ReminderEditorView: View {
                 .disabled(!draft.isValid || isWorking)
             }
         }
+    }
+
+    private func toggleCompletion(_ reminder: ReminderItem) async {
+        guard !isWorking, !reminder.isReadOnly else { return }
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            try await undoCoordinator.setCompleted(!reminder.isCompleted, for: reminder)
+        } catch {
+            failure = .save
+        }
+    }
+
+    private func cancel() {
+        guard let reminder = mode.reminder else {
+            dismiss()
+            return
+        }
+        draft = originalDraft
+        urlText = originalDraft.url?.absoluteString ?? ""
+        styleDraft = NotificationStyleDraft(reference: reminder.reference)
+        earlyAlertDraft = ReminderEarlyAlertDraft(reference: reminder.reference)
+        isEditing = false
     }
 
     private func save() async {

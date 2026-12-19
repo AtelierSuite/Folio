@@ -4,6 +4,7 @@ import SwiftUI
 
 struct FolioMenuBarExtra: Scene {
     let agenda: MenuBarAgenda
+    let notesLibrary: NotesLibrary
     let calendarStore: CalendarStore
     let destinationRequests: AppDestinationRequests
     let undoCoordinator: UndoCoordinator
@@ -15,6 +16,7 @@ struct FolioMenuBarExtra: Scene {
             MenuBarTodayView(agenda: agenda)
                 .environment(\.platformCapabilities, .current)
                 .environment(calendarStore)
+                .environment(notesLibrary)
                 .environment(destinationRequests)
                 .environment(undoCoordinator)
                 .followsSystemTime(systemTime)

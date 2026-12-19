@@ -7,6 +7,8 @@ struct EventDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var event: CalendarEvent
     @State private var draft: EventDraft?
+    @State private var openedReminder: ReminderItem?
+    @State private var associatedReminders: [ReminderItem] = []
     @State private var duplicates: [CalendarEvent] = []
     @State private var isEditing = false
     @State private var errorMessage: String?
@@ -32,7 +34,7 @@ struct EventDetailView: View {
     var body: some View {
         NavigationStack {
             Form {
-                EventDetailHeader(event: event, recurrence: draft?.recurrence)
+                EventDetailHeader(event: event, recurrence: draft?.recurrence, eventCalendar: eventCalendar)
                 #if os(iOS)
                 if let contactIdentifier = event.birthdayContactIdentifier {
                     BirthdayContactSection(event: event, contactIdentifier: contactIdentifier)
@@ -48,10 +50,15 @@ struct EventDetailView: View {
                     EventDetailLocationSection(location: location)
                 }
                 EventDetailPollSection(event: event)
-                EventDetailInfoSection(event: event, draft: draft, calendar: eventCalendar)
+                EventDetailInfoSection(event: event, draft: draft)
+                if !associatedReminders.isEmpty {
+                    AssociatedRemindersSection(eventStart: event.startDate, reminders: associatedReminders) {
+                        openedReminder = $0
+                    }
+                }
                 EventDetailDuplicatesSection(duplicates: duplicates, onSelect: show)
                 EventDetailAttendeesSection(event: event)
-                Section {
+                Section(String(localized: "Field.Notes", table: "EventEditor")) {
                     EventLinkedNoteButton(event: event) { dismiss() }
                 }
                 EventCountdownSection(event: event)
@@ -80,6 +87,9 @@ struct EventDetailView: View {
             } message: {
                 Text(errorMessage ?? "")
             }
+            .sheet(item: $openedReminder) { reminder in
+                ReminderEditorView(reminder: reminder)
+            }
             .sheet(isPresented: $isEditing) {
                 if let draft {
                     EventEditorView(event: event, draft: draft) { reference, savedDraft in
@@ -100,6 +110,10 @@ struct EventDetailView: View {
             pendingRefresh: pendingRefresh
         )) {
             await reload()
+            guard !Task.isCancelled else { return }
+            let reminders = await store.associatedReminders(for: event)
+            guard !Task.isCancelled else { return }
+            associatedReminders = reminders
         }
     }
 
@@ -189,6 +203,7 @@ struct EventDetailView: View {
 
     private func show(_ duplicate: CalendarEvent) {
         draft = nil
+        associatedReminders = []
         event = duplicate
     }
 

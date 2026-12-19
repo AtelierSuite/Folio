@@ -16,7 +16,7 @@ struct EventPlatformMenu {
             CalendarAccountGroup.groups(from: calendars).map { group in
                 PlatformMenu.ChildSection(title: group.title, entries: group.calendars.map { calendar in
                     PlatformMenu.Entry(
-                        title: calendar.title, systemImage: "circle.fill", symbolColor: calendar.color,
+                        title: calendar.title, icon: .system("circle.fill", color: calendar.color),
                         identifier: "EventMenu.MoveTo.\(calendar.id)"
                     ) { [actions, event] in actions.move(event, to: calendar) }
                 })
@@ -25,7 +25,7 @@ struct EventPlatformMenu {
             []
         }
         return PlatformMenu.Entry(
-            title: item.title, systemImage: item.systemImage, isDestructive: item.isDestructive,
+            title: item.title, icon: item.icon, isDestructive: item.isDestructive,
             identifier: item.accessibilityIdentifier, children: children
         ) { [actions, event] in actions.perform(item, on: event) }
     }

@@ -4,6 +4,7 @@ import Foundation
 /// note or a day's note never reads files.
 public struct LinkedNoteIndex: Sendable, Equatable {
     public private(set) var notes: Set<LinkedNote> = []
+    private var eventKeys: Set<String> = []
     private var dailyNotesByDayKey: [String: [LinkedNote]] = [:]
 
     public init(notes: [LinkedNote] = []) {
@@ -14,6 +15,7 @@ public struct LinkedNoteIndex: Sendable, Equatable {
 
     public mutating func insert(_ note: LinkedNote) {
         guard notes.insert(note).inserted else { return }
+        if let key = note.eventKey { eventKeys.insert(key) }
         if let dayKey = DailyNoteNaming.dayKey(ofRelativePath: note.file.relativePath) {
             dailyNotesByDayKey[dayKey, default: []].append(note)
         }
@@ -21,6 +23,10 @@ public struct LinkedNoteIndex: Sendable, Equatable {
 
     public static func == (lhs: LinkedNoteIndex, rhs: LinkedNoteIndex) -> Bool {
         lhs.notes == rhs.notes
+    }
+
+    public func hasNote(linkedTo reference: CalendarItemReference) -> Bool {
+        eventKeys.contains(reference.storageKey) || eventKeys.contains(reference.localStorageKey)
     }
 
     public func note(linkedTo reference: CalendarItemReference) -> LinkedNote? {

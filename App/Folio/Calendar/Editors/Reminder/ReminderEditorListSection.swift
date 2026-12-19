@@ -28,10 +28,17 @@ struct ReminderEditorListSection: View {
                     }
                 }
             }
-            Picker(String(localized: "Field.Priority", table: "ReminderEditor"), selection: $draft.priority) {
-                ForEach([ReminderPriority.none, .low, .medium, .high]) { priority in
-                    Text(priority.title).tag(priority)
+            let title = String(localized: "Field.Priority", table: "ReminderEditor")
+            LabeledContent(title) {
+                Picker(title, selection: $draft.priority) {
+                    ForEach([ReminderPriority.none, .low, .medium, .high]) { priority in
+                        Image(systemName: priority.symbol ?? "nosign")
+                            .accessibilityLabel(priority.title)
+                            .tag(priority)
+                    }
                 }
+                .pickerStyle(.segmented)
+                .labelsHidden()
             }
         } footer: {
             if lists.isEmpty {

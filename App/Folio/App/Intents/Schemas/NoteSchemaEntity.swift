@@ -36,7 +36,7 @@ struct NoteSchemaEntity {
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(
             title: "\(String(name.characters))",
-            image: DisplayRepresentation.Image(systemName: "note.text")
+            image: DisplayRepresentation.Image(named: "steno", isTemplate: true)
         )
     }
 }

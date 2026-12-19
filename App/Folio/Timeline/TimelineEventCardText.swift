@@ -7,13 +7,28 @@ struct TimelineEventCardText: View {
     let presentation: TimelineCardPresentation
     let textMetrics: TimelineCardTextMetrics
     let compressesText: Bool
+    let prefersIconRow: Bool
 
     var body: some View {
+        if prefersIconRow {
+            ViewThatFits(in: .vertical) {
+                content(iconRow: true)
+                content(iconRow: false)
+            }
+        } else {
+            content(iconRow: false)
+        }
+    }
+
+    private func content(iconRow: Bool) -> some View {
         VStack(alignment: .leading, spacing: textMetrics.lineSpacing) {
-            TimelineEntryTitleView(entry: entry)
+            TimelineEntryTitleView(
+                entry: entry,
+                compressesText: compressesText && presentation.titleLineLimit == 1,
+                iconRow: iconRow
+            )
                 .font(.system(size: textMetrics.titlePointSize, weight: .semibold))
                 .lineLimit(presentation.titleLineLimit)
-                .horizontalTextFit(isEnabled: compressesText && presentation.titleLineLimit == 1)
             if presentation.detail >= .titleAndTime {
                 Text(timeDescription)
                     .font(.system(size: textMetrics.detailPointSize))

@@ -1,4 +1,5 @@
 import Foundation
+import UserNotifications
 
 extension NotificationAction {
     public func title(snoozing durations: NotificationSnoozeDurations) -> String {
@@ -22,18 +23,13 @@ extension NotificationAction {
         return provider.joinTitle
     }
 
-    public func systemImage(joining provider: MeetingProvider?) -> String {
-        guard self == .joinMeeting, let provider else { return systemImage }
-        return provider.systemImage
-    }
-
-    public var systemImage: String {
+    func icon(joining provider: MeetingProvider?) -> UNNotificationActionIcon {
         switch self {
-        case .joinMeeting: "video"
-        case .directions: "arrow.triangle.turn.up.right.diamond"
-        case .markDone: "checkmark.circle"
-        case .snoozeShort, .snoozeLong: "zzz"
-        case .openNote: "note.text"
+        case .joinMeeting: UNNotificationActionIcon(systemImageName: provider?.systemImage ?? "video")
+        case .directions: UNNotificationActionIcon(systemImageName: "arrow.triangle.turn.up.right.diamond")
+        case .markDone: UNNotificationActionIcon(systemImageName: "checkmark.circle")
+        case .snoozeShort, .snoozeLong: UNNotificationActionIcon(systemImageName: "zzz")
+        case .openNote: UNNotificationActionIcon(templateImageName: "steno")
         }
     }
 }

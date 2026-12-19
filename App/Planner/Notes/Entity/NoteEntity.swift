@@ -48,7 +48,7 @@ public struct NoteEntity: AppEntity, Identifiable, Sendable {
         DisplayRepresentation(
             title: "\(title)",
             subtitle: excerpt.isEmpty ? nil : "\(excerpt)",
-            image: DisplayRepresentation.Image(systemName: "note.text")
+            image: DisplayRepresentation.Image(named: "steno", isTemplate: true)
         )
     }
 

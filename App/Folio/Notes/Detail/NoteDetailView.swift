@@ -11,11 +11,11 @@ struct NoteDetailView: View {
             NoteSessionView(session: session, onRename: onRename, onTrash: onTrash)
                 .id(session.url)
         } else {
-            ContentUnavailableView(
-                String(localized: "Detail.NoSelection.Title", table: "Notes"),
-                systemImage: "note.text",
-                description: Text(String(localized: "Detail.NoSelection.Description", table: "Notes"))
-            )
+            ContentUnavailableView {
+                Label(String(localized: "Detail.NoSelection.Title", table: "Notes"), image: "steno")
+            } description: {
+                Text(String(localized: "Detail.NoSelection.Description", table: "Notes"))
+            }
         }
     }
 }

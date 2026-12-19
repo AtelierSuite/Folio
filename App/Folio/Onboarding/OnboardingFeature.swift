@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 enum OnboardingFeature: String, CaseIterable, Identifiable {
     case calendar
@@ -7,11 +7,11 @@ enum OnboardingFeature: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var systemImage: String {
+    var icon: Image {
         switch self {
-        case .calendar: "calendar.day.timeline.left"
-        case .notes: "note.text"
-        case .privacy: "hand.raised.fill"
+        case .calendar: Image(systemName: "calendar.day.timeline.left")
+        case .notes: Image("steno")
+        case .privacy: Image(systemName: "hand.raised.fill")
         }
     }
 
