@@ -19,6 +19,14 @@ struct StatedClockTests {
         }
     }
 
+    @Test func preservesTheChosenStartWhenOtherNumbersCouldBeTimes() {
+        let proposed = time(20, 0)
+        for request in ["Watch a 1:15 video at 8pm", "Meeting from 8pm to 9:30"] {
+            let result = StatedClock.start(in: request, proposed: proposed, end: nil, calendar: Fixtures.calendar)
+            #expect(result == proposed)
+        }
+    }
+
     @Test func distinguishesRangeEndpoints() {
         for request in ["9 to 10:30", "9:00 to 10:30"] {
             let result = StatedClock.start(

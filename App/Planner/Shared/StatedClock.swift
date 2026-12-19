@@ -6,6 +6,8 @@ public enum StatedClock {
         let clocks = text.matches(of: /(?:^|[^0-9:])([0-9]{1,2}):([0-9]{2})(?![0-9:])(?:\s*([ap])\.?m\.?)?/)
         guard let first = clocks.first else { return proposed }
         guard let hour = Int(first.1), let minute = Int(first.2), hour < 24, minute < 60 else { return nil }
+        let rest = text[..<first.range.lowerBound] + text[first.range.upperBound...]
+        if first.3 == nil, rest.contains(where: \.isNumber) { return proposed }
         let fixed: Int
         if let period = first.3 {
             guard (1...12).contains(hour) else { return nil }
