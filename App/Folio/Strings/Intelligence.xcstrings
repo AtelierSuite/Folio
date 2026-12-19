@@ -520,6 +520,71 @@
           }
         }
       }
+    },
+    "SpecifyReminderTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn’t identify a single current event. What time should I remind you?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在のイベントを特定できませんでした。何時にリマインドしますか？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确定当前日程。需要我几点提醒你？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法確定目前的行程。要我幾點提醒你？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 일정을 특정할 수 없습니다. 몇 시에 알려 드릴까요?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je n’ai pas pu identifier l’événement en cours. À quelle heure souhaitez-vous un rappel ?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich konnte den aktuellen Termin nicht eindeutig bestimmen. Wann soll ich dich erinnern?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ho potuto individuare un unico evento in corso. A che ora vuoi il promemoria?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ik kon de huidige afspraak niet bepalen. Hoe laat wil je een herinnering?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tôi không xác định được sự kiện hiện tại. Bạn muốn tôi nhắc lúc mấy giờ?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

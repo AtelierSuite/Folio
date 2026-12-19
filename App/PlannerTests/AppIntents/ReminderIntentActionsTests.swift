@@ -39,6 +39,25 @@ struct ReminderIntentActionsTests {
         #expect(timed.listIdentifier == "list-2")
     }
 
+    @Test func remindsAtTheEndOfTheCurrentEvent() async throws {
+        let request = try #require(CurrentEventReminder("今のイベントが終わったあと、コンビニに寄るようリマインドしてくれ"))
+        #expect(request.title == "コンビニに寄る")
+        #expect(CurrentEventReminder("Remind me to buy milk after my current meeting ends")?.title == "buy milk")
+        #expect(CurrentEventReminder("Don't remind me to buy milk after my current meeting ends") == nil)
+        let start = Fixtures.date(2026, 11, 1, hour: 23)
+        let event = Fixtures.event(local: "Meeting", start: start)
+        let other = Fixtures.event(local: "Call", start: start)
+        #expect(request.endTime(in: [event, other], at: start) == nil)
+        #expect(request.endTime(in: [event], at: event.endDate) == nil)
+        let end = try #require(request.endTime(in: [event], at: start))
+        let reminder = try await actions.createReminder(
+            NewReminderRequest(title: request.title, dueDate: end, alertAtDueTime: true)
+        )
+        #expect(reminder.dueDate == event.endDate)
+        #expect(reminder.hasDueTime)
+        #expect(reminder.alarms == [.relative(0)])
+    }
+
     @Test func refusesEmptyTitles() async {
         await #expect(throws: PlannerIntentError.emptyTitle) {
             try await actions.createReminder(NewReminderRequest(title: "  "))

@@ -22,7 +22,8 @@ extension AddAgent {
                 let number = events.count + 1
                 events[number] = event
                 let date = clock.string(from: event.startDate)
-                lines.append("\(event.title.prefix(60)) | \(date) | eventNumber=\(number)")
+                let finish = clock.string(from: event.endDate)
+                lines.append("\(event.title.prefix(60)) | \(date) to \(finish) | eventNumber=\(number)")
                 if lines.count == 8 { break }
             }
         } else { lines.append("Calendar access unavailable") }
@@ -41,22 +42,10 @@ extension AddAgent {
         guard let start = parse(request.start) else { return "Invalid start. Use yyyy-MM-dd HH:mm." }
         let end = request.end.flatMap(parse)
         if request.kind == "event", request.end != nil, (end ?? start) <= start { return "Invalid end." }
-        if request.kind == "reminder", start <= .now { return "Choose a future time." }
+        if request.kind == "reminder" {
+            return try await saveReminder(title: request.title, at: start)
+        }
         return try await write {
-            if request.kind == "reminder" {
-                if store.reminderAuthorization == .notDetermined {
-                    _ = try await store.requestFullAccessToReminders()
-                }
-                try Task.checkCancellation()
-                let item = try await ReminderIntentActions(store: store).createReminder(
-                    NewReminderRequest(title: request.title, dueDate: start)
-                )
-                let request = CalendarItemRequest(reference: item.reference, date: item.dueDate ?? start)
-                return Message(
-                    text: item.title, symbol: "checklist", detail: item.dueDate?.formatted(),
-                    destination: .reminder(request)
-                )
-            }
             if store.eventAuthorization == .notDetermined {
                 try await store.requestFullAccessToEvents()
             }
@@ -68,6 +57,40 @@ extension AddAgent {
             return Message(
                 text: event.title, symbol: "calendar", detail: dates,
                 destination: .event(CalendarItemRequest(reference: event.reference, date: event.startDate))
+            )
+        }
+    }
+
+    func remindAfterCurrentEvent(_ reminder: CurrentEventReminder, now: Date) async throws {
+        await store.loadCalendarsIfNeeded()
+        if store.eventAuthorization == .notDetermined {
+            try await store.requestFullAccessToEvents()
+        }
+        guard store.eventAuthorization.allowsReading else { throw PlannerIntentError.noCalendarAccess }
+        let candidates = await store.backgroundEvents(in: DateInterval(start: now, duration: 1))
+        try Task.checkCancellation()
+        guard let end = reminder.endTime(in: candidates, at: now), end > .now else {
+            messages.append(Message(text: String(localized: "SpecifyReminderTime", table: "Intelligence")))
+            return
+        }
+        _ = try await saveReminder(title: reminder.title, at: end)
+    }
+
+    private func saveReminder(title: String, at start: Date) async throws -> String {
+        guard start > .now else { return "Choose a future time." }
+        return try await write {
+            if store.reminderAuthorization == .notDetermined {
+                _ = try await store.requestFullAccessToReminders()
+            }
+            try Task.checkCancellation()
+            guard start > .now else { throw PlannerIntentError.invalidDates }
+            let item = try await ReminderIntentActions(store: store).createReminder(
+                NewReminderRequest(title: title, dueDate: start, alertAtDueTime: true)
+            )
+            let request = CalendarItemRequest(reference: item.reference, date: item.dueDate ?? start)
+            return Message(
+                text: item.title, symbol: "checklist", detail: item.dueDate?.formatted(),
+                destination: .reminder(request)
             )
         }
     }
