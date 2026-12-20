@@ -25,10 +25,11 @@ public struct AssociatedReminders: Sendable {
             }
             active.removeAll { event in
                 if event.startDate == event.endDate { return Self.minute(event.startDate) != Self.minute(due) }
-                return event.endDate <= due
+                return event.endDate < due
             }
             let starting = active.filter { Self.minute($0.startDate) == Self.minute(due) }
-            let candidates = starting.isEmpty ? active : starting
+            let ending = active.filter { $0.endDate == due }
+            let candidates = [starting, ending, active].first { !$0.isEmpty } ?? []
             if candidates.count == 1 { owners[due] = candidates.first?.id }
         }
         var matches: [String: [ReminderItem]] = [:]

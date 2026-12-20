@@ -11,8 +11,14 @@ struct AssociatedRemindersTests {
         #expect(result.standalone.isEmpty)
     }
 
-    @Test func reminderAtEndStaysStandalone() {
+    @Test func reminderAtEndBelongsToEvent() {
         let result = associations([event], due: event.endDate)
+        #expect(result.byEvent[event.id]?.count == 1)
+        #expect(result.standalone.isEmpty)
+    }
+
+    @Test func reminderAfterEndStaysStandalone() {
+        let result = associations([event], due: event.endDate.addingTimeInterval(60))
         #expect(result.byEvent.isEmpty)
         #expect(result.standalone.count == 1)
     }
@@ -27,13 +33,14 @@ struct AssociatedRemindersTests {
 
     @MainActor
     @Test func eventDetailsRespectGroupingForOneReminder() async throws {
+        let overnight = Fixtures.event(local: "Evening", start: event.startDate, hours: 7)
         let defaults = try #require(UserDefaults(suiteName: "AssociatedRemindersTests.\(UUID().uuidString)"))
         let reminder = ReminderItem(
             reference: Fixtures.reference(local: "call"), listIdentifier: "list", title: "Call",
-            dueDate: event.startDate, hasDueTime: true
+            dueDate: overnight.endDate, hasDueTime: true
         )
         let source = FakeCalendarDataSource(
-            events: [event], reminders: [reminder],
+            events: [overnight], reminders: [reminder],
             calendars: [Fixtures.plannerCalendar("calendar-1"), Fixtures.plannerCalendar("list", kind: .reminder)]
         )
         let today = Fixtures.calendar.startOfDay(for: event.startDate)
@@ -45,10 +52,10 @@ struct AssociatedRemindersTests {
             now: { today }
         ).loaded()
         store.setGroupsRemindersWithEvents(true)
-        let grouped = await store.associatedReminders(for: event, calendar: Fixtures.calendar)
+        let grouped = await store.associatedReminders(for: overnight, calendar: Fixtures.calendar)
         #expect(grouped == [reminder])
         store.setGroupsRemindersWithEvents(false)
-        let disabled = await store.associatedReminders(for: event, calendar: Fixtures.calendar)
+        let disabled = await store.associatedReminders(for: overnight, calendar: Fixtures.calendar)
         #expect(disabled.isEmpty)
     }
 
