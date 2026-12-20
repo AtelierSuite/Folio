@@ -4,6 +4,7 @@ import Foundation
 /// alert replan leaves them alone.
 public enum RecapNotification {
     public static let categoryIdentifier = "folio.recap"
+    public static let openActionIdentifier = "folio.action.recap.open"
     public static let laterActionIdentifier = "folio.action.recap.later"
     public static let laterDelay: TimeInterval = 3600
     static let identifierPrefix = "folio.recap."

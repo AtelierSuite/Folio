@@ -1326,6 +1326,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = NotificationContent/NotificationContent.entitlements;
 				INFOPLIST_FILE = NotificationContent/Info.plist;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -1355,6 +1356,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = NotificationContent/NotificationContent.entitlements;
 				INFOPLIST_FILE = NotificationContent/Info.plist;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
