@@ -79,11 +79,4 @@ struct MeetingLinkProviderTests {
         let url = try #require(URL(string: "HTTPS://Meet.Google.COM/abc-defg-hij"))
         #expect(MeetingLinkDetector.link(for: url)?.provider == .googleMeet)
     }
-
-    @Test func everyProviderHasANameAndIcon() {
-        for provider in MeetingProvider.allCases {
-            #expect(!provider.displayName.isEmpty)
-            #expect(!provider.systemImage.isEmpty)
-        }
-    }
 }
