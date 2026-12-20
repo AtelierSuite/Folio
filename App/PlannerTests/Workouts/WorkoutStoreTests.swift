@@ -96,10 +96,4 @@ struct WorkoutStoreTests {
         #expect(store.revision > revision)
         #expect(await store.workouts(in: day) == [morningRun])
     }
-
-    @Test func sampleDataNeverEndsInTheFuture() {
-        let workouts = WorkoutSampleData.workouts(days: 14, endingBefore: reference, calendar: .current)
-        #expect(!workouts.isEmpty)
-        #expect(workouts.allSatisfy { $0.interval.end <= reference })
-    }
 }

@@ -39,6 +39,16 @@ struct ReminderIntentActionsTests {
         #expect(timed.listIdentifier == "list-2")
     }
 
+    @Test func alertsAtTheDueTimeWhenAsked() async throws {
+        let due = Fixtures.date(2026, 11, 1, hour: 23)
+        let reminder = try await actions.createReminder(
+            NewReminderRequest(title: "コンビニに寄る", dueDate: due, alertAtDueTime: true)
+        )
+        #expect(reminder.dueDate == due)
+        #expect(reminder.hasDueTime)
+        #expect(reminder.alarms == [.relative(0)])
+    }
+
     @Test func refusesEmptyTitles() async {
         await #expect(throws: PlannerIntentError.emptyTitle) {
             try await actions.createReminder(NewReminderRequest(title: "  "))
