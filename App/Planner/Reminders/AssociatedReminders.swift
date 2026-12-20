@@ -25,28 +25,25 @@ public struct AssociatedReminders: Sendable {
             }
             active.removeAll { event in
                 if event.startDate == event.endDate { return Self.minute(event.startDate) != Self.minute(due) }
-                return event.endDate <= due
+                return event.endDate < due
             }
             let starting = active.filter { Self.minute($0.startDate) == Self.minute(due) }
-            let candidates = starting.isEmpty ? active : starting
+            let ending = active.filter { $0.endDate == due }
+            let candidates = [starting, ending, active].first { !$0.isEmpty } ?? []
             if candidates.count == 1 { owners[due] = candidates.first?.id }
         }
-        func owner(of reminder: ReminderItem) -> String? {
-            guard reminder.hasDueTime, !reminder.isCarriedForward, let due = reminder.dueDate else { return nil }
-            return owners[due]
-        }
         var matches: [String: [ReminderItem]] = [:]
+        var unmatched: [ReminderItem] = []
         for reminder in reminders {
-            if let identifier = owner(of: reminder) {
+            if reminder.hasDueTime, !reminder.isCarriedForward, let due = reminder.dueDate,
+               let identifier = owners[due] {
                 matches[identifier, default: []].append(reminder)
+            } else {
+                unmatched.append(reminder)
             }
         }
-        let associated = matches.filter { $0.value.count >= 2 }
-        byEvent = associated
-        standalone = reminders.filter { reminder in
-            guard let identifier = owner(of: reminder) else { return true }
-            return associated[identifier] == nil
-        }
+        byEvent = matches
+        standalone = unmatched
     }
 
     private static func minute(_ date: Date) -> Double {
