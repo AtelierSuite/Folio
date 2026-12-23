@@ -1,8 +1,8 @@
 import Foundation
 
 extension NotificationScheduler {
-    public func availableStyles(for kind: CalendarItemKind) -> [NotificationAlertStyle] {
-        NotificationAlertStyle.available(for: kind, on: capabilities)
+    public func styleOptions(for kind: CalendarItemKind) -> [NotificationAlertStyle] {
+        NotificationAlertStyle.options(for: kind, on: capabilities)
     }
 
     public func defaultStyle(forCalendar calendarIdentifier: String) -> NotificationAlertStyle {

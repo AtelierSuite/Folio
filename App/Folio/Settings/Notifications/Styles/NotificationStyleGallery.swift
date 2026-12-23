@@ -10,8 +10,8 @@ struct NotificationStyleGallery: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            ForEach(scheduler.availableStyles(for: kind)) { style in
-                NotificationStyleOption(style: style, isSelected: style == selection) {
+            ForEach(scheduler.styleOptions(for: kind)) { style in
+                NotificationStyleOption(style: style, isSelected: style == selection.option) {
                     select(style)
                 }
                 .frame(maxWidth: .infinity)
@@ -22,11 +22,12 @@ struct NotificationStyleGallery: View {
     }
 
     private func select(_ style: NotificationAlertStyle) {
+        guard style != selection.option else { return }
         Task {
             if style == .alarm {
                 await permissionCenter.request(.alarms)
             }
-            await onSelect(style)
+            await onSelect(style.picked(on: scheduler.capabilities))
         }
     }
 }

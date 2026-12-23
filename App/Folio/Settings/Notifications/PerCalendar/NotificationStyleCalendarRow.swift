@@ -7,11 +7,16 @@ struct NotificationStyleCalendarRow: View {
     @Binding var style: NotificationAlertStyle
 
     var body: some View {
-        NotificationStyleGallery(kind: calendar.kind, selection: style) { newValue in
-            style = newValue
-            await scheduler.setDefaultStyle(newValue, forCalendar: calendar.id)
+        if scheduler.styleOptions(for: calendar.kind).count > 1 {
+            NotificationStyleGallery(kind: calendar.kind, selection: style, onSelect: select)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("NotificationStyle.\(calendar.title)")
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("NotificationStyle.\(calendar.title)")
+        TimeSensitiveToggle(style: style, onChange: select)
+    }
+
+    private func select(_ newValue: NotificationAlertStyle) async {
+        style = newValue
+        await scheduler.setDefaultStyle(newValue, forCalendar: calendar.id)
     }
 }

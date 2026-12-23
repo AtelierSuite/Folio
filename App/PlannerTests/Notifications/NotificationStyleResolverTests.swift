@@ -49,9 +49,15 @@ struct NotificationStyleResolverTests {
     }
 
     @Test func availableStylesDependOnItemKindAndPlatform() {
-        #expect(NotificationAlertStyle.available(for: .event, on: iPhone) == [.standard, .timeSensitive, .alarm])
-        #expect(NotificationAlertStyle.available(for: .reminder, on: iPhone) == NotificationAlertStyle.allCases)
-        #expect(NotificationAlertStyle.available(for: .reminder, on: mac) == [.standard, .timeSensitive])
+        #expect(NotificationAlertStyle.options(for: .event, on: iPhone) == [.standard, .alarm])
+        #expect(NotificationAlertStyle.options(for: .reminder, on: iPhone) == [.standard, .interactive, .alarm])
+        #expect(NotificationAlertStyle.options(for: .reminder, on: mac) == [.standard])
+    }
+
+    @Test func timeSensitiveCountsAsStandardAndIsOnWhenStandardIsPicked() {
+        #expect(NotificationAlertStyle.timeSensitive.option == .standard)
+        #expect(NotificationAlertStyle.standard.picked(on: iPhone) == .timeSensitive)
+        #expect(NotificationAlertStyle.alarm.picked(on: iPhone) == .alarm)
     }
 
     @Test func initialDefaultIsNotStored() throws {

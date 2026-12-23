@@ -20,6 +20,9 @@ struct NotificationStyleSection: View {
                     Text(String(localized: "Row.Title", table: "NotificationStyles"))
                 }
                 .accessibilityIdentifier("NotificationStyleOverride")
+                TimeSensitiveToggle(style: style) { newValue in
+                    style = newValue
+                }
             }
         }
     }
