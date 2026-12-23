@@ -14,6 +14,7 @@ public final class NotificationResponseHandler {
     let snoozeDurations: @Sendable () -> NotificationSnoozeDurations
     let keepsEventAlerts: @Sendable () -> Bool
     let remindRecapLater: @MainActor (String) async -> Void
+    let didSnoozeReminder: @MainActor (CalendarItemReference, Date) async -> Void
 
     public init(
         snoozes: any NotificationSnoozeClient = UserNotificationSnoozeClient(),
@@ -27,7 +28,8 @@ public final class NotificationResponseHandler {
             NotificationSnoozeSettings().durations
         },
         keepsEventAlerts: @escaping @Sendable () -> Bool = { NotificationSettings().keepsEventAlerts },
-        remindRecapLater: @escaping @MainActor (String) async -> Void = { _ in }
+        remindRecapLater: @escaping @MainActor (String) async -> Void = { _ in },
+        didSnoozeReminder: @escaping @MainActor (CalendarItemReference, Date) async -> Void = { _, _ in }
     ) {
         self.snoozes = snoozes
         self.keeper = keeper
@@ -39,6 +41,7 @@ public final class NotificationResponseHandler {
         self.snoozeDurations = snoozeDurations
         self.keepsEventAlerts = keepsEventAlerts
         self.remindRecapLater = remindRecapLater
+        self.didSnoozeReminder = didSnoozeReminder
     }
 
     public func handle(actionIdentifier: String, content: UNNotificationContent) async {
@@ -63,10 +66,17 @@ public final class NotificationResponseHandler {
     }
 
     private func schedule(_ snooze: NotificationSnooze, content: UNNotificationContent, now: Date) async {
-        let pending = await snoozes.pendingSnoozes()
-        let overflow = snoozePlanner.identifiersToRemove(pending: pending, adding: snooze)
-        await snoozes.removeSnoozes(withIdentifiers: overflow)
-        try? await snoozes.schedule(snooze, content: content.restoredForSnooze(), now: now)
+        do {
+            try await snoozes.schedule(
+                snooze, content: content.restoredForSnooze(), now: now, keepingWithin: snoozePlanner
+            )
+        } catch {
+            return
+        }
+        if let item = NotificationUserInfo.item(from: content.userInfo),
+           let due = NotificationUserInfo.reminder(from: content.userInfo)?.dueDate {
+            await didSnoozeReminder(item.reference, due)
+        }
     }
 
     private func keepEventAlert(_ content: UNNotificationContent, now: Date) async {

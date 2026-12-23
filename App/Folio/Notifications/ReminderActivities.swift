@@ -18,7 +18,11 @@ enum ReminderActivities {
         let active = existing.filter { $0.activityState == .active || $0.activityState == .stale }
         let now = Date.now
         let plan = ReminderActivityPlan(
-            reminders: reminders, now: now, activeStarts: active.map { $0.content.state.start }
+            reminders: reminders,
+            now: now,
+            activeStarts: active.map { $0.content.state.start },
+            snoozed: active.reduce(into: [:]) { $0.merge($1.content.state.snoozed) { _, new in new } },
+            snoozeMinutes: NotificationSnoozeSettings().durations.shortMinutes
         )
         let canRequest = UIApplication.shared.applicationState == .active
         var missing = plan.groups

@@ -69,6 +69,7 @@ struct UNNotificationContentBox: @unchecked Sendable {
 final class FakeNotificationResponseTarget: NotificationRouting, ReminderCompleting {
     var routes: [NotificationRoute] = []
     var completed: [CalendarItemReference] = []
+    var snoozed: [CalendarItemReference] = []
     var replanCount = 0
 
     func open(_ route: NotificationRoute) {
