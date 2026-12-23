@@ -66,7 +66,7 @@ public final class NotificationResponseHandler {
         let pending = await snoozes.pendingSnoozes()
         let overflow = snoozePlanner.identifiersToRemove(pending: pending, adding: snooze)
         await snoozes.removeSnoozes(withIdentifiers: overflow)
-        try? await snoozes.schedule(snooze, content: content.restoredFromKeptCopy(), now: now)
+        try? await snoozes.schedule(snooze, content: content.restoredForSnooze(), now: now)
     }
 
     private func keepEventAlert(_ content: UNNotificationContent, now: Date) async {

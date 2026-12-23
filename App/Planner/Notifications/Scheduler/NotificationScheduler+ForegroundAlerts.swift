@@ -20,7 +20,9 @@ extension NotificationScheduler {
         let notification = awaitedForegroundAlerts.removeFirst()
         // The app may have been suspended past the due date, when the activity has already alerted.
         guard isAppActive(), clock().timeIntervalSince(notification.fireDate) < 10 else { return }
-        let alert = PlannedNotification(notification.candidate, style: notification.style, sound: .silent)
+        let alert = PlannedNotification(
+            notification.candidate, style: notification.style, sound: notification.sound, isBannerOnly: true
+        )
         postedForegroundAlertIdentifiers.insert(alert.id)
         try? await center.add(alert)
     }

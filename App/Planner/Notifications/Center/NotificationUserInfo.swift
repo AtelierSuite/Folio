@@ -6,6 +6,7 @@ public enum NotificationUserInfo {
     static let fireDateKey = "fireDate"
     static let endDateKey = "endDate"
     static let meetingKey = "meeting"
+    static let bannerOnlyKey = "bannerOnly"
 
     static func make(for notification: PlannedNotification) -> [String: Any] {
         var userInfo: [String: Any] = [
@@ -13,6 +14,9 @@ public enum NotificationUserInfo {
             fireDateKey: notification.fireDate.timeIntervalSince1970,
             soundKey: notification.sound.rawValue
         ]
+        if notification.isBannerOnly {
+            userInfo[bannerOnlyKey] = true
+        }
         if let endDate = notification.endDate {
             userInfo[endDateKey] = endDate.timeIntervalSince1970
         }
@@ -39,6 +43,10 @@ public enum NotificationUserInfo {
     public static func meeting(from userInfo: [AnyHashable: Any]) -> NotificationMeeting? {
         guard let data = userInfo[meetingKey] as? Data else { return nil }
         return try? JSONDecoder().decode(NotificationMeeting.self, from: data)
+    }
+
+    public static func isBannerOnly(_ userInfo: [AnyHashable: Any]) -> Bool {
+        userInfo[bannerOnlyKey] != nil
     }
 
     public static func fireDate(from userInfo: [AnyHashable: Any]) -> Date? {

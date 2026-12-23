@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UserNotifications
 @testable import Planner
 
 @MainActor
@@ -73,6 +74,24 @@ struct InteractiveReminderTests {
         #expect(center.pendingNotifications.map(\.content.title) == ["first", "second"])
     }
 
+    @Test func bannerOnlyAlertIsSilentUntilItIsSnoozed() async throws {
+        let planned = try #require(
+            NotificationFixtures.planner().plan(
+                events: [], reminders: [first], after: NotificationFixtures.now, budget: 1
+            ).first
+        )
+        let content = UNNotificationContent.make(
+            PlannedNotification(planned.candidate, style: .interactive, sound: .system, isBannerOnly: true)
+        )
+        #expect(content.sound == nil)
+        #expect(NotificationUserInfo.isBannerOnly(content.userInfo))
+
+        let snoozed = content.restoredForSnooze()
+        #expect(snoozed.sound != nil)
+        #expect(!NotificationUserInfo.isBannerOnly(snoozed.userInfo))
+        #expect(snoozed.interruptionLevel == .timeSensitive)
+    }
+
     @Test func turningNotificationsOffEndsActivities() async throws {
         let scheduler = makeScheduler(source: FakeCalendarDataSource(reminders: [first]))
         var received: [ReminderItem]?
@@ -96,7 +115,7 @@ struct InteractiveReminderTests {
         await scheduler.replan()
         await scheduler.foregroundAlerts?.value
         #expect(center.pendingNotifications.map(\.content.title) == (isActive ? ["due"] : []))
-        #expect(center.pendingNotifications.allSatisfy { $0.sound == .silent })
+        #expect(center.pendingNotifications.allSatisfy { $0.isBannerOnly })
 
         scheduler.reconcileReminderActivities = { _ in [:] }
         await scheduler.setIncludesReminders(false)
