@@ -272,7 +272,12 @@ extension FolioApp {
             reminders: calendarStore,
             routing: navigator,
             replan: { await scheduler.replan() },
-            remindRecapLater: { await recap.remindLater(dayKey: $0) }
+            remindRecapLater: { await recap.remindLater(dayKey: $0) },
+            didSnoozeReminder: { reminder, due in
+                #if os(iOS)
+                await ReminderActivityAttributes.removeSnoozed(reminder.localIdentifier, due: due)
+                #endif
+            }
         ))
     }
 

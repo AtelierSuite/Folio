@@ -15,7 +15,8 @@ struct NotificationResponseHandlerTests {
             routing: target,
             replan: { [target] in target.replanCount += 1 },
             clock: { NotificationFixtures.now },
-            snoozeDurations: { .standard }
+            snoozeDurations: { .standard },
+            didSnoozeReminder: { [target] reminder, _ in target.snoozed.append(reminder) }
         )
     }
 
@@ -36,9 +37,10 @@ struct NotificationResponseHandlerTests {
     }
 
     @Test func snoozeSchedulesTheAlertAgain() async throws {
-        let (_, content) = try reminderContent()
+        let (notification, content) = try reminderContent()
         await makeHandler().handle(actionIdentifier: NotificationAction.snoozeLong.identifier, content: content)
         #expect(snoozes.snoozes.map(\.fireDate) == [NotificationFixtures.now.addingTimeInterval(900)])
+        #expect(target.snoozed == [notification.reference])
         #expect(target.replanCount == 1)
     }
 

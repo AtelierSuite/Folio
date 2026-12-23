@@ -30,7 +30,7 @@ struct ReminderEditorForm: View {
                     ReminderEditorRepeatSection(recurrence: $draft.recurrence, dueDate: draft.dueDate)
                 }
                 ReminderEditorAlertsSection(draft: $draft, earlyAlerts: $earlyAlerts)
-                NotificationStyleSection(style: $alertStyle, calendarIdentifier: draft.listIdentifier)
+                NotificationStyleSection(style: $alertStyle, kind: .reminder, calendarIdentifier: draft.listIdentifier)
             }
             .disabled(isReadOnly)
             Section {

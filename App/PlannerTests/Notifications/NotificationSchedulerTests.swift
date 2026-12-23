@@ -36,32 +36,6 @@ struct NotificationSchedulerTests {
         }
     }
 
-    @Test func reminderActivitiesRespectVisibilityAndKeepAlertsSeparate() async throws {
-        let defaults = try makeDefaults()
-        CalendarVisibilityStorage(defaults: defaults).hiddenCalendarIdentifiers = ["hidden"]
-        let first = NotificationFixtures.reminder("first", due: NotificationFixtures.hours(1))
-        let second = NotificationFixtures.reminder("second", due: NotificationFixtures.hours(1.25))
-        let hidden = NotificationFixtures.reminder("hidden", due: first.dueDate, listIdentifier: "hidden")
-        let source = FakeCalendarDataSource(reminders: [first, hidden, second])
-        let center = FakeNotificationCenter()
-        let scheduler = makeScheduler(source: source, center: center, defaults: defaults)
-        var groups: [ReminderActivityPlan.Group] = []
-        scheduler.reconcileReminderActivities = { reminders in
-            groups = ReminderActivityPlan(reminders: reminders, now: NotificationFixtures.now, activeStarts: []).groups
-        }
-        await scheduler.replan()
-        #expect(groups.count == 1)
-        #expect(groups.first?.entries.map(\.id) == ["first", "second"])
-        #expect(center.pendingNotifications.map(\.fireDate).sorted() == [first, second].compactMap(\.dueDate))
-        source.replaceReminders([second])
-        await scheduler.replan()
-        #expect(groups.first?.start == second.dueDate)
-        #expect(center.pendingNotifications.map(\.fireDate) == [second].compactMap(\.dueDate))
-        await scheduler.setIncludesReminders(false)
-        #expect(groups.isEmpty)
-        #expect(center.pendingCount == 0)
-    }
-
     @Test func disabledSchedulerSchedulesNothingAndNeverAsksForPermission() async throws {
         let center = FakeNotificationCenter(authorization: .notDetermined)
         let scheduler = makeScheduler(

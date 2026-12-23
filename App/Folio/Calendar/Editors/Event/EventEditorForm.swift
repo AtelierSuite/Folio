@@ -42,7 +42,7 @@ struct EventEditorForm: View {
             }
             if !isPolling {
                 EventAlertsSection(alerts: $draft.alerts, isAllDay: draft.isAllDay)
-                NotificationStyleSection(style: $alertStyle, calendarIdentifier: draft.calendarIdentifier)
+                NotificationStyleSection(style: $alertStyle, kind: .event, calendarIdentifier: draft.calendarIdentifier)
             }
             EventDetailsSection(urlText: $urlText, notes: $draft.notes)
         }

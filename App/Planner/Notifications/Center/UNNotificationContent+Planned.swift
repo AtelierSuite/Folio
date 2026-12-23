@@ -14,7 +14,7 @@ extension UNNotificationContent {
         content.userInfo = NotificationUserInfo.make(for: notification)
         content.attachments = attachments
         apply(notification.style, to: content)
-        content.sound = sound(for: notification.sound)
+        content.sound = notification.isBannerOnly ? nil : sound(for: notification.sound)
         return content
     }
 
@@ -22,7 +22,7 @@ extension UNNotificationContent {
         switch style {
         case .standard:
             content.interruptionLevel = .active
-        case .timeSensitive, .alarm:
+        case .timeSensitive, .interactive, .alarm:
             content.interruptionLevel = .timeSensitive
         }
     }

@@ -12,12 +12,14 @@ extension UNNotificationContent {
         return copy
     }
 
-    /// A kept copy is silent, so snoozing one has to bring back the original alert's sound and level.
-    func restoredFromKeptCopy() -> UNNotificationContent {
-        guard let level = NotificationUserInfo.keptInterruptionLevel(from: userInfo),
+    /// Kept copies and banner-only alerts are silent, so snoozing one has to bring back the original sound and level.
+    func restoredForSnooze() -> UNNotificationContent {
+        let level = NotificationUserInfo.keptInterruptionLevel(from: userInfo)
+        guard level != nil || NotificationUserInfo.isBannerOnly(userInfo),
               let copy = mutableCopy() as? UNMutableNotificationContent else { return self }
         copy.userInfo[NotificationUserInfo.keptInterruptionLevelKey] = nil
-        copy.interruptionLevel = level
+        copy.userInfo[NotificationUserInfo.bannerOnlyKey] = nil
+        copy.interruptionLevel = level ?? interruptionLevel
         copy.sound = Self.sound(for: NotificationUserInfo.sound(from: userInfo) ?? .system)
         return copy
     }

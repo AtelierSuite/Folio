@@ -16,11 +16,14 @@ public struct PlannedNotification: Identifiable, Sendable, Hashable {
     public let style: NotificationAlertStyle
     public let sound: NotificationSound
     public let color: PlannerColor?
+    /// Accompanies an activity that already plays the sound, so it is silent and stays out of Notification Center.
+    public let isBannerOnly: Bool
 
     public init(
         _ candidate: NotificationCandidate,
         style: NotificationAlertStyle = .standard,
-        sound: NotificationSound = .system
+        sound: NotificationSound = .system,
+        isBannerOnly: Bool = false
     ) {
         let category = NotificationCategory(
             candidate.kind, hasMeeting: candidate.meeting != nil, hasPlace: candidate.place != nil
@@ -39,6 +42,7 @@ public struct PlannedNotification: Identifiable, Sendable, Hashable {
         self.style = style
         self.sound = sound
         self.color = candidate.color
+        self.isBannerOnly = isBannerOnly
     }
 
     public var categoryIdentifier: String {

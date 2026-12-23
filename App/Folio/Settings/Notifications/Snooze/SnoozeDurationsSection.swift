@@ -30,6 +30,7 @@ struct SnoozeDurationsSection: View {
                 durations[keyPath: keyPath] = newValue
                 NotificationSnoozeSettings().durations = durations
                 NotificationCategoryRegistry.register(snoozing: durations)
+                Task { await scheduler.replan() }
             }
         )
     }

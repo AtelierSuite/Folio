@@ -65,6 +65,9 @@ private struct ReminderActivityRows: View {
                             .background(.primary.opacity(0.14), in: Capsule())
                             .padding(.trailing, isDynamicIsland ? 10 : 0)
                     }
+                    if group.canSnooze(entry) {
+                        ReminderActivitySnoozeButton(entry: entry, minutes: group.snoozeMinutes)
+                    }
                 }
             }
         }

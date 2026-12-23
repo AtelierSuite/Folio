@@ -72,7 +72,8 @@ private extension NotificationAlertStyle {
         switch self {
         case .standard: 0
         case .timeSensitive: 1
-        case .alarm: 2
+        case .interactive: 2
+        case .alarm: 3
         }
     }
 }

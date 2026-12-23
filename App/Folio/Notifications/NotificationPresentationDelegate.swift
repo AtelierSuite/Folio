@@ -16,7 +16,9 @@ final class NotificationPresentationDelegate: NSObject, UNUserNotificationCenter
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        NotificationUserInfo.isKept(notification.request.content.userInfo) ? [.list] : [.banner, .list, .sound]
+        let userInfo = notification.request.content.userInfo
+        if NotificationUserInfo.isBannerOnly(userInfo) { return [.banner] }
+        return NotificationUserInfo.isKept(userInfo) ? [.list] : [.banner, .list, .sound]
     }
 
     func userNotificationCenter(

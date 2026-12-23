@@ -12,6 +12,10 @@ public struct NotificationSnoozeDurations: Sendable, Hashable {
         self.longMinutes = Self.clamped(longMinutes)
     }
 
+    public static func compactTitle(forMinutes minutes: Int) -> String {
+        Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .narrow))
+    }
+
     public static func title(forMinutes minutes: Int) -> String {
         Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .wide))
     }

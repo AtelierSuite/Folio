@@ -33,11 +33,6 @@ struct CalendarNotificationSettingsView: View {
                 KeepEventAlertsSection()
                     .disabled(!isIncluded)
             }
-            #if os(iOS)
-            if kind == .reminder && capabilities.supports(.liveActivityCountdown) {
-                ReminderActivitiesSection().disabled(!isIncluded)
-            }
-            #endif
             if calendars.isEmpty {
                 Text(emptyText)
                     .foregroundStyle(.secondary)

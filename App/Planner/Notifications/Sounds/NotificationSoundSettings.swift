@@ -31,7 +31,11 @@ public struct NotificationSoundSettings: @unchecked Sendable {
     }
 
     public func resolvedSound(for candidate: NotificationCandidate) -> NotificationSound {
-        calendarSounds[candidate.reference.calendarIdentifier] ?? sound(for: candidate.kind)
+        resolvedSound(for: candidate.kind, calendarIdentifier: candidate.reference.calendarIdentifier)
+    }
+
+    public func resolvedSound(for kind: CalendarItemKind, calendarIdentifier: String?) -> NotificationSound {
+        calendarIdentifier.flatMap { calendarSounds[$0] } ?? sound(for: kind)
     }
 
     private static func key(for kind: CalendarItemKind) -> String {

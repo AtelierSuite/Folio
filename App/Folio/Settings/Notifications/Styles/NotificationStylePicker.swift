@@ -4,18 +4,19 @@ import SwiftUI
 struct NotificationStylePicker<Label: View>: View {
     @Environment(NotificationScheduler.self) private var scheduler
     @Environment(PermissionCenter.self) private var permissionCenter
+    let kind: CalendarItemKind
     let selection: NotificationAlertStyle?
     let inheritedStyle: NotificationAlertStyle?
     let onSelect: (NotificationAlertStyle?) async -> Void
     @ViewBuilder let label: () -> Label
 
     var body: some View {
-        Picker(selection: Binding(get: { selection }, set: select)) {
+        Picker(selection: Binding(get: { selection?.option }, set: select)) {
             if let inheritedStyle {
                 Text(inheritedTitle(inheritedStyle))
                     .tag(NotificationAlertStyle?.none)
             }
-            ForEach(scheduler.availableStyles) { style in
+            ForEach(scheduler.styleOptions(for: kind)) { style in
                 SwiftUI.Label(style.title, systemImage: style.systemImage)
                     .tag(Optional(style))
             }
@@ -41,11 +42,12 @@ struct NotificationStylePicker<Label: View>: View {
     }
 
     private func select(_ style: NotificationAlertStyle?) {
+        guard style != selection?.option else { return }
         Task {
             if style == .alarm {
                 await permissionCenter.request(.alarms)
             }
-            await onSelect(style)
+            await onSelect(style?.picked(on: scheduler.capabilities))
         }
     }
 }
