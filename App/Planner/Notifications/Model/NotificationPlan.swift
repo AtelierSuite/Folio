@@ -3,16 +3,20 @@ import Foundation
 public struct NotificationPlan: Sendable, Equatable {
     public let notifications: [PlannedNotification]
     public let alarms: [PlannedNotification]
+    /// Alerts left to an activity that is already scheduled.
+    public let interactive: [PlannedNotification]
     /// The alarm-style alerts that still exist, including those that rang a short while ago.
     public let liveAlarmSources: Set<String>
 
     public init(
         notifications: [PlannedNotification],
         alarms: [PlannedNotification],
+        interactive: [PlannedNotification] = [],
         liveAlarmSources: Set<String> = []
     ) {
         self.notifications = notifications
         self.alarms = alarms
+        self.interactive = interactive
         self.liveAlarmSources = liveAlarmSources
     }
 
@@ -25,6 +29,6 @@ public struct NotificationPlan: Sendable, Equatable {
     }
 
     public var nextFireDate: Date? {
-        [notifications.first?.fireDate, alarms.first?.fireDate].compactMap { $0 }.min()
+        [notifications.first?.fireDate, alarms.first?.fireDate, interactive.first?.fireDate].compactMap { $0 }.min()
     }
 }

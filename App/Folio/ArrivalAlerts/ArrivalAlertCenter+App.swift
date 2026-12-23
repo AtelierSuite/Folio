@@ -1,4 +1,7 @@
 import Planner
+#if os(iOS)
+import UIKit
+#endif
 import WidgetKit
 
 extension ArrivalAlertCenter {
@@ -30,6 +33,7 @@ extension NotificationScheduler {
     ) {
         #if os(iOS)
         reconcileReminderActivities = ReminderActivities.reconcile
+        isAppActive = { UIApplication.shared.applicationState == .active }
         #endif
         let updateMedicationReminders: @MainActor () async -> Void = { [weak medications] in
             await medications?.updateReminders()

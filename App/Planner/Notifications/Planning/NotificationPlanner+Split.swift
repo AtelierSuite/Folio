@@ -13,17 +13,22 @@ extension NotificationPlanner {
         interactiveAlerts: [String: Date] = [:]
     ) -> NotificationPlan {
         let everything = plan(events: events, reminders: reminders, after: now, budget: .max, eventImages: eventImages)
-            .filter { $0.style != .interactive || interactiveAlerts[$0.reference.localIdentifier] != $0.fireDate }
             .map { alarmBudget != nil || $0.style != .alarm ? $0 : $0.restyled(.timeSensitive) }
             .sorted { ($0.fireDate, $0.id) < ($1.fireDate, $1.id) }
+        let interactive = everything.filter {
+            $0.style == .interactive && interactiveAlerts[$0.reference.localIdentifier] == $0.fireDate
+        }
+        let interactiveIdentifiers = Set(interactive.map(\.id))
         let allAlarms = everything.filter { $0.style == .alarm }
         let alarms = Array(allAlarms.prefix(max(0, alarmBudget ?? 0)))
         let overflow = allAlarms.dropFirst(alarms.count).map { $0.restyled(.timeSensitive) }
-        let notifications = (everything.filter { $0.style != .alarm } + overflow)
+        let ordinary = everything.filter { $0.style != .alarm && !interactiveIdentifiers.contains($0.id) }
+        let notifications = (ordinary + overflow)
             .sorted { ($0.fireDate, $0.id) < ($1.fireDate, $1.id) }
         return NotificationPlan(
             notifications: Array(notifications.prefix(max(0, budget))),
             alarms: alarms,
+            interactive: interactive,
             liveAlarmSources: alarmBudget == nil ? [] : liveAlarmSources(events: events, reminders: reminders, at: now)
         )
     }

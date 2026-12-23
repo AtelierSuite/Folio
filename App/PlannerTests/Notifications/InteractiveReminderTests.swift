@@ -83,4 +83,23 @@ struct InteractiveReminderTests {
         await scheduler.setEnabled(false)
         #expect(received?.isEmpty == true)
     }
+
+    @Test(arguments: [true, false])
+    func dueAlertIsPostedOnlyWhileFolioIsOnScreen(isActive: Bool) async throws {
+        let due = NotificationFixtures.reminder("due", due: NotificationFixtures.now.addingTimeInterval(1))
+        let scheduler = makeScheduler(source: FakeCalendarDataSource(reminders: [due]))
+        scheduler.isAppActive = { isActive }
+        scheduler.reconcileReminderActivities = { reminders in
+            ReminderActivityPlan(reminders: reminders, now: NotificationFixtures.now, activeStarts: [])
+                .groups.first?.alertedDueDates ?? [:]
+        }
+        await scheduler.replan()
+        await scheduler.foregroundAlerts?.value
+        #expect(center.pendingNotifications.map(\.content.title) == (isActive ? ["due"] : []))
+        #expect(center.pendingNotifications.allSatisfy { $0.sound == .silent })
+
+        scheduler.reconcileReminderActivities = { _ in [:] }
+        await scheduler.setIncludesReminders(false)
+        #expect(center.pendingNotifications.count == (isActive ? 1 : 0))
+    }
 }

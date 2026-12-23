@@ -38,6 +38,10 @@ public final class NotificationScheduler {
     @ObservationIgnored var periodicReplanning: Task<Void, Never>?
     /// Returns the due dates, by reminder identifier, that an activity alerts for instead of a notification.
     @ObservationIgnored public var reconcileReminderActivities: (@MainActor ([ReminderItem]) async -> [String: Date])?
+    @ObservationIgnored public var isAppActive: @MainActor () -> Bool = { false }
+    @ObservationIgnored var foregroundAlerts: Task<Void, Never>?
+    @ObservationIgnored var awaitedForegroundAlerts: [PlannedNotification] = []
+    @ObservationIgnored var postedForegroundAlertIdentifiers: Set<String> = []
     @ObservationIgnored public var didReplan: (@MainActor () async -> Void)?
     @ObservationIgnored var eventImages: (@MainActor ([CalendarEvent]) async -> [CalendarItemReference: URL])?
 
@@ -138,9 +142,13 @@ public final class NotificationScheduler {
             plan = .empty
             _ = await reconcileReminderActivities?([])
         }
+        scheduleForegroundAlerts(for: plan.interactive)
         let alarms = await replanAlarms(plan.alarms, liveSources: plan.liveAlarmSources)
         let notifications = plan.notifications(adding: alarms.fallbacks, budget: budget)
-        let diff = NotificationPlanDiff(planned: notifications, pendingIdentifiers: pendingIdentifiers)
+        let diff = NotificationPlanDiff(
+            planned: notifications,
+            pendingIdentifiers: pendingIdentifiers.filter { !postedForegroundAlertIdentifiers.contains($0) }
+        )
         await center.removePending(withIdentifiers: diff.identifiersToRemove)
         let addedCount = await Self.add(diff.notificationsToAdd, to: center)
         let alarmCount = alarms.count
