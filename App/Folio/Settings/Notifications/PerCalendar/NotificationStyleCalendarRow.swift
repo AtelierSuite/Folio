@@ -7,7 +7,7 @@ struct NotificationStyleCalendarRow: View {
     @Binding var style: NotificationAlertStyle
 
     var body: some View {
-        NotificationStyleGallery(selection: style) { newValue in
+        NotificationStyleGallery(kind: calendar.kind, selection: style) { newValue in
             style = newValue
             await scheduler.setDefaultStyle(newValue, forCalendar: calendar.id)
         }

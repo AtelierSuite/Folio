@@ -34,6 +34,12 @@ struct NotificationStyleIllustration: View {
                 timeSensitiveBanner
                 lockScreenButtons
             }
+        case .interactive:
+            VStack(spacing: 5) {
+                Spacer()
+                interactiveBanner
+                lockScreenButtons
+            }
         case .alarm:
             VStack(spacing: 5) {
                 Spacer()
@@ -60,6 +66,22 @@ struct NotificationStyleIllustration: View {
                 .frame(height: 14)
         }
         .clipShape(.rect(cornerRadius: 4, style: .continuous))
+    }
+
+    private var interactiveBanner: some View {
+        VStack(spacing: 4) {
+            ForEach(0..<3, id: \.self) { _ in
+                HStack(spacing: 4) {
+                    Circle()
+                        .strokeBorder(lineWidth: 1.5)
+                        .frame(width: 7, height: 7)
+                    Capsule()
+                        .frame(height: 3)
+                }
+            }
+        }
+        .padding(5)
+        .background(.foreground.opacity(0.25), in: .rect(cornerRadius: 4, style: .continuous))
     }
 
     private var lockScreenButtons: some View {

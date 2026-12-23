@@ -22,7 +22,7 @@ extension UNNotificationContent {
         switch style {
         case .standard:
             content.interruptionLevel = .active
-        case .timeSensitive, .alarm:
+        case .timeSensitive, .interactive, .alarm:
             content.interruptionLevel = .timeSensitive
         }
     }

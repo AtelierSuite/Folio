@@ -1,8 +1,11 @@
 import Foundation
 
 extension NotificationAlertStyle {
-    public static func available(on capabilities: PlatformCapabilities) -> [NotificationAlertStyle] {
-        allCases.filter { $0.isAvailable(on: capabilities) }
+    public static func available(
+        for kind: CalendarItemKind,
+        on capabilities: PlatformCapabilities
+    ) -> [NotificationAlertStyle] {
+        allCases.filter { $0.isAvailable(on: capabilities) && ($0 != .interactive || kind == .reminder) }
     }
 
     public func isAvailable(on capabilities: PlatformCapabilities) -> Bool {

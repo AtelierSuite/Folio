@@ -9,9 +9,11 @@ extension NotificationPlanner {
         after now: Date,
         budget: Int,
         alarmBudget: Int?,
-        eventImages: [CalendarItemReference: URL] = [:]
+        eventImages: [CalendarItemReference: URL] = [:],
+        interactiveAlerts: [String: Date] = [:]
     ) -> NotificationPlan {
         let everything = plan(events: events, reminders: reminders, after: now, budget: .max, eventImages: eventImages)
+            .filter { $0.style != .interactive || interactiveAlerts[$0.reference.localIdentifier] != $0.fireDate }
             .map { alarmBudget != nil || $0.style != .alarm ? $0 : $0.restyled(.timeSensitive) }
             .sorted { ($0.fireDate, $0.id) < ($1.fireDate, $1.id) }
         let allAlarms = everything.filter { $0.style == .alarm }

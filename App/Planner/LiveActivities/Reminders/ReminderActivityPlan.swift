@@ -28,6 +28,11 @@ public struct ReminderActivityPlan: Sendable {
         public var entries: [Entry]
         public let overflow: Int
 
+        /// The reminders due as the activity starts. Later ones in the group still need their own alert.
+        public var alertedDueDates: [String: Date] {
+            Dictionary(entries.filter { $0.due == start }.map { ($0.id, $0.due) }) { first, _ in first }
+        }
+
         init(start: Date, members: [Entry]) {
             self.start = start
             entries = Array(members.prefix(3))

@@ -1,132 +1,67 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Toggle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Group Reminders in Live Activities"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライブアクティビティでリマインダーをまとめる"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在实时活动中将提醒事项分组"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在即時動態中將提醒事項分組"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "실시간 현황에서 미리 알림 그룹화"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Regrouper les rappels dans les activités en direct"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erinnerungen in Live-Aktivitäten gruppieren"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Raggruppa i promemoria nelle attività in tempo reale"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Groepeer herinneringen in live activiteiten"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nhóm lời nhắc trong Hoạt động trực tiếp"
-          }
-        }
-      }
-    },
     "Footer": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reminders due within 15 minutes of each other share one Live Activity while keeping their individual alerts."
+            "value": "Reminders due within 15 minutes of each other share one interactive alert, which plays the sound of the first one. Other alerts arrive as notifications."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "期限が15分以内のリマインダーは、個別の通知を保ったまま1つのライブアクティビティにまとめられます。"
+            "value": "期限が15分以内のリマインダーは1つのインタラクティブな通知にまとめられ、最初のリマインダーのサウンドが鳴ります。そのほかは通常の通知で届きます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "到期时间间隔在 15 分钟内的提醒事项会共享一个实时活动，同时保留各自的通知。"
+            "value": "到期时间间隔在 15 分钟内的提醒事项会共享一个互动提醒，并播放第一个提醒事项的声音。其他提醒会以通知形式送达。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "到期時間間隔在 15 分鐘內的提醒事項會共享一個即時動態，同時保留各自的通知。"
+            "value": "到期時間間隔在 15 分鐘內的提醒事項會共享一個互動提醒，並播放第一個提醒事項的聲音。其他提醒會以通知形式送達。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "마감 시각이 15분 이내인 미리 알림은 개별 알림을 유지하면서 하나의 실시간 현황을 공유합니다."
+            "value": "마감 시각이 15분 이내인 미리 알림은 하나의 대화형 알림을 공유하며 첫 번째 미리 알림의 사운드를 재생합니다. 그 밖의 알림은 일반 알림으로 전달됩니다."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les rappels espacés de moins de 15 minutes partagent une Activité en direct tout en conservant leurs alertes individuelles."
+            "value": "Les rappels espacés de moins de 15 minutes partagent une alerte interactive, qui joue le son du premier. Les autres alertes arrivent sous forme de notifications."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erinnerungen innerhalb von 15 Minuten teilen sich eine Live-Aktivität und behalten ihre eigenen Hinweise."
+            "value": "Erinnerungen innerhalb von 15 Minuten teilen sich einen interaktiven Hinweis, der den Ton der ersten Erinnerung abspielt. Andere Hinweise kommen als Mitteilungen an."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I promemoria entro 15 minuti l’uno dall’altro condividono un’Attività in tempo reale mantenendo i propri avvisi."
+            "value": "I promemoria entro 15 minuti l’uno dall’altro condividono un avviso interattivo, che riproduce il suono del primo. Gli altri avvisi arrivano come notifiche."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Herinneringen binnen 15 minuten van elkaar delen één Live Activiteit met behoud van hun eigen meldingen."
+            "value": "Herinneringen binnen 15 minuten van elkaar delen één interactieve melding, die het geluid van de eerste afspeelt. Andere meldingen komen binnen als gewone berichtgeving."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Các lời nhắc cách nhau trong vòng 15 phút dùng chung một Hoạt động trực tiếp nhưng vẫn giữ thông báo riêng."
+            "value": "Các lời nhắc cách nhau trong vòng 15 phút dùng chung một cảnh báo tương tác, phát âm thanh của lời nhắc đầu tiên. Các cảnh báo khác được gửi dưới dạng thông báo."
           }
         }
       }

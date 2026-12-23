@@ -13,6 +13,12 @@ struct CalendarNotificationDetailView: View {
                 NotificationSoundPicker(kind: calendar.kind, calendar: calendar, player: player)
             } header: {
                 Text(String(localized: "Row.Title", table: "NotificationStyles"))
+            } footer: {
+                #if os(iOS)
+                if style == .interactive {
+                    InteractiveStyleFooter()
+                }
+                #endif
             }
             if calendar.kind == .event {
                 Section {

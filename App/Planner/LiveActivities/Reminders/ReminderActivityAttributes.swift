@@ -5,7 +5,11 @@ import Foundation
 public struct ReminderActivityAttributes: ActivityAttributes {
     public typealias ContentState = ReminderActivityPlan.Group
 
-    public init() {}
+    public let sound: NotificationSound?
+
+    public init(sound: NotificationSound) {
+        self.sound = sound
+    }
 
     @MainActor
     static func removeCompleted(_ identifier: String) async {
@@ -15,8 +19,12 @@ public struct ReminderActivityAttributes: ActivityAttributes {
             group.entries.removeAll { $0.id == identifier }
             if group.overflow > 0 {
                 let hidden = CalendarVisibilityStorage().hiddenCalendarIdentifiers
+                let resolver = NotificationStyleResolver(capabilities: .current)
                 let reminders = await EventKitDataSource.shared.incompleteReminders()
-                    .filter { $0.id != identifier && !hidden.contains($0.listIdentifier) }
+                    .filter {
+                        $0.id != identifier && !hidden.contains($0.listIdentifier)
+                            && resolver.style(for: $0.reference) == .interactive
+                    }
                 let plan = ReminderActivityPlan(reminders: reminders, now: group.start, activeStarts: [group.start])
                 if let refreshed = plan.groups.first, refreshed.start == group.start {
                     group = refreshed

@@ -48,9 +48,10 @@ struct NotificationStyleResolverTests {
         #expect(iPhoneResolver.style(for: reference) == .alarm)
     }
 
-    @Test func availableStylesHideAlarmOnMac() {
-        #expect(NotificationAlertStyle.available(on: iPhone) == [.standard, .timeSensitive, .alarm])
-        #expect(NotificationAlertStyle.available(on: mac) == [.standard, .timeSensitive])
+    @Test func availableStylesDependOnItemKindAndPlatform() {
+        #expect(NotificationAlertStyle.available(for: .event, on: iPhone) == [.standard, .timeSensitive, .alarm])
+        #expect(NotificationAlertStyle.available(for: .reminder, on: iPhone) == NotificationAlertStyle.allCases)
+        #expect(NotificationAlertStyle.available(for: .reminder, on: mac) == [.standard, .timeSensitive])
     }
 
     @Test func initialDefaultIsNotStored() throws {
