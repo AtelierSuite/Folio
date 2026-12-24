@@ -84,6 +84,24 @@ struct EventDraftTests {
         #expect(draft.hasValidDates)
     }
 
+    @Test(arguments: [1, 3])
+    func movingAnAllDayEventAcrossAClockChangeKeepsItsDays(dayCount: Int) throws {
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
+        func day(_ month: Int, _ day: Int) throws -> Date {
+            try #require(berlin.date(from: DateComponents(year: 2026, month: month, day: day)))
+        }
+        for (month, first) in [(3, 29), (10, 25)] {
+            var draft = EventDraft(
+                calendarIdentifier: "work", startDate: try day(6, 1), endDate: try day(6, 1 + dayCount), isAllDay: true
+            )
+            draft.moveStart(to: try day(month, first), calendar: berlin)
+            #expect(draft.endDate == berlin.date(byAdding: .day, value: dayCount, to: draft.startDate))
+            draft.moveStart(to: try day(6, 1), calendar: berlin)
+            #expect(try draft.endDate == day(6, 1 + dayCount))
+        }
+    }
+
     @Test func seriesEditKeepsTimeShiftAndNewDuration() {
         let draft = EventDraft(
             title: "Standup",

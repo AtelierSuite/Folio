@@ -31,7 +31,7 @@ public struct EventIntentActions {
         let event = try await event(for: entity)
         guard !event.isReadOnly else { throw PlannerIntentError.readOnly }
         let draft = try await PlannerIntentError.rewording(notFound: .eventNotFound) {
-            changes.applied(to: try await store.eventDraft(for: event))
+            changes.applied(to: try await store.eventDraft(for: event), calendar: calendar)
         }
         let reference = try await PlannerIntentError.rewording(notFound: .eventNotFound) {
             try await store.updateEvent(event, with: draft, span: .thisEvent, calendar: calendar)

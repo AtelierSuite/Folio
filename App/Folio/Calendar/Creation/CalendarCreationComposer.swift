@@ -22,7 +22,7 @@ enum CalendarCreationComposer: Identifiable {
             calendar: calendar
         )
         if slot.hasTime {
-            draft.moveStart(to: slot.date)
+            draft.moveStart(to: slot.date, calendar: calendar)
         }
         return .event(draft)
     }
