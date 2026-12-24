@@ -11,7 +11,9 @@ struct SettingsCategoryGroup: Hashable {
 
     static var groups: [SettingsCategoryGroup] {
         var groups = [
-            SettingsCategoryGroup(header: nil, categories: [.accounts, .general, .notifications, .intelligence]),
+            SettingsCategoryGroup(
+                header: nil, categories: [.accounts, .general, .notifications, .mcpServer, .intelligence]
+            ),
             SettingsCategoryGroup(header: nil, categories: [.calendars, .reminders, .locations, .notes]),
             SettingsCategoryGroup(
                 header: String(localized: "Group.StartingTheDay", table: "Settings"),
@@ -27,7 +29,7 @@ struct SettingsCategoryGroup: Hashable {
             ),
             SettingsCategoryGroup(
                 header: String(localized: "Group.System", table: "Settings"),
-                categories: [.search, .mcpServer, .advanced]
+                categories: [.search, .advanced]
             )
         ]
         #if DEBUG
