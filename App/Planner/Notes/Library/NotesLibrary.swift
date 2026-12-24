@@ -18,6 +18,8 @@ public final class NotesLibrary {
     public internal(set) var isMigrating = false
     public internal(set) var isICloudSignedIn = NotesLocation.isICloudAvailable
 
+    @ObservationIgnored let openSessions = NSHashTable<NoteEditingSession>.weakObjects()
+    @ObservationIgnored var outsideEdits: [OutsideNoteEdit] = []
     let settings: NotesStorageSettings
     let searchIndexer: NoteSpotlightIndexer?
     let index: NoteIndexStore

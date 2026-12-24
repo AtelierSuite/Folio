@@ -16,7 +16,7 @@ extension NotesLibrary {
         return result
     }
 
-    private func patchSavedNote(_ savedNote: Note) {
+    func patchSavedNote(_ savedNote: Note) {
         guard let existingIndex = notes.firstIndex(where: { $0.url == savedNote.url }) else {
             scheduleRefresh()
             return

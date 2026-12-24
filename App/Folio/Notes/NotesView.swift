@@ -59,6 +59,17 @@ struct NotesView: View {
                 await openNote(at: newSelection)
             }
         }
+        .onChange(of: session?.url) { oldURL, newURL in
+            if let newURL, selection == oldURL {
+                selection = newURL
+            }
+        }
+        .onChange(of: session?.isClosed) { _, isClosed in
+            if isClosed == true {
+                selection = nil
+                session = nil
+            }
+        }
         .onChange(of: library.notes) { _, notes in
             session?.reloadIfChangedElsewhere(in: notes)
         }

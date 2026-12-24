@@ -5,8 +5,8 @@ extension NotesLibrary {
         linkedNotes.note(linkedTo: event.reference)
     }
 
-    public func dailyNote(on date: Date) -> LinkedNote? {
-        linkedNotes.dailyNote(on: date)
+    public func dailyNote(on date: Date, timeZone: TimeZone = .current) -> LinkedNote? {
+        linkedNotes.dailyNote(on: date, timeZone: timeZone)
     }
 
     public func eventLinks(forNote url: URL) -> [NoteLink] {
@@ -22,32 +22,32 @@ extension NotesLibrary {
     }
 
     /// Returns the note already linked to `event` if there is one.
-    public func createNote(for event: CalendarEvent) async throws -> URL {
+    public func createNote(for event: CalendarEvent, timeZone: TimeZone = .current) async throws -> URL {
         if let existing = linkedNote(for: event) {
             return existing.url
         }
-        let template = LinkedNoteTemplate.eventNote(for: event)
+        let template = LinkedNoteTemplate.eventNote(for: event, timeZone: timeZone)
         let note = try await createNote(titled: template.title, text: template.text)
-        link(note.url, to: event)
+        link(note.url, to: event, timeZone: timeZone)
         return note.url
     }
 
     /// Returns the day's note already in the library if there is one.
-    public func createDailyNote(on date: Date) async throws -> URL {
-        if let existing = dailyNote(on: date) {
+    public func createDailyNote(on date: Date, timeZone: TimeZone = .current) async throws -> URL {
+        if let existing = dailyNote(on: date, timeZone: timeZone) {
             return existing.url
         }
-        let template = LinkedNoteTemplate.dailyNote(on: date)
+        let template = LinkedNoteTemplate.dailyNote(on: date, timeZone: timeZone)
         let note = try await requireStore().createNoteIfMissing(
-            atRelativePath: DailyNoteNaming.relativePath(for: date), text: template.text
+            atRelativePath: DailyNoteNaming.relativePath(for: date, timeZone: timeZone), text: template.text
         )
         await refresh()
         return note.url
     }
 
-    public func link(_ url: URL, to event: CalendarEvent) {
+    public func link(_ url: URL, to event: CalendarEvent, timeZone: TimeZone = .current) {
         guard let location = indexLocation, let path = store?.relativePath(of: url) else { return }
-        index.link(notePath: path, in: location, to: NoteLinkEvent(event: event))
+        index.link(notePath: path, in: location, to: NoteLinkEvent(event: event, timeZone: timeZone))
         updateLinkedNotes()
     }
 

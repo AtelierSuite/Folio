@@ -45,7 +45,7 @@ private struct RecapNoteSessionContent: View {
         case .loading:
             ProgressView()
         case .ready:
-            NoteEditorView(text: $session.text, noteURL: session.url, focusesOnAppear: false)
+            NoteEditorView(session: session, focusesOnAppear: false)
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if let message = session.saveFailureMessage {
                         NoteSaveFailedBanner(message: message, onRetry: session.retrySave)

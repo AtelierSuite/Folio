@@ -14,31 +14,41 @@ public final class NoteEditingSession {
     public let focusesEditorOnOpen: Bool
     public private(set) var state = State.loading
     public private(set) var savedNote: Note?
+    public private(set) var isClosed = false
     public private(set) var saveFailureMessage: String?
     public var conflictedCopyURL: URL?
     public var text = "" {
         didSet {
-            if text != oldValue {
+            if text != oldValue, !isApplyingNote {
+                lastTypedTime = .now
                 scheduleSave()
             }
         }
     }
 
+    /// Whether the editor holds text it hasn't passed on yet, such as an unfinished conversion.
+    @ObservationIgnored public var hasPendingInput: () -> Bool = { false }
+
+    @ObservationIgnored private let typingPause: Duration
+    @ObservationIgnored private var lastTypedTime: ContinuousClock.Instant?
+    @ObservationIgnored private var isApplyingNote = false
     @ObservationIgnored private let library: NotesLibrary
     @ObservationIgnored private let saveDelay: Duration
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var latestSave: Task<Void, Never>?
     @ObservationIgnored private var saveGeneration = 0
-    @ObservationIgnored private var isClosed = false
     @ObservationIgnored private var failedSaveAttempts = 0
 
     public init(
-        url: URL, library: NotesLibrary, focusesEditorOnOpen: Bool = false, saveDelay: Duration = .seconds(1)
+        url: URL, library: NotesLibrary, focusesEditorOnOpen: Bool = false, saveDelay: Duration = .seconds(1),
+        typingPause: Duration = .seconds(10)
     ) {
         self.url = url
         self.focusesEditorOnOpen = focusesEditorOnOpen
         self.library = library
         self.saveDelay = saveDelay
+        self.typingPause = typingPause
+        library.openSessions.add(self)
     }
 
     public var title: String {
@@ -51,6 +61,7 @@ public final class NoteEditingSession {
 
     public func load() async {
         state = .loading
+        await library.waitForOutsideEdit(of: url)
         do {
             apply(try await library.read(url))
             state = .ready
@@ -131,6 +142,7 @@ public final class NoteEditingSession {
     }
 
     private func save() async {
+        await library.waitForOutsideEdit(of: url)
         guard !isClosed, let savedNote, hasUnsavedChanges else {
             return
         }
@@ -157,8 +169,42 @@ public final class NoteEditingSession {
 
     private func apply(_ note: Note) {
         savedNote = note
+        isApplyingNote = true
+        defer { isApplyingNote = false }
         if text != note.text {
             text = note.text
         }
+    }
+}
+
+/// What an edit by an AI app asks of the note's open editors.
+extension NoteEditingSession {
+    var hasUnsavedInput: Bool {
+        hasUnsavedChanges || hasPendingInput()
+    }
+
+    /// Whether changing the note now would get in the way of the person opening it, typing in it, or answering
+    /// a question about it.
+    var isInUse: Bool {
+        guard state != .loading, !hasUnsavedInput, saveTask == nil, latestSave == nil, conflictedCopyURL == nil else {
+            return true
+        }
+        return lastTypedTime.map { ContinuousClock.now - $0 < typingPause } ?? false
+    }
+
+    func show(_ note: Note) {
+        guard state == .ready else { return }
+        apply(Note(url: url, modifiedDate: note.modifiedDate, text: note.text))
+    }
+
+    /// The person typed while `note` was being written, so their text is saved over it.
+    func keepText(over note: Note) {
+        savedNote = Note(url: url, modifiedDate: note.modifiedDate, text: note.text)
+        scheduleSave()
+    }
+
+    func didMoveToTrash() {
+        close()
+        state = .failed(CocoaError(.fileNoSuchFile).localizedDescription)
     }
 }

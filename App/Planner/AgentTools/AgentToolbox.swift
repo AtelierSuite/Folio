@@ -10,13 +10,15 @@ public struct AgentToolbox {
     /// Read once per call, as the user can travel while Folio is open.
     private(set) var calendar: Calendar
     let now: () -> Date
+    let isShowingDialog: () -> Bool
 
     public init(
         calendarStore: CalendarStore,
         notesLibrary: NotesLibrary,
         visibilityStorage: CalendarVisibilityStorage = CalendarVisibilityStorage(),
         calendar: @escaping () -> Calendar = SystemTimeObserver.systemCalendar,
-        now: @escaping () -> Date = { .now }
+        now: @escaping () -> Date = { .now },
+        isShowingDialog: @escaping () -> Bool = { false }
     ) {
         self.calendarStore = calendarStore
         self.notesLibrary = notesLibrary
@@ -24,6 +26,7 @@ public struct AgentToolbox {
         currentCalendar = calendar
         self.calendar = calendar()
         self.now = now
+        self.isShowingDialog = isShowingDialog
     }
 
     public var instructions: String {
