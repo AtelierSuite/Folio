@@ -7,6 +7,7 @@ struct MarkdownEditor: View {
     var baseURL: URL?
     var focusesOnAppear = false
     var imageAttacher: MarkdownImageAttacher?
+    var onAppearWithController: ((MarkdownEditorController) -> Void)?
     @State private var controller = MarkdownEditorController()
     @State private var isPickingPhoto = false
     @State private var isPickingFile = false
@@ -33,6 +34,7 @@ struct MarkdownEditor: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .onAppear { onAppearWithController?(controller) }
         .animation(.smooth(duration: 0.25), value: controller.isEditing)
         .modifier(MarkdownImagePickers(
             isPickingPhoto: $isPickingPhoto,

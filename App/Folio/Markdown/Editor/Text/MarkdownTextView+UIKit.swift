@@ -103,6 +103,10 @@ final class MarkdownUITextView: UITextView, MarkdownTextHost {
         set { selectedRange = newValue }
     }
 
+    var isConvertingText: Bool {
+        markedTextRange != nil
+    }
+
     var markdownUndoManager: UndoManager {
         textUndoManager
     }

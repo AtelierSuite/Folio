@@ -53,13 +53,13 @@ public struct EventChanges: Sendable, Equatable {
         self.notes = notes
     }
 
-    func applied(to draft: EventDraft) -> EventDraft {
+    func applied(to draft: EventDraft, calendar: Calendar) -> EventDraft {
         var draft = draft
         if let title = title?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {
             draft.title = title
         }
         if let startDate {
-            draft.moveStart(to: startDate)
+            draft.moveStart(to: startDate, calendar: calendar)
         }
         if let endDate {
             draft.endDate = endDate

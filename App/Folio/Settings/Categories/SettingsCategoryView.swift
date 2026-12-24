@@ -29,7 +29,19 @@ struct SettingsCategoryView: View {
         case .weather: WeatherSettingsView()
         case .birthdays: BirthdaySettingsView()
         case .search: SearchSettingsView()
+        case .mcpServer:
+            #if os(macOS)
+            MCPServerSettingsView()
+            #else
+            EmptyView()
+            #endif
         case .advanced: AdvancedSettingsView()
+        case .attributions:
+            #if os(macOS)
+            AttributionsSettingsView()
+            #else
+            EmptyView()
+            #endif
         #if DEBUG
         case .debug: DebugSettingsView()
         #endif

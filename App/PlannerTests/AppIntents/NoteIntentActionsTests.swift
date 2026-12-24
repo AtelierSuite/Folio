@@ -11,14 +11,8 @@ struct NoteIntentActionsTests {
 
     init() async throws {
         directory = try TemporaryDirectory()
-        let defaults = try #require(UserDefaults(suiteName: "NoteIntentActionsTests.\(UUID().uuidString)"))
-        let settings = NotesStorageSettings(defaults: defaults)
-        settings.mode = .onMyDevice
-        library = NotesLibrary(settings: settings)
+        library = NotesLibrary(settings: try .usingFolder(try directory.makeSubdirectory("Vault")))
         await library.start()
-        try await library.switchMode(
-            to: .customFolder, folderURL: try directory.makeSubdirectory("Vault"), migratingNotes: false
-        )
         actions = NoteIntentActions(library: library)
     }
 

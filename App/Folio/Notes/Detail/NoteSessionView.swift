@@ -3,7 +3,7 @@ import SwiftUI
 
 struct NoteSessionView: View {
     @Environment(NotesLibrary.self) private var library
-    @Bindable var session: NoteEditingSession
+    let session: NoteEditingSession
     let onRename: (URL) -> Void
     let onTrash: (URL) -> Void
 
@@ -31,14 +31,7 @@ struct NoteSessionView: View {
                     NoteActionsMenu(noteURL: session.url, onTrash: onTrash)
                 }
             }
-            .alert(
-                String(localized: "Conflict.Title", table: "Notes"),
-                isPresented: isShowingConflict
-            ) {
-                Button(String(localized: "Action.OK", table: "Notes")) {}
-            } message: {
-                Text(String(localized: "Conflict.Message", table: "Notes"))
-            }
+            .noteConflictAlert(for: session)
     }
 
     @ViewBuilder
@@ -47,7 +40,7 @@ struct NoteSessionView: View {
         case .loading:
             ProgressView(String(localized: "Detail.Loading", table: "Notes"))
         case .ready:
-            NoteEditorView(text: $session.text, noteURL: session.url, focusesOnAppear: session.focusesEditorOnOpen)
+            NoteEditorView(session: session, focusesOnAppear: session.focusesEditorOnOpen)
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if let message = session.saveFailureMessage {
                         NoteSaveFailedBanner(message: message, onRetry: session.retrySave)
@@ -60,16 +53,5 @@ struct NoteSessionView: View {
                 description: Text(message)
             )
         }
-    }
-
-    private var isShowingConflict: Binding<Bool> {
-        Binding(
-            get: { session.conflictedCopyURL != nil },
-            set: { isPresented in
-                if !isPresented {
-                    session.conflictedCopyURL = nil
-                }
-            }
-        )
     }
 }

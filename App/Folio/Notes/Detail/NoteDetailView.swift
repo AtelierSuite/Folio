@@ -9,7 +9,7 @@ struct NoteDetailView: View {
     var body: some View {
         if let session {
             NoteSessionView(session: session, onRename: onRename, onTrash: onTrash)
-                .id(session.url)
+                .id(ObjectIdentifier(session))
         } else {
             ContentUnavailableView {
                 Label(String(localized: "Detail.NoSelection.Title", table: "Notes"), image: "steno")

@@ -2,6 +2,9 @@ import Foundation
 import os
 
 enum FileCoordination {
+    /// Set around work whose writes must not land once its task is cancelled.
+    @TaskLocal static var cancelsWritesWithTask = false
+
     private final class PresenterStorage: @unchecked Sendable {
         weak var presenter: NotesFolderPresenter?
     }

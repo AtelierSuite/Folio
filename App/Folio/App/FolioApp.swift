@@ -35,6 +35,7 @@ struct FolioApp: App {
     #if os(macOS)
     @NSApplicationDelegateAdaptor private var appDelegate: FolioAppDelegate
     @State private var menuBarAgenda = MenuBarAgenda()
+    @State private var mcpServer: MCPServerController
     #endif
 
     static let mainWindowIdentifier = "main"
@@ -87,6 +88,7 @@ struct FolioApp: App {
         Self.registerIntentDependencies(countdowns, notesLibrary, noteNavigator, destinationRequests)
         #if os(macOS)
         _menuBarAgenda = State(initialValue: .started(with: calendarStore))
+        _mcpServer = State(initialValue: .started(with: calendarStore, notesLibrary))
         #endif
     }
 
@@ -190,6 +192,7 @@ struct FolioApp: App {
             .environment(flexTime)
             .environment(medicationStore)
             .environment(recapCenter)
+            .environment(mcpServer)
             .followsSystemTime(systemTime)
         }
         FolioMenuBarExtra(

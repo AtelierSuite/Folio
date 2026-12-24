@@ -23,12 +23,18 @@ public struct NewReminderRequest: Sendable, Equatable {
 public struct ReminderChanges: Sendable, Equatable {
     public var title: String?
     public var dueDate: Date?
+    /// Whether `dueDate` is a time; `nil` takes midnight to mean just the day.
+    public var hasDueTime: Bool?
     public var listIdentifier: String?
     public var notes: String?
 
-    public init(title: String? = nil, dueDate: Date? = nil, listIdentifier: String? = nil, notes: String? = nil) {
+    public init(
+        title: String? = nil, dueDate: Date? = nil, hasDueTime: Bool? = nil, listIdentifier: String? = nil,
+        notes: String? = nil
+    ) {
         self.title = title
         self.dueDate = dueDate
+        self.hasDueTime = hasDueTime
         self.listIdentifier = listIdentifier
         self.notes = notes
     }
@@ -40,6 +46,9 @@ public struct ReminderChanges: Sendable, Equatable {
         }
         if let dueDate {
             draft.setIntentDueDate(dueDate, calendar: calendar)
+            if let hasDueTime {
+                draft.hasDueTime = hasDueTime
+            }
         }
         if let listIdentifier {
             draft.listIdentifier = listIdentifier

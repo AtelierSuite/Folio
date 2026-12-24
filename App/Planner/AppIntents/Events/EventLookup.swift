@@ -20,7 +20,10 @@ public struct EventLookup: Sendable {
         self.calendar = calendar
     }
 
-    public func events(withIdentifiers identifiers: [EventEntity.ID], now: Date = .now) async -> [CalendarEvent] {
+    /// With a calendar, never finds the copy of an invitation in another one.
+    public func events(
+        withIdentifiers identifiers: [EventEntity.ID], now: Date = .now, in calendarIdentifier: String? = nil
+    ) async -> [CalendarEvent] {
         var found: [CalendarEvent] = []
         var searchedEvents: [CalendarEvent]?
         for identifier in identifiers {
@@ -34,7 +37,10 @@ public struct EventLookup: Sendable {
                 }
                 candidates = searchedEvents ?? []
             }
-            if let match = Self.event(identifiedBy: identifier, reference: reference, in: candidates) {
+            let allowed = candidates.filter {
+                calendarIdentifier == nil || $0.calendarIdentifier == calendarIdentifier
+            }
+            if let match = Self.event(identifiedBy: identifier, reference: reference, in: allowed) {
                 found.append(match)
             }
         }

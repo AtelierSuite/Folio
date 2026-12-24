@@ -11,6 +11,7 @@
 		44A24B7A717BD9C741251134 /* Planner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2FB50B7C60308378A0D2FDFB /* Planner.framework */; };
 		68A0368D961685EB85497CDE /* Planner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2FB50B7C60308378A0D2FDFB /* Planner.framework */; };
 		6D81656FDFD2C6209E74502B /* Planner.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 2FB50B7C60308378A0D2FDFB /* Planner.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		3C900C0DE000000000000001 /* MCP in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = 3C900C0DE000000000000003 /* MCP */; };
 		A1D0C0DE0000000000000001 /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = A1D0C0DE0000000000000003 /* Markdown */; };
 		EE4F42DAE8856F1A2AC4A4AB /* FolioWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2D1776F9E773F75107F07B2C /* FolioWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F08A7111160B1A3738CF5A3B /* Planner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2FB50B7C60308378A0D2FDFB /* Planner.framework */; };
@@ -305,6 +306,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F08A7111160B1A3738CF5A3B /* Planner.framework in Frameworks */,
+				3C900C0DE000000000000001 /* MCP in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -427,6 +429,7 @@
 			);
 			name = Folio;
 			packageProductDependencies = (
+				3C900C0DE000000000000003 /* MCP */,
 			);
 			productName = Folio;
 			productReference = 5B8BAAD0990BFEBF5AC22207 /* Folio.app */;
@@ -629,6 +632,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				A1D0C0DE0000000000000004 /* XCRemoteSwiftPackageReference "swift-markdown" */,
+				3C900C0DE000000000000002 /* XCRemoteSwiftPackageReference "swift-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 62523BE78BDC40FAA03B8BBD /* Products */;
@@ -923,6 +927,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = YES;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_RESOURCE_ACCESS_CALENDARS = YES;
@@ -1157,6 +1162,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = YES;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_RESOURCE_ACCESS_CALENDARS = YES;
@@ -1577,6 +1583,14 @@
 				minimumVersion = 0.9.0;
 			};
 		};
+		3C900C0DE000000000000002 /* XCRemoteSwiftPackageReference "swift-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/modelcontextprotocol/swift-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1584,6 +1598,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A1D0C0DE0000000000000004 /* XCRemoteSwiftPackageReference "swift-markdown" */;
 			productName = Markdown;
+		};
+		3C900C0DE000000000000003 /* MCP */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3C900C0DE000000000000002 /* XCRemoteSwiftPackageReference "swift-sdk" */;
+			productName = MCP;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

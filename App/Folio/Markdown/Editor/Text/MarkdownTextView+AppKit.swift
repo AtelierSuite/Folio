@@ -169,6 +169,10 @@ final class MarkdownNSTextView: NSTextView, MarkdownTextHost {
         set { setSelectedRange(newValue) }
     }
 
+    var isConvertingText: Bool {
+        hasMarkedText()
+    }
+
     var markdownUndoManager: UndoManager {
         textUndoManager
     }

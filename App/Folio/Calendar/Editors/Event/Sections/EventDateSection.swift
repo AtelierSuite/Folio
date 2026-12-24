@@ -14,7 +14,7 @@ struct EventDateSection: View {
     }
 
     private var startDate: Binding<Date> {
-        Binding(get: { draft.startDate }, set: { draft.moveStart(to: $0) })
+        Binding(get: { draft.startDate }, set: { draft.moveStart(to: $0, calendar: calendar) })
     }
 
     /// All-day events end at midnight after their last day, so the picker shows the last day instead.

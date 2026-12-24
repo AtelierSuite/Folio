@@ -66,7 +66,15 @@ extension EventDraft {
         alerts = alerts.isEmpty ? [] : [EventAlert.defaultAlert(isAllDay: isAllDay)]
     }
 
-    public mutating func moveStart(to newStart: Date) {
+    /// All-day events keep their number of days, which aren't all 24 hours long.
+    public mutating func moveStart(to newStart: Date, calendar: Calendar = .current) {
+        guard !isAllDay else {
+            let end = Self.allDayEnd(from: startDate, to: endDate, calendar: calendar)
+            let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: startDate), to: end)
+            startDate = newStart
+            endDate = calendar.date(byAdding: days, to: calendar.startOfDay(for: newStart)) ?? newStart
+            return
+        }
         let currentDuration = max(duration, 0)
         startDate = newStart
         endDate = newStart.addingTimeInterval(currentDuration)
