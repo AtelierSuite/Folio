@@ -25,6 +25,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     case weather
     case birthdays
     case search
+    case mcpServer
     case advanced
     #if DEBUG
     case debug
@@ -57,6 +58,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .weather: String(localized: "Category.Weather", table: "Settings")
         case .birthdays: String(localized: "Category.Birthdays", table: "Settings")
         case .search: String(localized: "Category.Search", table: "Settings")
+        case .mcpServer: String(localized: "Title", table: "MCPServer")
         case .advanced: String(localized: "Category.Advanced", table: "Settings")
         #if DEBUG
         case .debug: String(localized: "Category.Debug", table: "Settings")
@@ -89,6 +91,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .weather: .settingsWeather
         case .birthdays: .settingsBirthdays
         case .search: .settingsSearch
+        case .mcpServer: .settingsMcpServer
         case .advanced: .settingsAdvanced
         #if DEBUG
         case .debug: .settingsDebug
@@ -111,6 +114,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .energyLevel, .sleep: capabilities.supports(.sleep)
         case .medications: capabilities.supports(.medications)
         case .workouts: capabilities.supports(.workouts)
+        case .mcpServer: capabilities.supports(.mcpServer)
         default: true
         }
     }
