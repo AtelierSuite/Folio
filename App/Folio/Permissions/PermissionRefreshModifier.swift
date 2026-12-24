@@ -9,10 +9,20 @@ struct PermissionRefreshModifier: ViewModifier {
         content
             .onChange(of: scenePhase, initial: true) { _, phase in
                 guard phase == .active else { return }
-                Task {
-                    await center.refresh()
-                }
+                refresh()
             }
+            #if os(macOS)
+            // scenePhase stays active on the Mac while another app, such as System Settings, is in front.
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                refresh()
+            }
+            #endif
+    }
+
+    private func refresh() {
+        Task {
+            await center.refresh()
+        }
     }
 }
 
