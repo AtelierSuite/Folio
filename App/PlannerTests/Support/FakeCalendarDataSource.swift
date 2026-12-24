@@ -81,7 +81,12 @@ final class FakeCalendarDataSource: CalendarDataSource {
     }
 
     @concurrent func setCompleted(_ isCompleted: Bool, reminderIdentifier: String) async throws {
-        state.withLock { $0.completedReminderIdentifiers[reminderIdentifier] = isCompleted }
+        state.withLock { state in
+            state.completedReminderIdentifiers[reminderIdentifier] = isCompleted
+            if isCompleted {
+                state.advanceRecurringReminder(identifier: reminderIdentifier)
+            }
+        }
     }
 
     func changes() -> AsyncStream<Void> {

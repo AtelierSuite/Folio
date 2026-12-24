@@ -51,6 +51,38 @@ struct UndoReminderTests {
         #expect(context.source.completedReminderIdentifiers["Groceries"] == false)
     }
 
+    private var weekly: ReminderItem {
+        var draft = ReminderDraft(groceries)
+        draft.recurrence = ReminderRecurrence(frequency: .weekly)
+        return groceries.applying(draft)
+    }
+
+    @Test func undoingARecurringCompletionRestoresTheSeries() async throws {
+        let context = try await UndoTestContext(reminders: [weekly])
+        let occurrence = try #require(try await context.coordinator.setCompleted(true, for: weekly))
+
+        #expect(occurrence.isCompleted)
+        #expect(occurrence.id != weekly.id)
+        #expect(occurrence.dueDate == weekly.dueDate)
+        await context.undo()
+        #expect(context.source.storedReminders == [weekly])
+        await context.redo()
+        #expect(context.source.storedReminders.count == 2)
+        await context.undo()
+        #expect(context.source.storedReminders == [weekly])
+    }
+
+    @Test func reopeningACompletedOccurrenceRestoresTheSeries() async throws {
+        let context = try await UndoTestContext(reminders: [weekly])
+        let occurrence = try #require(try await context.coordinator.setCompleted(true, for: weekly))
+        try await context.coordinator.reopen(occurrence, of: weekly)
+
+        #expect(context.source.storedReminders == [weekly])
+        #expect(context.coordinator.toast?.action == .uncomplete)
+        await context.undo()
+        #expect(context.source.storedReminders.count == 2)
+    }
+
     @Test func movingSeveralRemindersIsOneUndoableChange() async throws {
         let timed = Fixtures.reminder(local: "Call", due: Fixtures.date(2026, 10, 29, hour: 17))
         var allDay = Fixtures.reminder(local: "Laundry", due: Fixtures.date(2026, 10, 27))
