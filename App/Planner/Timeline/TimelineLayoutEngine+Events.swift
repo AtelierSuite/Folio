@@ -15,7 +15,12 @@ extension TimelineLayoutEngine {
         groupsRemindersWithEvents: Bool = true
     ) async -> TimelineContents {
         let entries = AssociatedReminders.entries(
-            events: events, reminders: reminders, calendar: days.calendar, grouping: groupsRemindersWithEvents
+            events: events,
+            reminders: reminders,
+            calendar: days.calendar,
+            grouping: groupsRemindersWithEvents,
+            compactsMultiDayEvents: compactsMultiDayEvents,
+            floatingSourceTimeZone: floatingSourceTimeZone
         ) + otherEntries
         return TimelineContents(entries: entries, layout: layout(entries))
     }

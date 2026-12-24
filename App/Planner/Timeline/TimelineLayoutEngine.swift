@@ -24,7 +24,7 @@ public struct TimelineLayoutEngine: Sendable {
         var allDayEntries: [(entry: TimelineEntry, interval: DateInterval)] = []
         for entry in entries {
             let interval = resolver.interval(for: entry)
-            if entry.isAllDay || shouldCompact(entry, interval: interval) {
+            if entry.isAllDay || shouldCompact(entry, using: resolver) {
                 allDayEntries.append((entry, interval))
             } else {
                 timedEntries.append((entry, interval))
@@ -37,10 +37,8 @@ public struct TimelineLayoutEngine: Sendable {
         )
     }
 
-    private func shouldCompact(_ entry: TimelineEntry, interval: DateInterval) -> Bool {
-        guard compactsMultiDayEvents, entry.kind == .event else { return false }
-        guard let nextDay = days.calendar.date(byAdding: .day, value: 1, to: interval.start) else { return false }
-        return interval.end >= nextDay
+    private func shouldCompact(_ entry: TimelineEntry, using resolver: TimelineEntryResolver) -> Bool {
+        compactsMultiDayEvents && entry.kind == .event && resolver.spansFullDay(entry)
     }
 
     public func currentTimePosition(at date: Date) -> TimelineTimePosition? {
