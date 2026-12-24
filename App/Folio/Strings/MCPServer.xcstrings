@@ -397,61 +397,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KI-Apps auf diesem Mac, etwa Claude Code, können deine Kalender, Erinnerungen und Notizen lesen und ändern, solange Folio geöffnet ist. Gelesene Inhalte werden möglicherweise an ihren KI-Anbieter gesendet. Gelöschte Ereignisse und Erinnerungen können nicht wiederhergestellt werden. Im Nur-Lesen-Modus können sie nichts ändern."
+            "value" : "KI-Apps auf diesem Mac, etwa Claude Code, können deine Kalender, Erinnerungen und Notizen lesen, solange Folio geöffnet ist. Gelesene Inhalte werden möglicherweise an ihren KI-Anbieter gesendet. Wenn du den Nur-Lesen-Modus ausschaltest, können sie sie auch ändern und löschen. Gelöschte Ereignisse und Erinnerungen können nicht wiederhergestellt werden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI apps on this Mac, such as Claude Code, can read and change your calendars, reminders and notes while Folio is open. What they read may be sent to their AI provider. Deleted events and reminders can’t be recovered. In Read-Only Mode, they can’t change anything."
+            "value" : "AI apps on this Mac, such as Claude Code, can read your calendars, reminders and notes while Folio is open. What they read may be sent to their AI provider. If you turn off Read-Only Mode, they can also change and delete them. Deleted events and reminders can’t be recovered."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les apps d’IA sur ce Mac, comme Claude Code, peuvent lire et modifier vos calendriers, rappels et notes lorsque Folio est ouvert. Ce qu’elles lisent peut être envoyé à leur fournisseur d’IA. Les événements et rappels supprimés ne peuvent pas être récupérés. En mode lecture seule, elles ne peuvent rien modifier."
+            "value" : "Les apps d’IA sur ce Mac, comme Claude Code, peuvent lire vos calendriers, rappels et notes lorsque Folio est ouvert. Ce qu’elles lisent peut être envoyé à leur fournisseur d’IA. Si vous désactivez le mode lecture seule, elles peuvent aussi les modifier et les supprimer. Les événements et rappels supprimés ne peuvent pas être récupérés."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le app di IA su questo Mac, come Claude Code, possono leggere e modificare i tuoi calendari, promemoria e note mentre Folio è aperto. Ciò che leggono potrebbe essere inviato al loro fornitore di IA. Gli eventi e i promemoria eliminati non possono essere recuperati. In modalità sola lettura non possono modificare nulla."
+            "value" : "Le app di IA su questo Mac, come Claude Code, possono leggere i tuoi calendari, promemoria e note mentre Folio è aperto. Ciò che leggono potrebbe essere inviato al loro fornitore di IA. Se disattivi la modalità sola lettura, possono anche modificarli ed eliminarli. Gli eventi e i promemoria eliminati non possono essere recuperati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folioを開いている間、Claude CodeなどこのMac上のAIアプリが、カレンダー、リマインダー、メモを読み取ったり変更したりできます。読み取った内容は、そのアプリのAIプロバイダに送信されることがあります。削除された予定とリマインダーは復元できません。読み取り専用モードでは、何も変更できません。"
+            "value" : "Folioを開いている間、Claude CodeなどこのMac上のAIアプリが、カレンダー、リマインダー、メモを読み取ることができます。読み取った内容は、そのアプリのAIプロバイダに送信されることがあります。読み取り専用モードをオフにすると、変更や削除もできるようになります。削除された予定とリマインダーは復元できません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio가 열려 있는 동안 Claude Code 등 이 Mac의 AI 앱이 캘린더, 미리 알림 및 메모를 읽고 변경할 수 있습니다. 읽은 내용은 해당 AI 제공업체로 전송될 수 있습니다. 삭제된 이벤트와 미리 알림은 복구할 수 없습니다. 읽기 전용 모드에서는 아무것도 변경할 수 없습니다."
+            "value" : "Folio가 열려 있는 동안 Claude Code 등 이 Mac의 AI 앱이 캘린더, 미리 알림 및 메모를 읽을 수 있습니다. 읽은 내용은 해당 AI 제공업체로 전송될 수 있습니다. 읽기 전용 모드를 끄면 변경하거나 삭제할 수도 있습니다. 삭제된 이벤트와 미리 알림은 복구할 수 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI-apps op deze Mac, zoals Claude Code, kunnen je agenda’s, herinneringen en notities lezen en wijzigen zolang Folio open is. Wat ze lezen, kan naar hun AI-aanbieder worden gestuurd. Verwijderde activiteiten en herinneringen kunnen niet worden hersteld. In de alleen-lezenmodus kunnen ze niets wijzigen."
+            "value" : "AI-apps op deze Mac, zoals Claude Code, kunnen je agenda’s, herinneringen en notities lezen zolang Folio open is. Wat ze lezen, kan naar hun AI-aanbieder worden gestuurd. Als je de alleen-lezenmodus uitschakelt, kunnen ze die ook wijzigen en verwijderen. Verwijderde activiteiten en herinneringen kunnen niet worden hersteld."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Các ứng dụng AI trên máy Mac này, như Claude Code, có thể đọc và thay đổi lịch, lời nhắc và ghi chú của bạn khi Folio đang mở. Nội dung chúng đọc có thể được gửi đến nhà cung cấp AI của chúng. Không thể khôi phục sự kiện và lời nhắc đã xóa. Ở chế độ chỉ đọc, chúng không thể thay đổi gì."
+            "value" : "Các ứng dụng AI trên máy Mac này, như Claude Code, có thể đọc lịch, lời nhắc và ghi chú của bạn khi Folio đang mở. Nội dung chúng đọc có thể được gửi đến nhà cung cấp AI của chúng. Nếu bạn tắt chế độ chỉ đọc, chúng cũng có thể thay đổi và xóa các mục đó. Không thể khôi phục sự kiện và lời nhắc đã xóa."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio 打开时，这台 Mac 上的 AI App（例如 Claude Code）可以读取和更改你的日历、提醒事项和笔记。读取的内容可能会发送给其 AI 提供商。已删除的日程和提醒事项无法恢复。在只读模式下，它们无法更改任何内容。"
+            "value" : "Folio 打开时，这台 Mac 上的 AI App（例如 Claude Code）可以读取你的日历、提醒事项和笔记。读取的内容可能会发送给其 AI 提供商。如果关闭只读模式，它们还可以更改和删除这些内容。已删除的日程和提醒事项无法恢复。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folio 開啟時，這部 Mac 上的 AI App（例如 Claude Code）可以讀取和更改你的行事曆、提醒事項和筆記。讀取的內容可能會傳送給其 AI 供應商。已刪除的行程和提醒事項無法復原。在唯讀模式下，它們無法更改任何內容。"
+            "value" : "Folio 開啟時，這部 Mac 上的 AI App（例如 Claude Code）可以讀取你的行事曆、提醒事項和筆記。讀取的內容可能會傳送給其 AI 供應商。如果關閉唯讀模式，它們還可以更改和刪除這些內容。已刪除的行程和提醒事項無法復原。"
           }
         }
       }

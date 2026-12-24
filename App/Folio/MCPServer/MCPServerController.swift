@@ -19,7 +19,7 @@ final class MCPServerController {
         }
     }
     var isReadOnly: Bool {
-        didSet { defaults.set(isReadOnly, forKey: MCPServerSettings.isReadOnlyKey) }
+        didSet { AgentAccessSettings(defaults: defaults).isReadOnly = isReadOnly }
     }
 
     @ObservationIgnored private let toolbox: AgentToolbox
@@ -34,7 +34,7 @@ final class MCPServerController {
         })
         self.defaults = defaults
         isEnabled = defaults.bool(forKey: MCPServerSettings.isEnabledKey)
-        isReadOnly = defaults.bool(forKey: MCPServerSettings.isReadOnlyKey)
+        isReadOnly = AgentAccessSettings(defaults: defaults).isReadOnly
     }
 
     static func started(with calendarStore: CalendarStore, _ notesLibrary: NotesLibrary) -> MCPServerController {

@@ -2,7 +2,6 @@ import Foundation
 
 enum MCPServerSettings {
     static let isEnabledKey = "MCPServer.IsEnabled"
-    static let isReadOnlyKey = "MCPServer.IsReadOnly"
     nonisolated static let port: UInt16 = 1695
     nonisolated static let path = "/mcp"
     static let endpoint = "http://127.0.0.1:\(port)\(path)"
