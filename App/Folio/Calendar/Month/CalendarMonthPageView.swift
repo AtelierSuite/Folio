@@ -5,6 +5,7 @@ struct CalendarMonthPageView: View {
     @Environment(CalendarStore.self) var store
     @Environment(UndoCoordinator.self) var undoCoordinator
     @AppStorage(MonthSettings.showsWeekNumbersKey) private var showsWeekNumbers = false
+    @AppStorage(TimelineSettings.compactsMultiDayEventsKey) private var compactsMultiDayEvents = false
     @ScaledMetric(relativeTo: .caption2) private var weekNumberWidth: CGFloat = 22
     let grid: MonthGrid
     let displayedWeekCount: Int
@@ -45,7 +46,9 @@ struct CalendarMonthPageView: View {
         .reminderCompletion(undoCoordinator: undoCoordinator, remindersByEntryIdentifier: remindersByEntryIdentifier)
         .calendarDropDialogs(dropHandler)
         .eventActionsHost(events: events)
-        .task(id: LoadKey(revision: store.contentRevision, span: grid.span)) {
+        .task(id: LoadKey(
+            revision: store.contentRevision, span: grid.span, compactsMultiDayEvents: compactsMultiDayEvents
+        )) {
             await load()
         }
         .loadsWeather(
@@ -66,7 +69,8 @@ struct CalendarMonthPageView: View {
             grid: currentGrid,
             events: events,
             reminders: reminders,
-            groupsRemindersWithEvents: store.groupsRemindersWithEvents
+            groupsRemindersWithEvents: store.groupsRemindersWithEvents,
+            compactsMultiDayEvents: compactsMultiDayEvents
         )
         guard !Task.isCancelled else { return }
         self.events = events
@@ -80,12 +84,17 @@ struct CalendarMonthPageView: View {
         grid: MonthGrid,
         events: [CalendarEvent],
         reminders: [ReminderItem],
-        groupsRemindersWithEvents: Bool
+        groupsRemindersWithEvents: Bool,
+        compactsMultiDayEvents: Bool
     ) async -> PageContent {
         let eventsByEntryIdentifier = Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let remindersByEntryIdentifier = Dictionary(timelineEntriesFor: reminders)
         let entries = AssociatedReminders.entries(
-            events: events, reminders: reminders, calendar: grid.calendar, grouping: groupsRemindersWithEvents
+            events: events,
+            reminders: reminders,
+            calendar: grid.calendar,
+            grouping: groupsRemindersWithEvents,
+            compactsMultiDayEvents: compactsMultiDayEvents
         )
         let buckets = MonthDayBuckets(grid: grid, entries: entries)
         return PageContent(
@@ -104,5 +113,6 @@ struct CalendarMonthPageView: View {
     private struct LoadKey: Equatable {
         let revision: Int
         let span: DateInterval?
+        let compactsMultiDayEvents: Bool
     }
 }

@@ -31,6 +31,30 @@ struct AssociatedRemindersTests {
         #expect(result.standalone.isEmpty)
     }
 
+    @Test func reminderDuringCompactedMultiDayEventStaysOnTheTimeline() async throws {
+        let trip = Fixtures.event(local: "Trip", start: event.startDate, hours: 48)
+        let due = event.startDate.addingTimeInterval(20 * 3600)
+        let reminder = reminder(due: due)
+        let days = TimelineDays(startingOn: due, count: 1, calendar: Fixtures.calendar)
+        var engine = TimelineLayoutEngine(days: days)
+        let expanded = await engine.contents(events: [trip], reminders: [reminder])
+        #expect(expanded.entries.map(\.kind) == [.event])
+
+        engine.compactsMultiDayEvents = true
+        let compact = await engine.contents(events: [trip], reminders: [reminder])
+        #expect(compact.layout.allDayPlacements.map(\.entry.id) == [trip.id])
+        #expect(compact.layout.timedPlacements.map(\.entry.id) == [TimelineEntry.reminderIdentifier(for: reminder)])
+        #expect(compact.entries.first?.associatedReminderCount == 0)
+    }
+
+    @Test func compactedMultiDayEventLeavesReminderToShorterEvent() {
+        let trip = Fixtures.event(local: "Trip", start: event.startDate.addingTimeInterval(-24 * 3600), hours: 72)
+        let due = event.startDate.addingTimeInterval(1800)
+        let result = associations([trip, event], due: due, compactsMultiDayEvents: true)
+        #expect(result.byEvent[trip.id] == nil)
+        #expect(result.byEvent[event.id]?.count == 1)
+    }
+
     @MainActor
     @Test func eventDetailsRespectGroupingForOneReminder() async throws {
         let overnight = Fixtures.event(local: "Evening", start: event.startDate, hours: 7)
@@ -59,11 +83,21 @@ struct AssociatedRemindersTests {
         #expect(disabled.isEmpty)
     }
 
-    private func associations(_ events: [CalendarEvent], due: Date) -> AssociatedReminders {
-        let reminder = ReminderItem(
+    private func reminder(due: Date) -> ReminderItem {
+        ReminderItem(
             reference: Fixtures.reference(), listIdentifier: "list", title: "Call", dueDate: due, hasDueTime: true
         )
+    }
+
+    private func associations(
+        _ events: [CalendarEvent], due: Date, compactsMultiDayEvents: Bool = false
+    ) -> AssociatedReminders {
         let groups = EventDuplicateDetector(calendar: Fixtures.calendar).groups(in: events)
-        return AssociatedReminders(groups: groups, reminders: [reminder])
+        return AssociatedReminders(
+            groups: groups,
+            reminders: [reminder(due: due)],
+            compactsMultiDayEvents: compactsMultiDayEvents,
+            calendar: Fixtures.calendar
+        )
     }
 }

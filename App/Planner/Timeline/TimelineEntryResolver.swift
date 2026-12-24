@@ -16,6 +16,12 @@ struct TimelineEntryResolver {
         return DateInterval(start: start, end: max(start, end))
     }
 
+    func spansFullDay(_ entry: TimelineEntry) -> Bool {
+        let interval = interval(for: entry)
+        guard let nextDay = calendar.date(byAdding: .day, value: 1, to: interval.start) else { return false }
+        return interval.end >= nextDay
+    }
+
     private func allDayInterval(for entry: TimelineEntry) -> DateInterval {
         let sourceTimeZone = entry.timeZone ?? floatingSourceTimeZone
         let lastMoment = entry.end > entry.start ? entry.end.addingTimeInterval(-1) : entry.start

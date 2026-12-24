@@ -5,6 +5,7 @@ struct EventDetailView: View {
     @Environment(CalendarStore.self) private var store
     @Environment(UndoCoordinator.self) private var undoCoordinator
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(TimelineSettings.compactsMultiDayEventsKey) private var compactsMultiDayEvents = false
     @State private var event: CalendarEvent
     @State private var draft: EventDraft?
     @State private var openedReminder: ReminderItem?
@@ -107,11 +108,14 @@ struct EventDetailView: View {
         .task(id: LoadKey(
             revision: store.contentRevision,
             eventIdentifier: event.id,
-            pendingRefresh: pendingRefresh
+            pendingRefresh: pendingRefresh,
+            compactsMultiDayEvents: compactsMultiDayEvents
         )) {
             await reload()
             guard !Task.isCancelled else { return }
-            let reminders = await store.associatedReminders(for: event)
+            let reminders = await store.associatedReminders(
+                for: event, compactsMultiDayEvents: compactsMultiDayEvents
+            )
             guard !Task.isCancelled else { return }
             associatedReminders = reminders
         }
@@ -229,6 +233,7 @@ struct EventDetailView: View {
         let revision: Int
         let eventIdentifier: String
         let pendingRefresh: PendingRefresh?
+        let compactsMultiDayEvents: Bool
     }
 
     private struct PendingRefresh: Equatable {

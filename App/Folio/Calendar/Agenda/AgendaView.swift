@@ -4,6 +4,7 @@ import SwiftUI
 struct AgendaView: View {
     @Environment(CalendarStore.self) private var store
     @Environment(SystemTimeObserver.self) private var systemTime
+    @AppStorage(TimelineSettings.compactsMultiDayEventsKey) private var compactsMultiDayEvents = false
     @State private var days: [AgendaDay] = []
     @State private var hasLoaded = false
     @State private var openedReminder: ReminderItem?
@@ -33,7 +34,11 @@ struct AgendaView: View {
             ReminderEditorView(reminder: reminder)
         }
         .eventActionsHost(events: days.flatMap(\.events))
-        .task(id: LoadKey(revision: store.contentRevision, calendar: systemTime.calendar)) {
+        .task(id: LoadKey(
+            revision: store.contentRevision,
+            calendar: systemTime.calendar,
+            compactsMultiDayEvents: compactsMultiDayEvents
+        )) {
             await load()
         }
     }
@@ -48,6 +53,7 @@ struct AgendaView: View {
             events: events,
             reminders: reminders,
             groupsRemindersWithEvents: store.groupsRemindersWithEvents,
+            compactsMultiDayEvents: compactsMultiDayEvents,
             calendar: calendar
         )
         hasLoaded = true
@@ -56,5 +62,6 @@ struct AgendaView: View {
     private struct LoadKey: Equatable {
         let revision: Int
         let calendar: Calendar
+        let compactsMultiDayEvents: Bool
     }
 }
