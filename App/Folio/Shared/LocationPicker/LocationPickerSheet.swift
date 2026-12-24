@@ -58,6 +58,10 @@ struct LocationPickerSheet<Header: View>: View {
                 .searchable(text: $search.query, placement: .automatic, prompt: prompt)
                 .searchFocused($isSearchFocused)
                 #endif
+        } footer: {
+            useTextButton
+                .lineLimit(1)
+                .disabled(isResolving)
         }
         .onAppear {
             if allowsText {
@@ -66,6 +70,15 @@ struct LocationPickerSheet<Header: View>: View {
         }
         .task {
             isSearchFocused = true
+        }
+    }
+
+    @ViewBuilder
+    private var useTextButton: some View {
+        if allowsText && !trimmedQuery.isEmpty {
+            Button(String(localized: "Location.UseText \(trimmedQuery)", table: "EventEditor")) {
+                finish(with: EventLocation(title: trimmedQuery))
+            }
         }
     }
 
@@ -88,11 +101,9 @@ struct LocationPickerSheet<Header: View>: View {
                     }
                 }
             }
-            if allowsText && !trimmedQuery.isEmpty {
-                Button(String(localized: "Location.UseText \(trimmedQuery)", table: "EventEditor")) {
-                    finish(with: EventLocation(title: trimmedQuery))
-                }
-            }
+            #if !os(macOS)
+            useTextButton
+            #endif
             ForEach(search.suggestions) { suggestion in
                 LocationSuggestionRow(suggestion: suggestion, search: search) {
                     Task { await resolve(suggestion) }
