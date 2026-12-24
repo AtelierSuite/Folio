@@ -31,14 +31,7 @@ struct NoteSessionView: View {
                     NoteActionsMenu(noteURL: session.url, onTrash: onTrash)
                 }
             }
-            .alert(
-                String(localized: "Conflict.Title", table: "Notes"),
-                isPresented: isShowingConflict
-            ) {
-                Button(String(localized: "Action.OK", table: "Notes")) {}
-            } message: {
-                Text(String(localized: "Conflict.Message", table: "Notes"))
-            }
+            .noteConflictAlert(for: session)
     }
 
     @ViewBuilder
@@ -60,16 +53,5 @@ struct NoteSessionView: View {
                 description: Text(message)
             )
         }
-    }
-
-    private var isShowingConflict: Binding<Bool> {
-        Binding(
-            get: { session.conflictedCopyURL != nil },
-            set: { isPresented in
-                if !isPresented {
-                    session.conflictedCopyURL = nil
-                }
-            }
-        )
     }
 }

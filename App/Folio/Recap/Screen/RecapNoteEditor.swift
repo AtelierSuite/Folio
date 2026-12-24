@@ -30,6 +30,7 @@ struct RecapNoteEditor: View {
     private var content: some View {
         if let session {
             RecapNoteSessionContent(session: session)
+                .noteConflictAlert(for: session)
         } else {
             ProgressView()
         }
