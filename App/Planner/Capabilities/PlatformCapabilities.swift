@@ -25,7 +25,7 @@ public struct PlatformCapabilities: Sendable, Equatable {
         case .calendarPagingButtons:
             platform != .iPhone
         case .calendarTodayButton, .calendarViewMenuCommands, .notificationSoundInstallation, .menuBarExtra,
-             .mcpServer:
+             .mcpServer, .attributions:
             platform == .mac
         }
     }

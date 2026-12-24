@@ -117,6 +117,8 @@ let icons: [Icon] = [
          base: .plain, colors: [graphite], keyline: .circle),
     Icon(name: "mcpServer", glyph: .system("point.3.connected.trianglepath.dotted"),
          base: .tinted(hex(0x4A4A55), hex(0x1F1F27)), colors: [white], keyline: .landscape),
+    Icon(name: "attributions", glyph: .system("doc.text.fill"),
+         base: .tinted(hex(0xC9A27A), hex(0x9C7046)), colors: [white], keyline: .portrait),
     Icon(name: "advanced", glyph: .system("slider.horizontal.3"),
          base: .tinted(hex(0xA3A3AB), hex(0x6E6E76)), colors: [white], keyline: .square),
     Icon(name: "debug", glyph: .system("ladybug.fill"),

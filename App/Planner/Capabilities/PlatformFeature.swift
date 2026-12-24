@@ -19,4 +19,5 @@ public enum PlatformFeature: String, Sendable, CaseIterable {
     case notificationSoundInstallation
     case menuBarExtra
     case mcpServer
+    case attributions
 }

@@ -36,6 +36,12 @@ struct SettingsCategoryView: View {
             EmptyView()
             #endif
         case .advanced: AdvancedSettingsView()
+        case .attributions:
+            #if os(macOS)
+            AttributionsSettingsView()
+            #else
+            EmptyView()
+            #endif
         #if DEBUG
         case .debug: DebugSettingsView()
         #endif

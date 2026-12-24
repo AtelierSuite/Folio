@@ -29,7 +29,7 @@ struct SettingsCategoryGroup: Hashable {
             ),
             SettingsCategoryGroup(
                 header: String(localized: "Group.System", table: "Settings"),
-                categories: [.search, .advanced]
+                categories: [.search, .advanced, .attributions]
             )
         ]
         #if DEBUG

@@ -27,6 +27,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     case search
     case mcpServer
     case advanced
+    case attributions
     #if DEBUG
     case debug
     #endif
@@ -60,6 +61,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .search: String(localized: "Category.Search", table: "Settings")
         case .mcpServer: String(localized: "Title", table: "MCPServer")
         case .advanced: String(localized: "Category.Advanced", table: "Settings")
+        case .attributions: String(localized: "Title", table: "Attributions")
         #if DEBUG
         case .debug: String(localized: "Category.Debug", table: "Settings")
         #endif
@@ -93,6 +95,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .search: .settingsSearch
         case .mcpServer: .settingsMcpServer
         case .advanced: .settingsAdvanced
+        case .attributions: .settingsAttributions
         #if DEBUG
         case .debug: .settingsDebug
         #endif
@@ -115,6 +118,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .medications: capabilities.supports(.medications)
         case .workouts: capabilities.supports(.workouts)
         case .mcpServer: capabilities.supports(.mcpServer)
+        case .attributions: capabilities.supports(.attributions)
         default: true
         }
     }
