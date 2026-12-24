@@ -92,4 +92,15 @@ struct AgentToolboxTests {
         await #expect(throws: CancellationError.self) { try await creation.value }
         #expect(fixture.source.eventWriteCalls.isEmpty)
     }
+
+    @Test func toolsThatLoseDataAreMarkedAndSaySo() {
+        let destructive = Set(AgentToolName.allCases.filter(\.definition.isDestructive))
+
+        #expect(destructive == [
+            .updateEvent, .deleteEvent, .updateReminder, .deleteReminder, .updateNote, .deleteNote
+        ])
+        for tool in destructive.subtracting([.deleteNote]) {
+            #expect(tool.definition.description.contains("can't be recovered"))
+        }
+    }
 }

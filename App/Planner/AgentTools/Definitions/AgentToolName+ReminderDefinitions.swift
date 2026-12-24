@@ -32,8 +32,8 @@ extension AgentToolName {
 
     static let updateReminderDefinition = AgentToolDefinition(
         "Update Reminder",
-        "Change the given fields of a reminder.",
-        effect: .changes,
+        "Change the given fields of a reminder. The replaced details can't be recovered.",
+        effect: .overwrites,
         parameters: [
             reminderIdentifier,
             .optional("title", "New title."),
@@ -46,7 +46,7 @@ extension AgentToolName {
     static let completeReminderDefinition = AgentToolDefinition(
         "Complete Reminder",
         "Mark a reminder as completed, or as not completed.",
-        effect: .changes,
+        effect: .adds,
         parameters: [
             reminderIdentifier,
             .optional("completed", "Default true.", kind: .boolean)
@@ -55,7 +55,11 @@ extension AgentToolName {
 
     static let deleteReminderDefinition = AgentToolDefinition(
         "Delete Reminder",
-        "Permanently delete a reminder. To finish one, use complete_reminder. Confirm with the user first.",
+        """
+        Permanently delete a reminder, which can't be recovered. A repeating reminder stops repeating too. \
+        To finish one, use complete_reminder. \
+        Confirm with the user first.
+        """,
         effect: .deletes,
         parameters: [reminderIdentifier]
     )

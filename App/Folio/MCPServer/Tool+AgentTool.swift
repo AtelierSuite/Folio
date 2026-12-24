@@ -3,7 +3,7 @@ import MCP
 import Planner
 
 extension Tool {
-    init(_ tool: AgentToolName) {
+    nonisolated init(_ tool: AgentToolName) {
         let definition = tool.definition
         let properties = definition.parameters.map { parameter in
             (parameter.name, Value.object([
@@ -12,7 +12,6 @@ extension Tool {
         }
         self.init(
             name: tool.rawValue,
-            title: definition.title,
             description: definition.description,
             inputSchema: .object([
                 "type": "object",
@@ -20,10 +19,11 @@ extension Tool {
                 "required": .array(definition.parameters.filter(\.isRequired).map { .string($0.name) }),
                 "additionalProperties": false
             ]),
+            title: definition.title,
             annotations: Annotations(
                 title: definition.title,
                 readOnlyHint: definition.effect == .reads,
-                destructiveHint: definition.effect == .changes || definition.effect == .deletes,
+                destructiveHint: definition.isDestructive,
                 openWorldHint: false
             )
         )

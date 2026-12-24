@@ -2,7 +2,11 @@ import Foundation
 
 public struct AgentToolDefinition: Sendable {
     public enum Effect: Sendable {
-        case reads, adds, changes, deletes
+        case reads, adds, overwrites, deletes
+    }
+
+    public var isDestructive: Bool {
+        effect == .overwrites || effect == .deletes
     }
 
     public let title: String

@@ -1,5 +1,6 @@
 #if os(macOS)
-import Foundation
+import AppKit
+import MCP
 import Network
 import Observation
 import Planner
@@ -12,97 +13,119 @@ final class MCPServerController {
     private(set) var errorMessage: String?
     var isEnabled: Bool {
         didSet {
+            guard isEnabled != oldValue else { return }
             defaults.set(isEnabled, forKey: MCPServerSettings.isEnabledKey)
-            if isEnabled {
-                start()
-            } else {
-                stop()
-            }
+            matchSetting()
         }
     }
-    var allowsChanges: Bool {
-        didSet { defaults.set(allowsChanges, forKey: MCPServerSettings.allowsChangesKey) }
+    var isReadOnly: Bool {
+        didSet { defaults.set(isReadOnly, forKey: MCPServerSettings.isReadOnlyKey) }
     }
 
     @ObservationIgnored private let toolbox: AgentToolbox
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private var listener: MCPHTTPListener?
-    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var run: MCPServerRun?
+    @ObservationIgnored private var transition: Task<Void, Never>?
 
     init(calendarStore: CalendarStore, notesLibrary: NotesLibrary, defaults: UserDefaults = .standard) {
-        toolbox = AgentToolbox(calendarStore: calendarStore, notesLibrary: notesLibrary)
+        toolbox = AgentToolbox(calendarStore: calendarStore, notesLibrary: notesLibrary, isShowingDialog: {
+            NSApplication.shared.modalWindow != nil
+                || NSApplication.shared.windows.contains { $0.attachedSheet != nil }
+        })
         self.defaults = defaults
         isEnabled = defaults.bool(forKey: MCPServerSettings.isEnabledKey)
-        allowsChanges = defaults.bool(forKey: MCPServerSettings.allowsChangesKey)
+        isReadOnly = defaults.bool(forKey: MCPServerSettings.isReadOnlyKey)
     }
 
     static func started(with calendarStore: CalendarStore, _ notesLibrary: NotesLibrary) -> MCPServerController {
         let controller = MCPServerController(calendarStore: calendarStore, notesLibrary: notesLibrary)
         if controller.isEnabled {
-            controller.start()
+            controller.matchSetting()
         }
         return controller
     }
 
-    func start() {
-        guard listener == nil else { return }
-        if token.isEmpty {
-            token = MCPAccessToken.loadOrCreate()
-        }
-        errorMessage = nil
-        generation += 1
-        let generation = generation
+    func regenerateToken() {
         do {
-            listener = try MCPHTTPListener(port: MCPServerSettings.port) { [weak self] state in
-                Task { @MainActor in self?.listenerDidChange(to: state, generation: generation) }
-            } respond: { [weak self] request in
-                await self?.respond(to: request) ?? MCPHTTPListener.Response(status: 503)
-            }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    func stop() {
-        generation += 1
-        listener?.cancel()
-        listener = nil
-        isRunning = false
-        errorMessage = nil
-    }
-
-    func resetToken() {
-        token = MCPAccessToken.create()
-    }
-
-    private func listenerDidChange(to state: NWListener.State, generation: Int) {
-        guard generation == self.generation else { return }
-        switch state {
-        case .ready:
-            isRunning = true
+            token = try MCPAccessToken.create()
             errorMessage = nil
-        case .waiting(let error):
-            isRunning = false
-            errorMessage = error.localizedDescription
-        case .failed(let error):
-            stop()
-            errorMessage = error.localizedDescription
-        default:
-            break
+        } catch {
+            show(error)
         }
     }
 
-    private func respond(to request: HTTPRequestMessage) async -> MCPHTTPListener.Response {
-        guard isEnabled else { return MCPHTTPListener.Response(status: 503) }
-        guard request.path == MCPServerSettings.path else { return MCPHTTPListener.Response(status: 404) }
-        guard MCPAccessToken.isValid(authorization: request.headers["authorization"], for: token) else {
-            return MCPHTTPListener.Response(status: 401, headers: ["WWW-Authenticate": "Bearer"])
+    /// Changes run one after another, so turning the server off and on again finds the port free.
+    private func matchSetting() {
+        enqueue { [weak self] in
+            guard let self else { return }
+            if isEnabled {
+                await start()
+            } else {
+                errorMessage = nil
+                await stop()
+            }
         }
-        let activity = ProcessInfo.processInfo.beginActivity(
-            options: .userInitiatedAllowingIdleSystemSleep, reason: "Answering an MCP request"
-        )
-        defer { ProcessInfo.processInfo.endActivity(activity) }
-        return await MCPRequestResponder(toolbox: toolbox, allowsChanges: allowsChanges).respond(to: request)
+    }
+
+    private func enqueue(_ change: @escaping () async -> Void) {
+        let previous = transition
+        transition = Task {
+            await previous?.value
+            await change()
+        }
+    }
+
+    private func start() async {
+        guard run == nil else { return }
+        errorMessage = nil
+        do {
+            if token.isEmpty {
+                token = try MCPAccessToken.loadOrCreate()
+            }
+            let service = try await MCPService(
+                toolbox: toolbox,
+                token: { [weak self] in await self?.token ?? "" },
+                isReadOnly: { [weak self] in await self?.isReadOnly ?? true }
+            )
+            let run = MCPServerRun(service: service)
+            try await run.start { [weak self, weak run] error in
+                Task { @MainActor in
+                    guard let self, let run else { return }
+                    self.runDidFail(run, error)
+                }
+            }
+            self.run = run
+            isRunning = true
+        } catch {
+            show(error)
+        }
+    }
+
+    private func stop() async {
+        let stoppedRun = run
+        run = nil
+        isRunning = false
+        await stoppedRun?.stop()
+    }
+
+    /// Ignores a failure that arrives after a newer server has started.
+    private func runDidFail(_ failedRun: MCPServerRun, _ error: any Error) {
+        enqueue { [weak self] in
+            guard let self, run === failedRun else { return }
+            await stop()
+            show(error)
+        }
+    }
+
+    private func show(_ error: any Error) {
+        errorMessage = if let error = error as? NWError, case .posix(.EADDRINUSE) = error {
+            String(
+                format: String(localized: "PortInUse", table: "MCPServer"),
+                MCPServerSettings.port.formatted(.number.grouping(.never))
+            )
+        } else {
+            error.localizedDescription
+        }
     }
 }
 #endif

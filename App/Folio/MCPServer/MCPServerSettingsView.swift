@@ -3,13 +3,14 @@ import SwiftUI
 
 struct MCPServerSettingsView: View {
     @Environment(MCPServerController.self) private var server
-    @State private var isConfirmingReset = false
 
     var body: some View {
         @Bindable var server = server
         Form {
             Section {
-                Toggle(String(localized: "Toggle", table: "MCPServer"), isOn: $server.isEnabled)
+                Toggle(String(localized: "Enable", table: "MCPServer"), isOn: $server.isEnabled)
+                Toggle(String(localized: "ReadOnly", table: "MCPServer"), isOn: $server.isReadOnly)
+                    .disabled(!server.isEnabled)
                 if let errorMessage = server.errorMessage {
                     Text(errorMessage)
                         .foregroundStyle(.red)
@@ -17,40 +18,26 @@ struct MCPServerSettingsView: View {
             } footer: {
                 Text(String(localized: "Help", table: "MCPServer"))
             }
-            if server.isEnabled {
+            if server.isRunning {
                 Section {
-                    Toggle(String(localized: "AllowsChanges", table: "MCPServer"), isOn: $server.allowsChanges)
-                } footer: {
-                    Text(String(localized: "AllowsChanges.Help", table: "MCPServer"))
-                }
-                Section {
-                    LabeledContent(String(localized: "Address", table: "MCPServer")) {
+                    LabeledContent(String(localized: "Endpoint", table: "MCPServer")) {
                         Text(verbatim: MCPServerSettings.endpoint)
                             .textSelection(.enabled)
                     }
-                    MCPConfigurationCopyButton(
-                        configuration: MCPServerSettings.clientConfiguration(token: server.token)
-                    )
-                    Button(String(localized: "ResetToken", table: "MCPServer"), role: .destructive) {
-                        isConfirmingReset = true
+                    LabeledContent(String(localized: "Configuration", table: "MCPServer")) {
+                        MCPConfigurationCopyButton(
+                            configuration: MCPServerSettings.clientConfiguration(token: server.token)
+                        )
+                        Button(String(localized: "RegenerateToken", table: "MCPServer")) {
+                            server.regenerateToken()
+                        }
                     }
-                } header: {
-                    Text(String(localized: "Connect.Header", table: "MCPServer"))
                 } footer: {
-                    Text(String(localized: "Connect.Help", table: "MCPServer"))
+                    Text(String(localized: "Configuration.Help", table: "MCPServer"))
                 }
             }
         }
         .settingsCategoryStyle(.mcpServer)
-        .confirmationDialog(
-            String(localized: "ResetToken.Title", table: "MCPServer"), isPresented: $isConfirmingReset
-        ) {
-            Button(String(localized: "ResetToken", table: "MCPServer"), role: .destructive) {
-                server.resetToken()
-            }
-        } message: {
-            Text(String(localized: "ResetToken.Message", table: "MCPServer"))
-        }
     }
 }
 #endif

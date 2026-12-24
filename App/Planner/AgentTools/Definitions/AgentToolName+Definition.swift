@@ -29,7 +29,7 @@ extension AgentToolName {
 
     private static let listCalendarsDefinition = AgentToolDefinition(
         "List Calendars",
-        "List the user's calendars and reminder lists, with the IDs other tools take.",
+        "List the user's calendars and reminder lists, with the IDs other tools take, and the current time.",
         effect: .reads
     )
 }

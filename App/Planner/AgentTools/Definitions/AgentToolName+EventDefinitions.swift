@@ -44,9 +44,9 @@ extension AgentToolName {
         "Update Event",
         """
         Change the given fields of an event. For recurring events, only this occurrence changes. \
-        The event's ID can change, so use the one returned.
+        The event's ID can change, so use the one returned. The replaced details can't be recovered.
         """,
-        effect: .changes,
+        effect: .overwrites,
         parameters: [
             eventIdentifier,
             .optional("title", "New title."),
@@ -61,7 +61,7 @@ extension AgentToolName {
     static let deleteEventDefinition = AgentToolDefinition(
         "Delete Event",
         """
-        Permanently delete an event. For recurring events, only this occurrence is deleted. \
+        Permanently delete an event, which can't be recovered. For recurring events, only this occurrence is deleted. \
         Attendees may be told it was cancelled. Confirm with the user first.
         """,
         effect: .deletes,

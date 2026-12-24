@@ -1,91 +1,115 @@
 #if os(macOS)
 import Foundation
+import MCP
 import Network
 import Planner
+import Synchronization
 
 /// Accepts HTTP requests from this Mac only, one per connection.
 nonisolated final class MCPHTTPListener: Sendable {
-    struct Response: Sendable {
-        let status: Int
-        var headers: [String: String] = [:]
-        var body = Data()
+    typealias Responder = @Sendable (HTTPRequestMessage) async -> HTTPResponse
+
+    private struct State {
+        var starting: CheckedContinuation<Void, any Error>?
+        var stopping: [CheckedContinuation<Void, Never>] = []
+        var isStopped = false
+        var isClosed = false
+        var connections: [ObjectIdentifier: Task<Void, Never>] = [:]
     }
 
-    private static let readTimeout: Duration = .seconds(30)
+    private static let connectionLimit = 32
 
     private let listener: NWListener
+    private let queue = DispatchQueue(label: "com.tsubuzaki.Folio.MCPServer", qos: .userInitiated)
+    private let respond: Responder
+    private let onFailure: @Sendable (any Error) -> Void
+    private let state = Mutex(State())
 
-    init(
-        port: UInt16,
-        onStateChange: @escaping @Sendable (NWListener.State) -> Void,
-        respond: @escaping @Sendable (HTTPRequestMessage) async -> Response
-    ) throws {
+    init(port: UInt16, onFailure: @escaping @Sendable (any Error) -> Void, respond: @escaping Responder) throws {
         let parameters = NWParameters.tcp
         parameters.allowLocalEndpointReuse = true
         parameters.requiredLocalEndpoint = .hostPort(
             host: .ipv4(.loopback), port: NWEndpoint.Port(integerLiteral: port)
         )
         listener = try NWListener(using: parameters)
-        listener.stateUpdateHandler = onStateChange
-        listener.newConnectionHandler = { connection in
-            connection.start(queue: .global(qos: .userInitiated))
-            Task { await Self.serve(connection, respond) }
-        }
-        listener.start(queue: .global(qos: .userInitiated))
+        self.onFailure = onFailure
+        self.respond = respond
     }
 
-    func cancel() {
-        listener.cancel()
+    /// Returns once connections are accepted, or throws, such as when another app has the port.
+    func start() async throws {
+        listener.stateUpdateHandler = { [weak self] in self?.listenerDidChange(to: $0) }
+        listener.newConnectionHandler = { [weak self] connection in
+            guard let self else { return connection.cancel() }
+            accept(connection)
+        }
+        try await withCheckedThrowingContinuation { continuation in
+            state.withLock { $0.starting = continuation }
+            listener.start(queue: queue)
+        }
     }
 
-    private static func serve(
-        _ connection: NWConnection, _ respond: @Sendable (HTTPRequestMessage) async -> Response
-    ) async {
-        let timeout = Task {
-            try await Task.sleep(for: readTimeout)
-            connection.cancel()
-        }
-        let result = await receiveRequest(from: connection)
-        timeout.cancel()
-        switch result {
-        case .complete(let request): await send(await respond(request), over: connection)
-        case .malformed: await send(Response(status: 400), over: connection)
-        case .tooLarge: await send(Response(status: 413), over: connection)
-        case .incomplete: break
-        }
-        connection.cancel()
-    }
-
-    private static func receiveRequest(from connection: NWConnection) async -> HTTPRequestMessage.ParseResult {
-        var received = Data()
-        while let bytes = await nextBytes(from: connection) {
-            received.append(bytes)
-            let result = HTTPRequestMessage.parse(received)
-            if result != .incomplete { return result }
-        }
-        return .incomplete
-    }
-
-    private static func nextBytes(from connection: NWConnection) async -> Data? {
+    /// Cancels the work under way and returns once the port is free.
+    func stop() async {
+        close()
         await withCheckedContinuation { continuation in
-            connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { data, _, _, _ in
-                continuation.resume(returning: data.flatMap { $0.isEmpty ? nil : $0 })
+            let isClosed = state.withLock { state in
+                if !state.isClosed { state.stopping.append(continuation) }
+                return state.isClosed
             }
+            if isClosed { continuation.resume() }
         }
     }
 
-    private static func send(_ response: Response, over connection: NWConnection) async {
-        let headers = response.headers.merging(
-            ["Content-Length": "\(response.body.count)", "Connection": "close"]
-        ) { _, new in new }
-        let head = "HTTP/1.1 \(response.status) \(HTTPURLResponse.localizedString(forStatusCode: response.status))\r\n"
-            + headers.map { "\($0): \($1)\r\n" }.joined()
-            + "\r\n"
-        await withCheckedContinuation { continuation in
-            connection.send(
-                content: Data(head.utf8) + response.body, contentContext: .finalMessage, isComplete: true,
-                completion: .contentProcessed { _ in continuation.resume() }
-            )
+    private func close() {
+        let connections = state.withLock { state in
+            state.isStopped = true
+            return Array(state.connections.values)
+        }
+        listener.cancel()
+        connections.forEach { $0.cancel() }
+    }
+
+    private func listenerDidChange(to newState: NWListener.State) {
+        switch newState {
+        case .ready:
+            state.withLock { $0.starting.take() }?.resume()
+        case .waiting(let error), .failed(let error):
+            fail(error)
+        case .cancelled:
+            let (starting, stopping) = state.withLock { state in
+                state.isClosed = true
+                return (state.starting.take(), state.stopping)
+            }
+            starting?.resume(throwing: CancellationError())
+            stopping.forEach { $0.resume() }
+        default:
+            break
+        }
+    }
+
+    private func fail(_ error: any Error) {
+        let (starting, wasStopped) = state.withLock { ($0.starting.take(), $0.isStopped) }
+        close()
+        if let starting {
+            starting.resume(throwing: error)
+        } else if !wasStopped {
+            onFailure(error)
+        }
+    }
+
+    private func accept(_ connection: NWConnection) {
+        let identifier = ObjectIdentifier(connection)
+        let isAccepted = state.withLock { state in
+            guard !state.isStopped, state.connections.count < Self.connectionLimit else { return false }
+            state.connections[identifier] = Task {
+                await MCPConnection(connection: connection, queue: queue).serve(respond)
+                self.state.withLock { $0.connections[identifier] = nil }
+            }
+            return true
+        }
+        if !isAccepted {
+            connection.cancel()
         }
     }
 }

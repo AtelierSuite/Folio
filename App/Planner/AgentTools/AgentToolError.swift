@@ -13,7 +13,7 @@ public enum AgentToolError: Error, Sendable, Equatable {
         switch self {
         case .unknownTool(let name): "Unknown tool: \(name)"
         case .invalidArguments(let reason): reason
-        case .changesNotAllowed: "Changes are turned off. The user can allow them in Folio's MCP Server settings."
+        case .changesNotAllowed: "Read-Only Mode is on in Folio's MCP Server settings, so nothing can be changed."
         case .noteInUse: "The user is working in this note in Folio. Nothing was changed. Try again in a while."
         case .noteEditedMeanwhile:
             "The user started typing in this note, so their text was kept instead. Read the note before trying again."

@@ -1,851 +1,721 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "Address": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Configuration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client-Konfiguration"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Address"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client Config"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration du client"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Indirizzo"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurazione client"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アドレス"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クライアント設定"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "주소"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클라이언트 구성"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adres"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clientconfiguratie"
           }
         },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Địa chỉ"
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cấu hình máy khách"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "地址"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "客户端配置"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "位址"
-          }
-        }
-      }
-    },
-    "AllowsChanges": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Änderungen erlauben"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow Changes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autoriser les modifications"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consenti modifiche"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "変更を許可"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "변경 허용"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wijzigingen toestaan"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cho phép thay đổi"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "允许更改"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "允許更改"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用戶端設定"
           }
         }
       }
     },
-    "AllowsChanges.Help": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "KI-Apps können auch Ereignisse, Erinnerungen und Notizen hinzufügen, bearbeiten und löschen. Gelöschte Ereignisse und Erinnerungen können nicht wiederhergestellt werden."
+    "Configuration.Help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge die Konfiguration in die MCP-Einstellungen deiner KI-App ein. Sie enthält ein Zugriffstoken, gib sie also nicht weiter. Nach dem Neuerstellen des Tokens benötigen verbundene Apps die neue Konfiguration."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI apps can also add, edit and delete events, reminders and notes. Deleted events and reminders can’t be recovered."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste the config into your AI app’s MCP settings. It contains an access token, so don’t share it. After you regenerate the token, connected apps need the new config."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les apps d’IA peuvent aussi ajouter, modifier et supprimer des événements, des rappels et des notes. Les événements et rappels supprimés ne peuvent pas être récupérés."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collez la configuration dans les réglages MCP de votre app d’IA. Elle contient un jeton d’accès, ne la partagez pas. Après la régénération du jeton, les apps connectées ont besoin de la nouvelle configuration."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le app di IA possono anche aggiungere, modificare ed eliminare eventi, promemoria e note. Gli eventi e i promemoria eliminati non possono essere recuperati."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incolla la configurazione nelle impostazioni MCP della tua app di IA. Contiene un token di accesso, quindi non condividerla. Dopo aver rigenerato il token, le app collegate hanno bisogno della nuova configurazione."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AIアプリが予定、リマインダー、メモを追加、編集、削除することもできます。削除された予定とリマインダーは復元できません。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定をAIアプリのMCP設定に貼り付けてください。アクセストークンが含まれているため、共有しないでください。トークンを再生成すると、接続済みのアプリには新しい設定が必要になります。"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI 앱이 이벤트, 미리 알림 및 메모를 추가, 편집 및 삭제할 수도 있습니다. 삭제된 이벤트와 미리 알림은 복구할 수 없습니다."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구성을 AI 앱의 MCP 설정에 붙여넣으십시오. 접근 토큰이 포함되어 있으므로 공유하지 마십시오. 토큰을 재생성하면 연결된 앱에 새로운 구성이 필요합니다."
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI-apps kunnen ook activiteiten, herinneringen en notities toevoegen, wijzigen en verwijderen. Verwijderde activiteiten en herinneringen kunnen niet worden hersteld."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plak de configuratie in de MCP-instellingen van je AI-app. Deze bevat een toegangstoken, dus deel hem niet. Nadat je het token opnieuw hebt gegenereerd, hebben verbonden apps de nieuwe configuratie nodig."
           }
         },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ứng dụng AI cũng có thể thêm, sửa và xóa sự kiện, lời nhắc và ghi chú. Không thể khôi phục sự kiện và lời nhắc đã xóa."
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dán cấu hình vào cài đặt MCP của ứng dụng AI. Cấu hình có chứa mã truy cập, vì vậy đừng chia sẻ. Sau khi bạn tạo lại mã, các ứng dụng đã kết nối cần cấu hình mới."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI App 还可以添加、编辑和删除日程、提醒事项和笔记。已删除的日程和提醒事项无法恢复。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将配置粘贴到 AI App 的 MCP 设置中。其中包含访问令牌，请勿分享。重新生成令牌后，已连接的 App 需要新的配置。"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI App 還可以加入、編輯和刪除行程、提醒事項和筆記。已刪除的行程和提醒事項無法復原。"
-          }
-        }
-      }
-    },
-    "Connect.Header": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "KI-App verbinden"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connect an AI App"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connecter une app d’IA"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collega un’app di IA"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AIアプリを接続"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI 앱 연결"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Een AI-app verbinden"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kết nối ứng dụng AI"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "连接 AI App"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連接 AI App"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將設定貼到 AI App 的 MCP 設定中。其中包含存取權杖，請勿分享。重新產生權杖後，已連接的 App 需要新的設定。"
           }
         }
       }
     },
-    "Connect.Help": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Füge die Konfiguration in die MCP-Einstellungen deiner KI-App ein. Sie enthält ein Zugriffstoken, gib sie also nicht weiter."
+    "Copied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiert"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paste the configuration into your AI app’s MCP settings. It contains an access token, so don’t share it."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collez la configuration dans les réglages MCP de votre app d’IA. Elle contient un jeton d’accès, ne la partagez pas."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copié"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incolla la configurazione nelle impostazioni MCP della tua app di IA. Contiene un token di accesso, quindi non condividerla."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiato"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "構成をAIアプリのMCP設定に貼り付けてください。アクセストークンが含まれているため、共有しないでください。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピーしました"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "구성을 AI 앱의 MCP 설정에 붙여넣으십시오. 접근 토큰이 포함되어 있으므로 공유하지 마십시오."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복사됨"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plak de configuratie in de MCP-instellingen van je AI-app. Deze bevat een toegangstoken, dus deel hem niet."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gekopieerd"
           }
         },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dán cấu hình vào cài đặt MCP của ứng dụng AI. Cấu hình có chứa mã truy cập, vì vậy đừng chia sẻ."
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã sao chép"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "将配置粘贴到 AI App 的 MCP 设置中。其中包含访问令牌，请勿分享。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷贝"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "將設定貼到 AI App 的 MCP 設定中。其中包含存取權杖，請勿分享。"
-          }
-        }
-      }
-    },
-    "Copied": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiert"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copied"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copié"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiato"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コピーしました"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "복사됨"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gekopieerd"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã sao chép"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已拷贝"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已拷貝"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷貝"
           }
         }
       }
     },
-    "CopyConfiguration": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konfiguration kopieren"
+    "CopyConfiguration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguration kopieren"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy Configuration"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Config"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copier la configuration"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier la configuration"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copia configurazione"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia configurazione"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "構成をコピー"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定をコピー"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "구성 복사"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구성 복사"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopieer configuratie"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieer configuratie"
           }
         },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sao chép cấu hình"
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép cấu hình"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拷贝配置"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝配置"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拷貝設定"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝設定"
           }
         }
       }
     },
-    "Help": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "KI-Apps auf diesem Mac, etwa Claude Code, können deine Kalender, Erinnerungen und Notizen lesen, solange Folio geöffnet ist. Gelesene Inhalte werden möglicherweise an ihren KI-Anbieter gesendet."
+    "Enable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-Server aktivieren"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI apps on this Mac, such as Claude Code, can read your calendars, reminders and notes while Folio is open. What they read may be sent to their AI provider."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable MCP Server"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les apps d’IA sur ce Mac, comme Claude Code, peuvent lire vos calendriers, rappels et notes lorsque Folio est ouvert. Ce qu’elles lisent peut être envoyé à leur fournisseur d’IA."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer le serveur MCP"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le app di IA su questo Mac, come Claude Code, possono leggere i tuoi calendari, promemoria e note mentre Folio è aperto. Ciò che leggono potrebbe essere inviato al loro fornitore di IA."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva server MCP"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folioを開いている間、Claude CodeなどこのMac上のAIアプリが、カレンダー、リマインダー、メモを読み取れます。読み取った内容は、そのアプリのAIプロバイダに送信されることがあります。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCPサーバーを有効にする"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folio가 열려 있는 동안 Claude Code 등 이 Mac의 AI 앱이 캘린더, 미리 알림 및 메모를 읽을 수 있습니다. 읽은 내용은 해당 AI 제공업체로 전송될 수 있습니다."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP 서버 활성화"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI-apps op deze Mac, zoals Claude Code, kunnen je agenda’s, herinneringen en notities lezen zolang Folio open is. Wat ze lezen, kan naar hun AI-aanbieder worden gestuurd."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-server inschakelen"
           }
         },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các ứng dụng AI trên máy Mac này, như Claude Code, có thể đọc lịch, lời nhắc và ghi chú của bạn khi Folio đang mở. Nội dung chúng đọc có thể được gửi đến nhà cung cấp AI của chúng."
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật máy chủ MCP"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folio 打开时，这台 Mac 上的 AI App（例如 Claude Code）可以读取你的日历、提醒事项和笔记。读取的内容可能会发送给其 AI 提供商。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启用 MCP 服务器"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folio 開啟時，這部 Mac 上的 AI App（例如 Claude Code）可以讀取你的行事曆、提醒事項和筆記。讀取的內容可能會傳送給其 AI 供應商。"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用 MCP 伺服器"
           }
         }
       }
     },
-    "ResetToken": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zugriffstoken zurücksetzen"
+    "Endpoint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endpunkt"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reset Access Token"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endpoint"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réinitialiser le jeton d’accès"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point d’accès"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reimposta token di accesso"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endpoint"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アクセストークンをリセット"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンドポイント"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "접근 토큰 재설정"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "엔드포인트"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stel toegangstoken opnieuw in"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eindpunt"
           }
         },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đặt lại mã truy cập"
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Điểm cuối"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重设访问令牌"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端点"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重設存取權杖"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端點"
           }
         }
       }
     },
-    "ResetToken.Message": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbundene KI-Apps verlieren den Zugriff, bis du ihnen die neue Konfiguration gibst."
+    "Help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Apps auf diesem Mac, etwa Claude Code, können deine Kalender, Erinnerungen und Notizen lesen und ändern, solange Folio geöffnet ist. Gelesene Inhalte werden möglicherweise an ihren KI-Anbieter gesendet. Gelöschte Ereignisse und Erinnerungen können nicht wiederhergestellt werden. Im Nur-Lesen-Modus können sie nichts ändern."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connected AI apps lose access until you give them the new configuration."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI apps on this Mac, such as Claude Code, can read and change your calendars, reminders and notes while Folio is open. What they read may be sent to their AI provider. Deleted events and reminders can’t be recovered. In Read-Only Mode, they can’t change anything."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les apps d’IA connectées perdent l’accès jusqu’à ce que vous leur donniez la nouvelle configuration."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les apps d’IA sur ce Mac, comme Claude Code, peuvent lire et modifier vos calendriers, rappels et notes lorsque Folio est ouvert. Ce qu’elles lisent peut être envoyé à leur fournisseur d’IA. Les événements et rappels supprimés ne peuvent pas être récupérés. En mode lecture seule, elles ne peuvent rien modifier."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le app di IA collegate perdono l’accesso finché non fornisci loro la nuova configurazione."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le app di IA su questo Mac, come Claude Code, possono leggere e modificare i tuoi calendari, promemoria e note mentre Folio è aperto. Ciò che leggono potrebbe essere inviato al loro fornitore di IA. Gli eventi e i promemoria eliminati non possono essere recuperati. In modalità sola lettura non possono modificare nulla."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "接続済みのAIアプリは、新しい構成を設定するまでアクセスできなくなります。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folioを開いている間、Claude CodeなどこのMac上のAIアプリが、カレンダー、リマインダー、メモを読み取ったり変更したりできます。読み取った内容は、そのアプリのAIプロバイダに送信されることがあります。削除された予定とリマインダーは復元できません。読み取り専用モードでは、何も変更できません。"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "연결된 AI 앱은 새로운 구성을 제공할 때까지 접근할 수 없습니다."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio가 열려 있는 동안 Claude Code 등 이 Mac의 AI 앱이 캘린더, 미리 알림 및 메모를 읽고 변경할 수 있습니다. 읽은 내용은 해당 AI 제공업체로 전송될 수 있습니다. 삭제된 이벤트와 미리 알림은 복구할 수 없습니다. 읽기 전용 모드에서는 아무것도 변경할 수 없습니다."
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbonden AI-apps verliezen toegang totdat je ze de nieuwe configuratie geeft."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-apps op deze Mac, zoals Claude Code, kunnen je agenda’s, herinneringen en notities lezen en wijzigen zolang Folio open is. Wat ze lezen, kan naar hun AI-aanbieder worden gestuurd. Verwijderde activiteiten en herinneringen kunnen niet worden hersteld. In de alleen-lezenmodus kunnen ze niets wijzigen."
           }
         },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các ứng dụng AI đã kết nối sẽ mất quyền truy cập cho đến khi bạn cung cấp cấu hình mới."
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các ứng dụng AI trên máy Mac này, như Claude Code, có thể đọc và thay đổi lịch, lời nhắc và ghi chú của bạn khi Folio đang mở. Nội dung chúng đọc có thể được gửi đến nhà cung cấp AI của chúng. Không thể khôi phục sự kiện và lời nhắc đã xóa. Ở chế độ chỉ đọc, chúng không thể thay đổi gì."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已连接的 AI App 将失去访问权限，直到你为其提供新的配置。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio 打开时，这台 Mac 上的 AI App（例如 Claude Code）可以读取和更改你的日历、提醒事项和笔记。读取的内容可能会发送给其 AI 提供商。已删除的日程和提醒事项无法恢复。在只读模式下，它们无法更改任何内容。"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已連接的 AI App 將失去存取權限，直到你提供新的設定。"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio 開啟時，這部 Mac 上的 AI App（例如 Claude Code）可以讀取和更改你的行事曆、提醒事項和筆記。讀取的內容可能會傳送給其 AI 供應商。已刪除的行程和提醒事項無法復原。在唯讀模式下，它們無法更改任何內容。"
           }
         }
       }
     },
-    "ResetToken.Title": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zugriffstoken zurücksetzen?"
+    "PortInUse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Port %@ wird bereits von einer anderen App verwendet."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reset the access token?"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Port %@ is already used by another app."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réinitialiser le jeton d’accès ?"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le port %@ est déjà utilisé par une autre app."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reimpostare il token di accesso?"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La porta %@ è già usata da un’altra app."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アクセストークンをリセットしますか？"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポート%@はほかのアプリが使用中です。"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "접근 토큰을 재설정하겠습니까?"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 포트를 다른 앱에서 이미 사용 중입니다."
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toegangstoken opnieuw instellen?"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poort %@ is al in gebruik door een andere app."
           }
         },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đặt lại mã truy cập?"
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cổng %@ đang được ứng dụng khác sử dụng."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要重设访问令牌吗？"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端口 %@ 已被其他 App 占用。"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要重設存取權杖嗎？"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接埠 %@ 已被其他 App 使用。"
           }
         }
       }
     },
-    "Title": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCP-Server"
+    "ReadOnly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur-Lesen-Modus"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCP Server"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read-Only Mode"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serveur MCP"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode lecture seule"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server MCP"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità sola lettura"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCPサーバー"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取り専用モード"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCP 서버"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽기 전용 모드"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCP-server"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen-lezenmodus"
           }
         },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Máy chủ MCP"
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chế độ chỉ đọc"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCP 服务器"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只读模式"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCP 伺服器"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "唯讀模式"
           }
         }
       }
     },
-    "Toggle": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "KI-Apps die Nutzung von Folio erlauben"
+    "RegenerateToken" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token neu erstellen"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Let AI Apps Use Folio"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regenerate Token"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autoriser les apps d’IA à utiliser Folio"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régénérer le jeton"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consenti alle app di IA di usare Folio"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rigenera token"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AIアプリにFolioの使用を許可"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トークンを再生成"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI 앱에서 Folio 사용 허용"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "토큰 재생성"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI-apps Folio laten gebruiken"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genereer token opnieuw"
           }
         },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cho phép ứng dụng AI dùng Folio"
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo lại mã truy cập"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "允许 AI App 使用 Folio"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新生成令牌"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "允許 AI App 使用 Folio"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新產生權杖"
+          }
+        }
+      }
+    },
+    "Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-Server"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP Server"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveur MCP"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server MCP"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCPサーバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP 서버"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-server"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy chủ MCP"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP 服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP 伺服器"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

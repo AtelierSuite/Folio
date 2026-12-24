@@ -34,9 +34,10 @@ extension AgentToolName {
         "Update Note",
         """
         Rename a note or replace its whole text. To add to it, use append_to_note. \
+        Replaced text can't be recovered, so read the note first. \
         Renaming changes the note's ID, so use the one returned.
         """,
-        effect: .changes,
+        effect: .overwrites,
         parameters: [
             noteIdentifier,
             .optional("title", "New title."),
