@@ -34,8 +34,10 @@ final class MarkdownTextCoordinator: NSObject {
 
     func update(text: Binding<String>, baseURL: URL?) {
         self.text = text
-        guard text.wrappedValue != lastMarkdown || baseURL != self.baseURL else { return }
+        let hasMoved = baseURL?.standardizedFileURL != self.baseURL?.standardizedFileURL
         self.baseURL = baseURL
+        // Loading would drop what is still being typed.
+        guard text.wrappedValue != lastMarkdown || (hasMoved && !hasPendingInput) else { return }
         load(text.wrappedValue)
     }
 
@@ -43,6 +45,11 @@ final class MarkdownTextCoordinator: NSObject {
         guard host != nil else { return }
         restyleAfterEdit()
         schedulePublish()
+    }
+
+    /// Whether text on screen hasn't reached the binding yet, including text still being converted.
+    var hasPendingInput: Bool {
+        publishTask != nil || host?.isConvertingText == true
     }
 
     func recordEdit(range: NSRange, replacementLength: Int) {

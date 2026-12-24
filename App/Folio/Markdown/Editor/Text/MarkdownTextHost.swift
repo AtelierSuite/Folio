@@ -10,6 +10,7 @@ protocol MarkdownTextHost: AnyObject {
     var markdownSelection: NSRange { get set }
     var markdownUndoManager: UndoManager { get }
     var markdownImagePixelWidth: Int { get }
+    var isConvertingText: Bool { get }
     func prepareForProgrammaticEdit()
     func focusMarkdownText()
     func showListDecorations(_ decorations: [MarkdownListDecoration])
