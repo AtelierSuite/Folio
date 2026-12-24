@@ -119,6 +119,7 @@ final class MarkdownTextCoordinator: NSObject {
         host.markdownUndoManager.removeAllActions()
         host.markdownSelection = Self.clamped(selection, to: storage.length)
         restyle()
+        host.typingAttributes = MarkdownTextStyler.baseAttributes
         loadImages()
     }
 
