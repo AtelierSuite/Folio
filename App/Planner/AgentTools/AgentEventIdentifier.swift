@@ -15,7 +15,8 @@ struct AgentEventIdentifier {
 
     init(_ text: String) throws {
         let parts = text.split(separator: "#", omittingEmptySubsequences: false)
-        guard parts.count >= 3, let seconds = parts.last.flatMap({ Int($0) }) else {
+        guard parts.count >= 3, let seconds = parts.last.flatMap({ Int($0) }),
+              AgentDate.isSupported(Date(timeIntervalSince1970: TimeInterval(seconds))) else {
             throw AgentToolError.invalidArguments("Unknown event_id. Use one from list_events.")
         }
         storageKey = parts.dropLast(2).joined(separator: "#")
@@ -24,6 +25,6 @@ struct AgentEventIdentifier {
     }
 
     var text: String {
-        "\(storageKey)#\(calendarIdentifier)#\(Int(startDate.timeIntervalSince1970))"
+        "\(storageKey)#\(calendarIdentifier)#\(Int(exactly: startDate.timeIntervalSince1970.rounded(.down)) ?? 0)"
     }
 }

@@ -23,4 +23,20 @@ struct AgentToolboxReminderTests {
         _ = try await fixture.call(.deleteReminder, ["reminder_id": identifier])
         #expect(try await fixture.titles(.listReminders) == ["Call mum", "Read more"])
     }
+
+    @Test func midnightIsATimeWhenItIsGiven() async throws {
+        let fixture = try await AgentToolboxFixture()
+        let created = try await fixture.call(.createReminder, ["title": "Call", "due": "2026-11-02T18:00"])
+        let identifier = try #require(created["id"] as? String)
+
+        let midnight = try await fixture.call(
+            .updateReminder, ["reminder_id": identifier, "due": "2026-11-03T00:00"]
+        )
+        #expect(midnight["due"] as? String == "2026-11-03T00:00:00Z")
+        #expect(fixture.source.storedReminders.first?.hasDueTime == true)
+        #expect(fixture.source.storedReminders.first?.alarms == [.relative(0)])
+
+        let day = try await fixture.call(.updateReminder, ["reminder_id": identifier, "due": "2026-11-04"])
+        #expect(day["due"] as? String == "2026-11-04")
+    }
 }

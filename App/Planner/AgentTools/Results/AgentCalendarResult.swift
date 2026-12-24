@@ -10,6 +10,8 @@ struct AgentCalendarResult: Encodable {
 }
 
 struct AgentCalendarsResult: Encodable {
+    let now: String
+    let timeZone: String
     let calendars: [AgentCalendarResult]
     let reminderLists: [AgentCalendarResult]
 }

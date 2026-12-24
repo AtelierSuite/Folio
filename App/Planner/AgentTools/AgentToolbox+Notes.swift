@@ -16,7 +16,7 @@ extension AgentToolbox {
                 found.append(AgentNoteResult(entity, calendar: calendar))
             }
         }
-        return AgentListResult(found, limit: arguments.integer("limit"))
+        return AgentListResult(found, limit: arguments.integer("limit")) { $0 }
     }
 
     func getNote(_ arguments: AgentToolArguments) async throws -> AgentNoteResult {

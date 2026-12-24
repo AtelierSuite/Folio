@@ -6,20 +6,23 @@ public struct AgentToolbox {
     let calendarStore: CalendarStore
     let notesLibrary: NotesLibrary
     let visibilityStorage: CalendarVisibilityStorage
-    let calendar: Calendar
+    private let currentCalendar: () -> Calendar
+    /// Read once per call, as the user can travel while Folio is open.
+    private(set) var calendar: Calendar
     let now: () -> Date
 
     public init(
         calendarStore: CalendarStore,
         notesLibrary: NotesLibrary,
         visibilityStorage: CalendarVisibilityStorage = CalendarVisibilityStorage(),
-        calendar: Calendar = .current,
+        calendar: @escaping () -> Calendar = SystemTimeObserver.systemCalendar,
         now: @escaping () -> Date = { .now }
     ) {
         self.calendarStore = calendarStore
         self.notesLibrary = notesLibrary
         self.visibilityStorage = visibilityStorage
-        self.calendar = calendar
+        currentCalendar = calendar
+        self.calendar = calendar()
         self.now = now
     }
 
@@ -36,7 +39,13 @@ public struct AgentToolbox {
         guard let tool = AgentToolName(rawValue: name) else { throw AgentToolError.unknownTool(name) }
         guard allowsChanges || tool.definition.effect == .reads else { throw AgentToolError.changesNotAllowed }
         let arguments = try AgentToolArguments(arguments, for: tool.definition)
-        return try Self.encoded(try await run(tool, arguments))
+        try Task.checkCancellation()
+        var toolbox = self
+        toolbox.calendar = currentCalendar()
+        let result = try await FileCoordination.$cancelsWritesWithTask.withValue(true) { [toolbox] in
+            try await toolbox.run(tool, arguments)
+        }
+        return try Self.encoded(result)
     }
 
     // swiftlint:disable:next cyclomatic_complexity
@@ -73,7 +82,7 @@ public struct AgentToolbox {
         return try encoder.encode(result)
     }
 
-    static func matches(_ query: String?, in fields: [String?]) -> Bool {
+    nonisolated static func matches(_ query: String?, in fields: [String?]) -> Bool {
         let words = IntentTextMatching.words(in: query ?? "")
         return IntentTextMatching.score(of: words, in: fields) == words.count
     }

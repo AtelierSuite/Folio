@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 extension FileCoordination {
     private static let queue: OperationQueue = {
@@ -20,7 +21,8 @@ extension FileCoordination {
         }
     }
 
-    /// Writes are never cancelled with the task, so a save already waiting on iCloud still lands.
+    /// Writes aren't cancelled with the task unless `cancelsWritesWithTask` is set, so a save already waiting on
+    /// iCloud still lands.
     static func write<Value: Sendable>(
         at url: URL,
         options: NSFileCoordinator.WritingOptions = [],
@@ -66,15 +68,18 @@ extension FileCoordination {
     /// Waits for the coordination on a private queue instead of blocking a thread from the concurrency pool.
     private static func coordinate<Value: Sendable>(
         _ intents: [NSFileAccessIntent],
-        cancellingWithTask: Bool = false,
+        cancellingWithTask: Bool = cancelsWritesWithTask,
         _ accessor: @escaping @Sendable (NSFileCoordinator, [URL]) throws -> Value
     ) async throws -> Value {
+        if cancellingWithTask { try Task.checkCancellation() }
         let coordinator = CoordinatorBox()
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 coordinator.value.coordinate(with: intents, queue: queue) { error in
                     if let error {
                         continuation.resume(throwing: error)
+                    } else if coordinator.isCancelled.withLock(\.self) {
+                        continuation.resume(throwing: CancellationError())
                     } else {
                         continuation.resume(with: Result { try accessor(coordinator.value, intents.map(\.url)) })
                     }
@@ -82,6 +87,7 @@ extension FileCoordination {
             }
         } onCancel: {
             if cancellingWithTask {
+                coordinator.isCancelled.withLock { $0 = true }
                 coordinator.value.cancel()
             }
         }
@@ -97,5 +103,6 @@ extension NoteFileStore {
 
 /// `NSFileCoordinator` is thread-safe but not marked `Sendable`; cancelling from another task is documented to work.
 private final class CoordinatorBox: @unchecked Sendable {
+    let isCancelled = OSAllocatedUnfairLock(initialState: false)
     let value = NSFileCoordinator(filePresenter: FileCoordination.activePresenter)
 }

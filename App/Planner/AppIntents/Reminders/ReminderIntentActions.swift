@@ -31,7 +31,8 @@ public struct ReminderIntentActions {
         }
         guard !draft.trimmedTitle.isEmpty else { throw PlannerIntentError.emptyTitle }
         let identifier = try await PlannerIntentError.rewording(notFound: .reminderNotFound) {
-            try await store.createReminder(draft)
+            try Task.checkCancellation()
+            return try await store.createReminder(draft)
         }
         guard let created = await currentReminders().first(where: { $0.reference.localIdentifier == identifier }) else {
             throw PlannerIntentError.reminderNotFound
@@ -43,7 +44,8 @@ public struct ReminderIntentActions {
         let original = try await reminder(for: entity)
         let draft = changes.applied(to: ReminderDraft(original), calendar: calendar)
         try await PlannerIntentError.rewording(notFound: .reminderNotFound) {
-            try await store.updateReminder(original, with: draft)
+            try Task.checkCancellation()
+            return try await store.updateReminder(original, with: draft)
         }
         return try await reminder(for: ReminderEntity(original.applying(draft)))
     }
@@ -51,7 +53,8 @@ public struct ReminderIntentActions {
     public func deleteReminder(_ entity: ReminderEntity) async throws {
         let reminder = try await reminder(for: entity)
         try await PlannerIntentError.rewording(notFound: .reminderNotFound) {
-            try await store.deleteReminder(reminder)
+            try Task.checkCancellation()
+            return try await store.deleteReminder(reminder)
         }
     }
 
@@ -59,7 +62,8 @@ public struct ReminderIntentActions {
         let reminder = try await reminder(for: entity)
         guard !reminder.isReadOnly else { throw PlannerIntentError.readOnly }
         try await PlannerIntentError.rewording(notFound: .reminderNotFound) {
-            try await store.setCompleted(isCompleted, for: reminder)
+            try Task.checkCancellation()
+            return try await store.setCompleted(isCompleted, for: reminder)
         }
         return reminder
     }

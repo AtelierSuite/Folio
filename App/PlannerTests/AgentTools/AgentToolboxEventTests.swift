@@ -90,4 +90,107 @@ struct AgentToolboxEventTests {
 
         #expect(try await fixture.call(.getEvent, ["event_id": identifier])["notes"] as? String == "Home copy")
     }
+
+    @Test func neverChangesTheCopyInAnotherCalendar() async throws {
+        let fixture = try await AgentToolboxFixture()
+        let start = Fixtures.date(2026, 10, 30, hour: 9)
+        for occurrence in [nil, start] {
+            let work = IntentTestSupport.event("Review", start: start, occurrence: occurrence)
+            let home = IntentTestSupport.event(
+                "Review", start: start, calendarIdentifier: "home", occurrence: occurrence
+            )
+            fixture.seed([work, home])
+            let listed = try await fixture.call(.listEvents, ["calendar_id": "home"])
+            let identifier = try #require((listed["items"] as? [[String: Any]])?.first?["id"] as? String)
+            fixture.seed([work])
+
+            for (tool, arguments) in [
+                (AgentToolName.getEvent, [:]), (.updateEvent, ["title": "Changed"]), (.deleteEvent, [:])
+            ] {
+                await #expect(throws: PlannerIntentError.eventNotFound) {
+                    _ = try await fixture.call(tool, arguments.merging(["event_id": identifier]) { _, new in new })
+                }
+            }
+            let actions = EventIntentActions(
+                store: fixture.toolbox.calendarStore, calendar: Fixtures.calendar, staysInCalendar: true
+            )
+            await #expect(throws: PlannerIntentError.eventNotFound) { try await actions.deleteEvent(EventEntity(home)) }
+        }
+        #expect(fixture.source.eventWriteCalls.isEmpty)
+    }
+
+    @Test func stillFindsAnEventThatMovedToAnotherDay() async throws {
+        let fixture = try await AgentToolboxFixture()
+        fixture.seed([IntentTestSupport.event("Review", start: Fixtures.date(2026, 10, 30, hour: 9))])
+        let listed = try await fixture.call(.listEvents)
+        let identifier = try #require((listed["items"] as? [[String: Any]])?.first?["id"] as? String)
+        fixture.seed([IntentTestSupport.event("Review", start: Fixtures.date(2026, 11, 12, hour: 9))])
+
+        let found = try await fixture.call(.getEvent, ["event_id": identifier])
+
+        #expect((found["event"] as? [String: Any])?["start"] as? String == "2026-11-12T09:00:00Z")
+    }
+
+    @Test func changesOnlyTheGivenOccurrenceOfARecurringEvent() async throws {
+        let fixture = try await AgentToolboxFixture()
+        fixture.seed((29...31).map { day in
+            let start = Fixtures.date(2026, 10, day, hour: 11)
+            return IntentTestSupport.event("Standup", start: start, occurrence: start)
+        })
+        let listed = try await fixture.call(.listEvents)
+        let identifiers = try #require(listed["items"] as? [[String: Any]]).compactMap { $0["id"] as? String }
+
+        _ = try await fixture.call(.updateEvent, ["event_id": identifiers[1], "title": "Retro"])
+        #expect(fixture.source.currentEvents.map(\.title) == ["Standup", "Retro", "Standup"])
+        _ = try await fixture.call(.deleteEvent, ["event_id": identifiers[0]])
+
+        #expect(fixture.source.currentEvents.map(\.title) == ["Retro", "Standup"])
+        for tool in [AgentToolName.updateEvent, .deleteEvent] {
+            #expect(tool.definition.description.contains("only this occurrence"))
+        }
+    }
+
+    @Test func movingAnAllDayEventOntoAShortDayKeepsItOneDayLong() async throws {
+        var berlin = Fixtures.calendar
+        berlin.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
+        let fixture = try await AgentToolboxFixture(calendar: { [berlin] in berlin })
+        let created = try await fixture.call(.createEvent, ["title": "Trip", "start": "2027-03-20"])
+
+        let moved = try await fixture.call(
+            .updateEvent, ["event_id": try #require(created["id"] as? String), "start": "2027-03-28"]
+        )
+
+        #expect(moved["start"] as? String == "2027-03-28")
+        #expect(moved["end"] as? String == "2027-03-28")
+    }
+
+    @Test(arguments: [
+        ("2026-11-02", ["end": "2026-11-01"]), ("2026-11-02", ["start": "2026-11-05", "end": "2026-11-04"]),
+        ("2026-11-02T10:00", ["end": "2026-11-02T09:00"]),
+        ("2026-11-02T10:00", ["start": "2026-11-05T10:00", "end": "2026-11-04T10:00"])
+    ])
+    func refusesAnEndBeforeTheStart(start: String, changes: [String: String]) async throws {
+        let fixture = try await AgentToolboxFixture()
+        let created = try await fixture.call(.createEvent, ["title": "Trip", "start": start])
+        let identifier = try #require(created["id"] as? String)
+
+        await #expect(throws: PlannerIntentError.invalidDates) {
+            _ = try await fixture.call(.updateEvent, changes.merging(["event_id": identifier]) { _, new in new })
+        }
+        #expect(fixture.source.eventWriteCalls.count == 1)
+    }
+
+    @Test func anAllDayEventCanEndOnTheDayItStarts() async throws {
+        let fixture = try await AgentToolboxFixture()
+        let created = try await fixture.call(
+            .createEvent, ["title": "Trip", "start": "2026-11-02", "end": "2026-11-04"]
+        )
+
+        let updated = try await fixture.call(
+            .updateEvent, ["event_id": try #require(created["id"] as? String), "end": "2026-11-02"]
+        )
+
+        #expect(updated["start"] as? String == "2026-11-02")
+        #expect(updated["end"] as? String == "2026-11-02")
+    }
 }

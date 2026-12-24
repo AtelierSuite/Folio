@@ -4,7 +4,7 @@ extension AgentToolbox {
     private static let longestRange: TimeInterval = 367 * 86_400
 
     private var eventActions: EventIntentActions {
-        EventIntentActions(store: calendarStore, calendar: calendar)
+        EventIntentActions(store: calendarStore, calendar: calendar, staysInCalendar: true)
     }
 
     private var eventLookup: EventLookup {
@@ -20,7 +20,7 @@ extension AgentToolbox {
         let events = await eventLookup.visibleEvents(in: try eventRange(arguments, isSearching: query != nil))
             .filter { calendarIdentifier == nil || $0.calendarIdentifier == calendarIdentifier }
             .filter { Self.matches(query, in: [$0.title, $0.location]) }
-        return AgentListResult(events.map(result), limit: arguments.integer("limit"))
+        return AgentListResult(events, limit: arguments.integer("limit"), result)
     }
 
     func getEvent(_ arguments: AgentToolArguments) async throws -> AgentEventDetailResult {
@@ -44,13 +44,7 @@ extension AgentToolbox {
         let request = NewEventRequest(
             title: try arguments.requiredString("title"),
             startDate: start.date,
-            endDate: try end.map { end in
-                let endDate = end.inclusiveEnd(calendar: calendar)
-                guard endDate >= start.date, start.hasTime || endDate > start.date else {
-                    throw PlannerIntentError.invalidDates
-                }
-                return endDate
-            },
+            endDate: try checkedEnd(end, after: start.date),
             isAllDay: !start.hasTime,
             calendarIdentifier: try checkedCalendar(
                 arguments.string("calendar_id"), among: calendarStore.eventCalendars
@@ -69,7 +63,7 @@ extension AgentToolbox {
         let changes = EventChanges(
             title: arguments.string("title"),
             startDate: start?.date,
-            endDate: end?.inclusiveEnd(calendar: calendar),
+            endDate: try checkedEnd(end, after: start?.date ?? event.scheduledStartDate),
             calendarIdentifier: try checkedCalendar(
                 arguments.string("calendar_id"), among: calendarStore.eventCalendars
             ),
@@ -96,7 +90,7 @@ extension AgentToolbox {
             return exact
         }
         guard let event = await eventLookup.events(
-            withIdentifiers: [identifier.storageKey], now: identifier.startDate
+            withIdentifiers: [identifier.storageKey], now: identifier.startDate, in: identifier.calendarIdentifier
         ).first else {
             throw PlannerIntentError.eventNotFound
         }
@@ -127,6 +121,13 @@ extension AgentToolbox {
 
     private func day(_ offset: Int, after date: Date) -> Date {
         calendar.date(byAdding: .day, value: offset, to: date) ?? date
+    }
+
+    private func checkedEnd(_ end: AgentDate?, after start: Date) throws -> Date? {
+        guard let end else { return nil }
+        let endDate = end.inclusiveEnd(calendar: calendar)
+        guard endDate >= start, end.hasTime || endDate > start else { throw PlannerIntentError.invalidDates }
+        return endDate
     }
 
     private func requireSameForm(_ dates: [AgentDate?], isAllDay: Bool) throws {

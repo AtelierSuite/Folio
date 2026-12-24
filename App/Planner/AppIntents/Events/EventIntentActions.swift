@@ -6,10 +6,15 @@ import Foundation
 public struct EventIntentActions {
     private let store: CalendarStore
     private let calendar: Calendar
+    private let staysInCalendar: Bool
 
-    public init(store: CalendarStore = CalendarStore(), calendar: Calendar = .current) {
+    /// Siri may find an event again after it moved to another calendar, unless `staysInCalendar` is set.
+    public init(
+        store: CalendarStore = CalendarStore(), calendar: Calendar = .current, staysInCalendar: Bool = false
+    ) {
         self.store = store
         self.calendar = calendar
+        self.staysInCalendar = staysInCalendar
     }
 
     public func createEvent(_ request: NewEventRequest) async throws -> CalendarEvent {
@@ -21,7 +26,8 @@ public struct EventIntentActions {
         }
         let draft = newDraft(for: request, title: title, calendarIdentifier: calendarIdentifier)
         let reference = try await PlannerIntentError.rewording(notFound: .eventNotFound) {
-            try await store.createEvent(draft)
+            try Task.checkCancellation()
+            return try await store.createEvent(draft)
         }
         return try await savedEvent(reference, near: draft.startDate)
     }
@@ -34,7 +40,8 @@ public struct EventIntentActions {
             changes.applied(to: try await store.eventDraft(for: event), calendar: calendar)
         }
         let reference = try await PlannerIntentError.rewording(notFound: .eventNotFound) {
-            try await store.updateEvent(event, with: draft, span: .thisEvent, calendar: calendar)
+            try Task.checkCancellation()
+            return try await store.updateEvent(event, with: draft, span: .thisEvent, calendar: calendar)
         }
         return try await savedEvent(reference, near: draft.startDate)
     }
@@ -43,13 +50,18 @@ public struct EventIntentActions {
         try await prepareStore()
         let event = try await event(for: entity)
         try await PlannerIntentError.rewording(notFound: .eventNotFound) {
-            try await store.deleteEvent(event, span: .thisEvent)
+            try Task.checkCancellation()
+            return try await store.deleteEvent(event, span: .thisEvent)
         }
     }
 
     public func event(for entity: EventEntity) async throws -> CalendarEvent {
         try await prepareStore()
-        return try await savedEvent(entity.reference, near: entity.startDate)
+        let event = try await savedEvent(entity.reference, near: entity.startDate)
+        guard !staysInCalendar || event.calendarIdentifier == entity.calendarIdentifier else {
+            throw PlannerIntentError.eventNotFound
+        }
+        return event
     }
 
     private func prepareStore() async throws {

@@ -10,7 +10,9 @@ struct AgentToolboxFixture {
     let toolbox: AgentToolbox
     private let directory: TemporaryDirectory
 
-    init(hiding hidden: Set<String> = []) async throws {
+    init(
+        hiding hidden: Set<String> = [], calendar: @escaping () -> Calendar = { Fixtures.calendar }
+    ) async throws {
         source = FakeCalendarDataSource(calendars: [
             Fixtures.plannerCalendar("work"),
             Fixtures.plannerCalendar("home"),
@@ -26,7 +28,7 @@ struct AgentToolboxFixture {
             calendarStore: CalendarStore(source: source, visibilityStorage: visibilityStorage),
             notesLibrary: library,
             visibilityStorage: visibilityStorage,
-            calendar: Fixtures.calendar,
+            calendar: calendar,
             now: { IntentTestSupport.now }
         )
     }

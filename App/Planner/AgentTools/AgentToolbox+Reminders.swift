@@ -23,7 +23,7 @@ extension AgentToolbox {
                 return dueBy.hasTime ? dueDate <= dueBy.date : dueDate < dueBy.inclusiveEnd(calendar: calendar)
             }
             .filter { Self.matches(arguments.string("query"), in: [$0.title, $0.notes]) }
-        return AgentListResult(reminders.map(result), limit: arguments.integer("limit"))
+        return AgentListResult(reminders, limit: arguments.integer("limit"), result)
     }
 
     func createReminder(_ arguments: AgentToolArguments) async throws -> AgentReminderResult {
@@ -41,9 +41,11 @@ extension AgentToolbox {
 
     func updateReminder(_ arguments: AgentToolArguments) async throws -> AgentReminderResult {
         let reminder = try await reminder(arguments)
+        let due = try arguments.date("due", calendar: calendar)
         let changes = ReminderChanges(
             title: arguments.string("title"),
-            dueDate: try arguments.date("due", calendar: calendar)?.date,
+            dueDate: due?.date,
+            hasDueTime: due?.hasTime,
             listIdentifier: try checkedCalendar(arguments.string("list_id"), among: calendarStore.reminderLists),
             notes: arguments.string("notes")
         )

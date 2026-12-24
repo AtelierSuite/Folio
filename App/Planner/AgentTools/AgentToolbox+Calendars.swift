@@ -4,6 +4,8 @@ extension AgentToolbox {
     func listCalendars() async -> AgentCalendarsResult {
         await calendarStore.loadCalendarsIfNeeded()
         return AgentCalendarsResult(
+            now: AgentDate.text(for: now(), hasTime: true, calendar: calendar),
+            timeZone: calendar.timeZone.identifier,
             calendars: results(
                 for: calendarStore.eventCalendars, defaultIdentifier: calendarStore.defaultEventCalendarIdentifier
             ),

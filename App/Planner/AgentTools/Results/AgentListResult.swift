@@ -4,8 +4,9 @@ struct AgentListResult<Item: Encodable>: Encodable {
     let items: [Item]
     let total: Int
 
-    init(_ all: [Item], limit: Int?) {
-        items = Array(all.prefix(min(max(limit ?? 100, 1), 500)))
+    /// Only turns the elements it returns into results.
+    init<Element>(_ all: [Element], limit: Int?, _ result: (Element) -> Item) {
+        items = all.prefix(min(max(limit ?? 100, 1), 500)).map(result)
         total = all.count
     }
 }

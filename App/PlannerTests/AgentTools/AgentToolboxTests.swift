@@ -58,8 +58,38 @@ struct AgentToolboxTests {
         }
     }
 
-    @Test(arguments: ["2026-13-01", "tomorrow", "2026-10-29T25:00", "2026-10-29junk", ""])
+    @Test(arguments: ["2026-13-01", "tomorrow", "2026-10-29T25:00", "2026-10-29junk", "", "99999-01-01", "nan", "inf"])
     func rejectsDatesItCannotRead(text: String) {
         #expect(throws: AgentToolError.self) { try AgentDate(text, calendar: Fixtures.calendar) }
+    }
+
+    @Test(arguments: ["a#work#99999999999999", "a#work#9223372036854775807", "a#work#1e400", "a#work#nan"])
+    func rejectsEventIdentifiersItCannotRead(identifier: String) {
+        #expect(throws: AgentToolError.self) { try AgentEventIdentifier(identifier) }
+    }
+
+    @Test(arguments: ["1e400", "1.5", "99999999999999999999"])
+    func rejectsNumbersItCannotUse(number: String) async throws {
+        let fixture = try await AgentToolboxFixture()
+
+        await #expect(throws: AgentToolError.self) {
+            _ = try await fixture.toolbox.call(
+                "list_notes", arguments: Data("{\"limit\": \(number)}".utf8), allowsChanges: true
+            )
+        }
+        _ = try await fixture.call(.listNotes, ["limit": Int.max])
+        _ = try await fixture.call(.listNotes, ["limit": Int.min])
+    }
+
+    @Test func aCancelledCallChangesNoCalendar() async throws {
+        let fixture = try await AgentToolboxFixture()
+
+        let creation = Task { @MainActor in
+            try await fixture.call(.createEvent, ["title": "Lunch", "start": "2026-10-29T12:00"]).count
+        }
+        creation.cancel()
+
+        await #expect(throws: CancellationError.self) { try await creation.value }
+        #expect(fixture.source.eventWriteCalls.isEmpty)
     }
 }
