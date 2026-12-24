@@ -61,10 +61,7 @@ struct LocationPickerSheet<Header: View>: View {
         } footer: {
             Group {
                 removeButton
-                    .fixedSize()
                 useTextButton
-                    .lineLimit(1)
-                    .truncationMode(.middle)
             }
             .disabled(isResolving)
         }
@@ -81,7 +78,7 @@ struct LocationPickerSheet<Header: View>: View {
     @ViewBuilder
     private var useTextButton: some View {
         if allowsText && !trimmedQuery.isEmpty {
-            Button(String(localized: "Location.UseText \(trimmedQuery)", table: "EventEditor")) {
+            Button(String(localized: "Location.UseText", table: "EventEditor")) {
                 finish(with: EventLocation(title: trimmedQuery))
             }
         }
