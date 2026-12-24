@@ -5,6 +5,7 @@ struct ReminderDetailForm: View {
     @Environment(CalendarStore.self) private var store
     @ScaledMetric(relativeTo: .title) private var halfTitleCapHeight: CGFloat = 10
     let reminder: ReminderItem
+    let isCompleted: Bool
     let draft: ReminderDraft
     let earlyAlerts: [ReminderEarlyAlert]
     let onToggleCompletion: () -> Void
@@ -64,7 +65,7 @@ struct ReminderDetailForm: View {
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Button(action: onToggleCompletion) {
-                    Image(systemName: reminder.isCompleted ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: isCompleted ? "checkmark.circle.fill" : "circle")
                         .font(.title2)
                         .foregroundStyle(reminder.color.color)
                         .frame(width: 44, height: 44)
@@ -78,12 +79,12 @@ struct ReminderDetailForm: View {
                 }
                 .disabled(reminder.isReadOnly)
                 .accessibilityLabel(String(
-                    localized: reminder.isCompleted ? "Reminder.MarkIncomplete" : "Reminder.MarkCompleted",
+                    localized: isCompleted ? "Reminder.MarkIncomplete" : "Reminder.MarkCompleted",
                     table: "Agenda"
                 ))
                 Text(draft.title)
                     .font(.title.bold())
-                    .strikethrough(reminder.isCompleted)
+                    .strikethrough(isCompleted)
                     .textSelection(.enabled)
             }
             if let dueDate = draft.dueDate {

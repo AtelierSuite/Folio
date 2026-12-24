@@ -59,14 +59,39 @@ extension UndoCoordinator {
         ))
     }
 
-    public func setCompleted(_ isCompleted: Bool, for reminder: ReminderItem) async throws {
+    /// Returns the completed copy a repeating reminder leaves behind when its series moves to the next date.
+    @discardableResult
+    public func setCompleted(_ isCompleted: Bool, for reminder: ReminderItem) async throws -> ReminderItem? {
         await beginAction()
+        let startDate = Date.now
         try await store.setCompleted(isCompleted, for: reminder)
+        if isCompleted, reminder.isRecurring,
+           let occurrence = await store.completedOccurrence(of: reminder, since: startDate) {
+            record(.reversible(
+                .complete,
+                undo: { [store] in try await store.reopenOccurrence(of: reminder, completedSince: startDate) },
+                redo: { [store] in try await store.setCompleted(true, for: reminder) }
+            ))
+            return occurrence
+        }
         let wasCompleted = reminder.isCompleted
         record(.reversible(
             isCompleted ? .complete : .uncomplete,
             undo: { [store] in try await store.setCompleted(wasCompleted, for: reminder) },
             redo: { [store] in try await store.setCompleted(isCompleted, for: reminder) }
+        ))
+        return nil
+    }
+
+    /// Puts a repeating reminder back to how it was before `occurrence` was completed.
+    public func reopen(_ occurrence: ReminderItem, of series: ReminderItem) async throws {
+        await beginAction()
+        let startDate = occurrence.completionDate ?? .now
+        try await store.reopenOccurrence(of: series, completedSince: startDate)
+        record(.reversible(
+            .uncomplete,
+            undo: { [store] in try await store.setCompleted(true, for: series) },
+            redo: { [store] in try await store.reopenOccurrence(of: series, completedSince: startDate) }
         ))
     }
 }

@@ -21,11 +21,11 @@ struct EventKitRecurringReminderCompletionTests {
         try eventStore.saveCalendar(list, commit: true)
         defer { try? eventStore.removeCalendar(list, commit: true) }
         let defaults = try #require(UserDefaults(suiteName: "RecurringReminderTests.\(UUID().uuidString)"))
-        let store = CalendarStore(
+        let store = await CalendarStore(
             source: source,
             visibilityStorage: CalendarVisibilityStorage(defaults: defaults),
             reminderSettings: ReminderSettings(defaults: defaults)
-        )
+        ).loaded()
         try await body(store, list)
     }
 
@@ -61,6 +61,31 @@ struct EventKitRecurringReminderCompletionTests {
             #expect(done.id != series.id)
             #expect(!done.isRecurring)
             #expect(done.dueDate.map { calendar.startOfDay(for: $0) } == today)
+        }
+    }
+
+    @Test func undoingARecurringCompletionPutsTheSeriesBack() async throws {
+        try await withTemporaryList { store, list in
+            let today = calendar.startOfDay(for: .now)
+            try await store.createReminder(ReminderDraft(
+                title: "Water the plants",
+                listIdentifier: list.calendarIdentifier,
+                dueDate: today,
+                recurrence: ReminderRecurrence(frequency: .daily)
+            ))
+            let series = try #require(await reminders(in: store, list: list, from: today).first)
+            let coordinator = UndoCoordinator(store: store)
+
+            let occurrence = try #require(try await coordinator.setCompleted(true, for: series))
+            #expect(occurrence.isCompleted)
+            coordinator.undoToast()
+            await coordinator.settle()
+
+            let after = await reminders(in: store, list: list, from: today)
+            #expect(after.map(\.id) == [series.id])
+            #expect(after.first?.dueDate == series.dueDate)
+            #expect(after.first?.recurrence == series.recurrence)
+            #expect(after.first?.isCompleted == false)
         }
     }
 }

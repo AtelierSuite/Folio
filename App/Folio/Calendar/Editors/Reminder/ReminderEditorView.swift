@@ -12,6 +12,7 @@ struct ReminderEditorView: View {
     @State private var urlText: String
     @State private var styleDraft: NotificationStyleDraft
     @State private var earlyAlertDraft: ReminderEarlyAlertDraft
+    @State private var completedOccurrence: ReminderItem?
     @State private var isEditing = false
     @State private var isWorking = false
     @State private var failure: ReminderEditorFailure?
@@ -79,12 +80,23 @@ struct ReminderEditorView: View {
     @ViewBuilder
     private var content: some View {
         if showsDetails, let reminder = mode.reminder {
-            ReminderDetailForm(reminder: reminder, draft: draft, earlyAlerts: earlyAlertDraft.alerts) {
+            ReminderDetailForm(
+                reminder: reminder,
+                isCompleted: reminder.isCompleted || completedOccurrence != nil,
+                draft: draft,
+                earlyAlerts: earlyAlertDraft.alerts
+            ) {
                 Task { await toggleCompletion(reminder) }
             }
             .disabled(isWorking)
             .undoToastHost()
             .task(id: store.contentRevision) {
+                if let occurrence = completedOccurrence {
+                    let current = await store.reminder(matching: occurrence.reference)
+                    guard !Task.isCancelled else { return }
+                    if current?.id == occurrence.id, current?.isCompleted == true { return }
+                    completedOccurrence = nil
+                }
                 guard let current = await store.reminder(matching: reminder.reference),
                       !Task.isCancelled, current.id == reminder.id, current.isCompleted != reminder.isCompleted else {
                     return
@@ -120,7 +132,7 @@ struct ReminderEditorView: View {
             if !mode.isReadOnly {
                 ToolbarItem(placement: .primaryAction) {
                     Button(String(localized: "Detail.Edit", table: "EventEditor")) { isEditing = true }
-                        .disabled(isWorking)
+                        .disabled(isWorking || completedOccurrence != nil)
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
@@ -146,7 +158,12 @@ struct ReminderEditorView: View {
         isWorking = true
         defer { isWorking = false }
         do {
-            try await undoCoordinator.setCompleted(!reminder.isCompleted, for: reminder)
+            if let occurrence = completedOccurrence {
+                try await undoCoordinator.reopen(occurrence, of: reminder)
+                completedOccurrence = nil
+            } else {
+                completedOccurrence = try await undoCoordinator.setCompleted(!reminder.isCompleted, for: reminder)
+            }
         } catch {
             failure = .save
         }
