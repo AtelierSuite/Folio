@@ -1,0 +1,25 @@
+import Foundation
+
+public enum AgentToolName: String, CaseIterable, Sendable {
+    case listCalendars = "list_calendars"
+    case listEvents = "list_events"
+    case getEvent = "get_event"
+    case createEvent = "create_event"
+    case updateEvent = "update_event"
+    case deleteEvent = "delete_event"
+    case listReminders = "list_reminders"
+    case createReminder = "create_reminder"
+    case updateReminder = "update_reminder"
+    case completeReminder = "complete_reminder"
+    case deleteReminder = "delete_reminder"
+    case listNotes = "list_notes"
+    case getNote = "get_note"
+    case createNote = "create_note"
+    case updateNote = "update_note"
+    case appendToNote = "append_to_note"
+    case deleteNote = "delete_note"
+    case getDailyNote = "get_daily_note"
+    case appendToDailyNote = "append_to_daily_note"
+    case getEventNote = "get_event_note"
+    case appendToEventNote = "append_to_event_note"
+}
