@@ -5,6 +5,7 @@ struct SettingsSheet<Content: View>: View {
     let title: String
     var subtitle: String?
     var height: CGFloat = 540
+    var closeRole = ButtonRole.confirm
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -25,8 +26,8 @@ struct SettingsSheet<Content: View>: View {
             Divider()
             HStack {
                 Spacer()
-                Button(role: .confirm) { dismiss() }
-                    .keyboardShortcut(.defaultAction)
+                Button(role: closeRole) { dismiss() }
+                    .keyboardShortcut(closeRole == .cancel ? .cancelAction : .defaultAction)
             }
             .padding(16)
         }
@@ -37,8 +38,8 @@ struct SettingsSheet<Content: View>: View {
                 .navigationTitle(title)
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(role: .confirm) { dismiss() }
+                    ToolbarItem(placement: closeRole == .cancel ? .cancellationAction : .confirmationAction) {
+                        Button(role: closeRole) { dismiss() }
                     }
                 }
         }

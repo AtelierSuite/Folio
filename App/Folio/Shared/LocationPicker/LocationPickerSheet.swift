@@ -50,73 +50,15 @@ struct LocationPickerSheet<Header: View>: View {
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                if showsHeader {
-                    header()
-                }
-                if !matchingSavedLocations.isEmpty {
-                    Section(String(localized: "Saved.Header", table: "Locations")) {
-                        ForEach(matchingSavedLocations) { saved in
-                            LocationChoiceRow(
-                                title: saved.name,
-                                subtitle: saved.summary,
-                                systemImage: "star.fill",
-                                color: .orange
-                            ) {
-                                finish(with: saved.location)
-                            }
-                        }
-                    }
-                }
-                if allowsText && !trimmedQuery.isEmpty {
-                    Button(String(localized: "Location.UseText \(trimmedQuery)", table: "EventEditor")) {
-                        finish(with: EventLocation(title: trimmedQuery))
-                    }
-                }
-                ForEach(search.suggestions) { suggestion in
-                    LocationSuggestionRow(suggestion: suggestion, search: search) {
-                        Task { await resolve(suggestion) }
-                    }
-                }
-                if allowsRemoval && selection != nil {
-                    Button(String(localized: "Location.Remove", table: "EventEditor"), role: .destructive) {
-                        finish(with: nil)
-                    }
-                }
-            }
-            .disabled(isResolving)
-            .overlay {
-                if isResolving {
-                    ProgressView()
-                } else if isAwaitingQuery {
-                    ContentUnavailableView(
-                        String(localized: "Location.Empty.Title", table: "EventEditor"),
-                        systemImage: "map",
-                        description: Text(String(localized: "Location.Empty.Description", table: "EventEditor"))
-                    )
-                } else if hasNoResults {
-                    ContentUnavailableView.search(text: trimmedQuery)
-                }
-            }
-            .searchable(text: $search.query, placement: .automatic, prompt: prompt)
-            .searchFocused($isSearchFocused)
-            .navigationTitle(title)
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .cancel) {
-                        dismiss()
-                    }
-                    .accessibilityLabel(String(localized: "Cancel", table: "EventEditor"))
-                }
-            }
+        SettingsSheet(title: title, closeRole: .cancel) {
+            results
+                #if os(macOS)
+                .settingsSheetSearchable(text: $search.query, prompt: prompt)
+                #else
+                .searchable(text: $search.query, placement: .automatic, prompt: prompt)
+                .searchFocused($isSearchFocused)
+                #endif
         }
-        #if os(macOS)
-        .frame(minWidth: 420, minHeight: 480)
-        #endif
         .onAppear {
             if allowsText {
                 search.query = selection?.title ?? ""
@@ -124,6 +66,57 @@ struct LocationPickerSheet<Header: View>: View {
         }
         .task {
             isSearchFocused = true
+        }
+    }
+
+    private var results: some View {
+        List {
+            if showsHeader {
+                header()
+            }
+            if !matchingSavedLocations.isEmpty {
+                Section(String(localized: "Saved.Header", table: "Locations")) {
+                    ForEach(matchingSavedLocations) { saved in
+                        LocationChoiceRow(
+                            title: saved.name,
+                            subtitle: saved.summary,
+                            systemImage: "star.fill",
+                            color: .orange
+                        ) {
+                            finish(with: saved.location)
+                        }
+                    }
+                }
+            }
+            if allowsText && !trimmedQuery.isEmpty {
+                Button(String(localized: "Location.UseText \(trimmedQuery)", table: "EventEditor")) {
+                    finish(with: EventLocation(title: trimmedQuery))
+                }
+            }
+            ForEach(search.suggestions) { suggestion in
+                LocationSuggestionRow(suggestion: suggestion, search: search) {
+                    Task { await resolve(suggestion) }
+                }
+            }
+            if allowsRemoval && selection != nil {
+                Button(String(localized: "Location.Remove", table: "EventEditor"), role: .destructive) {
+                    finish(with: nil)
+                }
+            }
+        }
+        .disabled(isResolving)
+        .overlay {
+            if isResolving {
+                ProgressView()
+            } else if isAwaitingQuery {
+                ContentUnavailableView(
+                    String(localized: "Location.Empty.Title", table: "EventEditor"),
+                    systemImage: "map",
+                    description: Text(String(localized: "Location.Empty.Description", table: "EventEditor"))
+                )
+            } else if hasNoResults {
+                ContentUnavailableView.search(text: trimmedQuery)
+            }
         }
     }
 
