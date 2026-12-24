@@ -59,9 +59,14 @@ struct LocationPickerSheet<Header: View>: View {
                 .searchFocused($isSearchFocused)
                 #endif
         } footer: {
-            useTextButton
-                .lineLimit(1)
-                .disabled(isResolving)
+            Group {
+                removeButton
+                    .fixedSize()
+                useTextButton
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            .disabled(isResolving)
         }
         .onAppear {
             if allowsText {
@@ -78,6 +83,15 @@ struct LocationPickerSheet<Header: View>: View {
         if allowsText && !trimmedQuery.isEmpty {
             Button(String(localized: "Location.UseText \(trimmedQuery)", table: "EventEditor")) {
                 finish(with: EventLocation(title: trimmedQuery))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var removeButton: some View {
+        if allowsRemoval && selection != nil {
+            Button(String(localized: "Location.Remove", table: "EventEditor"), role: .destructive) {
+                finish(with: nil)
             }
         }
     }
@@ -109,11 +123,9 @@ struct LocationPickerSheet<Header: View>: View {
                     Task { await resolve(suggestion) }
                 }
             }
-            if allowsRemoval && selection != nil {
-                Button(String(localized: "Location.Remove", table: "EventEditor"), role: .destructive) {
-                    finish(with: nil)
-                }
-            }
+            #if !os(macOS)
+            removeButton
+            #endif
         }
         .disabled(isResolving)
         .overlay {
