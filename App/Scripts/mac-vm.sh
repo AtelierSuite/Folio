@@ -35,7 +35,7 @@ sign() {
     com.apple.developer.ubiquity-container-identifiers com.apple.developer.ubiquity-kvstore-identifier \
     com.apple.developer.weatherkit com.apple.developer.healthkit com.apple.developer.healthkit.access \
     com.apple.developer.usernotifications.time-sensitive com.apple.developer.siri aps-environment \
-    com.apple.developer.aps-environment com.apple.application-identifier com.apple.developer.team-identifier; do
+    com.apple.developer.associated-domains com.apple.developer.aps-environment com.apple.application-identifier com.apple.developer.team-identifier; do
     /usr/libexec/PlistBuddy -c "Delete :$key" $entitlements 2>/dev/null || true
   done
   /usr/libexec/PlistBuddy -c "Add :com.apple.security.app-sandbox bool true" $entitlements 2>/dev/null || true

@@ -2991,67 +2991,67 @@
         }
       }
     },
-    "Location.UseText %@": {
+    "Location.UseText": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use “%@”"
+            "value": "Use Entered Text"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@”を使用"
+            "value": "入力したテキストを使用"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用“%@”"
+            "value": "使用输入的文本"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用「%@」"
+            "value": "使用輸入的文字"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” 사용"
+            "value": "입력한 텍스트 사용"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utiliser « %@ »"
+            "value": "Utiliser le texte saisi"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "„%@“ verwenden"
+            "value": "Eingegebenen Text verwenden"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa “%@”"
+            "value": "Usa testo inserito"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gebruik ‘%@’"
+            "value": "Gebruik ingevoerde tekst"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dùng “%@”"
+            "value": "Dùng văn bản đã nhập"
           }
         }
       }

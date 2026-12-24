@@ -1,11 +1,14 @@
 import SwiftUI
 
-struct SettingsSheet<Content: View>: View {
+struct SettingsSheet<Content: View, Footer: View>: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
     var subtitle: String?
     var height: CGFloat = 540
+    var closeRole = ButtonRole.confirm
     @ViewBuilder let content: () -> Content
+    /// Sits opposite the close button in the Mac's bottom bar.
+    @ViewBuilder let footer: () -> Footer
 
     var body: some View {
         #if os(macOS)
@@ -24,9 +27,10 @@ struct SettingsSheet<Content: View>: View {
             content()
             Divider()
             HStack {
+                footer()
                 Spacer()
-                Button(role: .confirm) { dismiss() }
-                    .keyboardShortcut(.defaultAction)
+                Button(role: closeRole) { dismiss() }
+                    .keyboardShortcut(closeRole == .cancel ? .cancelAction : .defaultAction)
             }
             .padding(16)
         }
@@ -37,11 +41,25 @@ struct SettingsSheet<Content: View>: View {
                 .navigationTitle(title)
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(role: .confirm) { dismiss() }
+                    ToolbarItem(placement: closeRole == .cancel ? .cancellationAction : .confirmationAction) {
+                        Button(role: closeRole) { dismiss() }
                     }
                 }
         }
         #endif
+    }
+}
+
+extension SettingsSheet where Footer == EmptyView {
+    init(
+        title: String,
+        subtitle: String? = nil,
+        height: CGFloat = 540,
+        closeRole: ButtonRole = .confirm,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(title: title, subtitle: subtitle, height: height, closeRole: closeRole, content: content) {
+            EmptyView()
+        }
     }
 }

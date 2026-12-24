@@ -176,6 +176,7 @@ struct FolioApp: App {
             .environment(notesLibrary)
             .environment(workWeekPreferences)
             .environment(permissionCenter)
+            .refreshesPermissions(of: permissionCenter)
             .environment(notificationScheduler)
             .environment(arrivalAlerts)
             .environment(leaveAlerts)

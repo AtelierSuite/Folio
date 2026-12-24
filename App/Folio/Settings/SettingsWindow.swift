@@ -33,12 +33,17 @@ struct SettingsWindow: View {
             }
             .id(selectedCategory)
         }
+        .toolbar {
+            // Keeps the toolbar on root pages, so the window doesn't resize when a back button appears.
+            ToolbarSpacer(.flexible)
+        }
         .onAppear {
             if selectedCategory == .eventNotifications || selectedCategory == .reminderNotifications {
                 selectedCategory = .notifications
             }
         }
         .frame(width: 800, height: 560)
+        .background(UnifiedToolbarWindowStyle())
     }
 }
 #endif
