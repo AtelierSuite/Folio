@@ -14,14 +14,8 @@ struct NoteLinkMaintenanceTests {
 
     init() async throws {
         directory = try TemporaryDirectory()
-        let defaults = try #require(UserDefaults(suiteName: "NoteLinkMaintenanceTests.\(UUID().uuidString)"))
-        let settings = NotesStorageSettings(defaults: defaults)
-        settings.mode = .onMyDevice
-        library = NotesLibrary(settings: settings)
+        library = NotesLibrary(settings: try .usingFolder(try directory.makeSubdirectory("Vault")))
         await library.start()
-        try await library.switchMode(
-            to: .customFolder, folderURL: try directory.makeSubdirectory("Vault"), migratingNotes: false
-        )
         source = FakeCalendarDataSource(events: [event], calendars: [Fixtures.plannerCalendar("calendar-1")])
         store = await CalendarStore(
             source: source, visibilityStorage: try IntentTestSupport.visibilityStorage()

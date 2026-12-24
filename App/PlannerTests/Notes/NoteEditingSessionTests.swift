@@ -9,19 +9,12 @@ struct NoteEditingSessionTests {
 
     init() throws {
         directory = try TemporaryDirectory()
-        let suiteName = "PlannerTests.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suiteName))
-        defaults.removePersistentDomain(forName: suiteName)
-        settings = NotesStorageSettings(defaults: defaults)
-        settings.mode = .onMyDevice
+        settings = try .usingFolder(try directory.makeSubdirectory("Vault"))
     }
 
     private func makeSession(saveDelay: Duration = .seconds(60)) async throws -> NoteEditingSession {
         let library = NotesLibrary(settings: settings)
         await library.start()
-        try await library.switchMode(
-            to: .customFolder, folderURL: try directory.makeSubdirectory("Vault"), migratingNotes: false
-        )
         let note = try await library.createNote(titled: "Draft")
         let session = NoteEditingSession(url: note.url, library: library, saveDelay: saveDelay)
         await session.load()
