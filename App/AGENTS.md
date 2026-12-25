@@ -46,10 +46,10 @@ Shared identifiers:
 # Testing
 
 - Never run or test the app on this Mac directly.
-- iOS and iPadOS: use the simulator you were assigned (or create your own named `Folio - <purpose>`). Use your own `-derivedDataPath` under `/tmp` so parallel builds don't collide.
+- iOS and iPadOS: use the simulator you were assigned, or an existing one. Don't create one unless asked. Use your own `-derivedDataPath` under `/tmp` so parallel builds don't collide.
   - Build: `xcodebuild -project Folio.xcodeproj -scheme Folio -destination "id=<UDID>" -derivedDataPath <path> build`
   - Tests: same command with `test`. Add unit tests in `PlannerTests` for logic you add to `Planner`.
-  - Check UI changes by installing on the simulator and taking a screenshot (`xcrun simctl io <UDID> screenshot`).
+  - Check UI changes on both an iPhone and an iPad simulator, with the T3 Device panel tools (`device_open`, `agent-device`, `device_screenshot`). Don't launch, drive or screenshot with `simctl`.
 - macOS: test in the Parallels VM named `macOS` through `Scripts/mac-vm.sh`, never on the host. The VM is shared by every agent, so:
   - Take the lock first with `Scripts/mac-vm.sh acquire "<your thread or PR>"`. It waits until the VM is free.
   - `deploy` builds, signs ad hoc, copies the app into the VM and launches it. `capture <file>` takes a screenshot. `run '<command>'` runs a shell command in the VM (UI scripting with `osascript` works there; the VM UI is in Japanese).
