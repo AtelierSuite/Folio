@@ -47,6 +47,38 @@ sign() {
   codesign --force --sign - --entitlements $entitlements $1
 }
 
+# One line per file or link in the app, so two copies can be compared.
+MANIFEST='cd "$APP_COPY" 2>/dev/null && { find . -type f -exec shasum -a 256 {} +; find . -type l -exec sh -c '"'"'for link; do echo "link:$(readlink "$link")  $link"; done'"'"' sh {} +; } | LC_ALL=C sort'
+
+vm_manifest() {
+  vm "APP_COPY=\$HOME/FolioTest/Folio.app; $MANIFEST; true"
+}
+
+# Sends only the files that differ from the copy already in the VM, then compares every checksum.
+sync_app() {
+  local work=$(mktemp -d) attempt
+  (APP_COPY=$APP; eval $MANIFEST) > $work/local
+  vm 'pkill -x Folio; mkdir -p ~/FolioTest/Folio.app'
+  for attempt in 1 2 3 4 5 6; do
+    vm_manifest > $work/remote || true
+    if cmp -s $work/local $work/remote; then
+      rm -rf $work
+      return 0
+    fi
+    LC_ALL=C comm -23 $work/local $work/remote | sed 's/^.*  \.\//.\//' > $work/send
+    LC_ALL=C comm -13 $work/local $work/remote | sed 's/^.*  \.\//.\//' > $work/.stale
+    echo "Sending $(wc -l < $work/send | tr -d ' ') changed files..."
+    { print -l -- -C $work .stale -C $APP; cat $work/send; } > $work/archive
+    tar --options gzip:compression-level=1 -czf $work/changes.tgz -T $work/archive
+    prlctl exec $VM --current-user 'cat > ~/FolioTest/changes.tgz && cd ~/FolioTest/Folio.app \
+      && tar xzOf ../changes.tgz .stale | tr "\n" "\0" | xargs -0 rm -f; tar xzUf ../changes.tgz; rm -f .stale ../changes.tgz' \
+      < $work/changes.tgz >/dev/null 2>&1 || true
+  done
+  rm -rf $work
+  echo "The app in the VM doesn't match the build." >&2
+  return 1
+}
+
 require_lock() {
   [[ -d $LOCK ]] || { echo "Run '$0 acquire <owner>' first." >&2; exit 1; }
 }
@@ -54,9 +86,11 @@ require_lock() {
 main() {
 case $1 in
   acquire)
+    local waiting=
     until mkdir $LOCK 2>/dev/null; do
-      echo "VM in use by $(cat $LOCK/owner 2>/dev/null), waiting..."
-      sleep 30
+      [[ -n $waiting ]] || echo "VM in use by $(cat $LOCK/owner 2>/dev/null), waiting..."
+      waiting=1
+      sleep 1
     done
     echo ${2:-unknown} > $LOCK/owner
     echo "VM lock acquired by ${2:-unknown}."
@@ -67,15 +101,8 @@ case $1 in
       -destination "platform=macOS" -derivedDataPath $DERIVED_DATA -quiet CODE_SIGNING_ALLOWED=NO
     sign $APP/Contents/PlugIns/FolioWidgets.appex "$PROJECT_DIR/Widgets/Widgets.entitlements"
     sign $APP "$PROJECT_DIR/Folio/Folio.entitlements"
-    vm 'pkill -x Folio; rm -rf ~/FolioTest; mkdir -p ~/FolioTest' || true
-    tar -C ${APP:h} -czf /tmp/folio-vm-app.tgz Folio.app
-    local attempt
-    for attempt in 1 2 3 4 5; do
-      prlctl exec $VM --current-user 'cat > ~/FolioTest/Folio.tgz' < /tmp/folio-vm-app.tgz 2>/dev/null || true
-      vm 'tar xzf ~/FolioTest/Folio.tgz 2>/dev/null -C ~/FolioTest && test -x ~/FolioTest/Folio.app/Contents/MacOS/Folio' && break
-      sleep 2
-    done
-    vm 'xattr -cr ~/FolioTest/Folio.app; rm ~/FolioTest/Folio.tgz'
+    sync_app
+    vm 'xattr -cr ~/FolioTest/Folio.app'
     vm '(open ~/FolioTest/Folio.app >/dev/null 2>&1 &)'
     echo "Folio launched in the VM."
     ;;
