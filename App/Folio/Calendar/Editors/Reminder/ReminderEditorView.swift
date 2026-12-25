@@ -55,6 +55,7 @@ struct ReminderEditorView: View {
         }
         .onScreenEntity(mode.reminder)
         #if os(macOS)
+        .onExitCommand(perform: showsDetails ? { dismiss() } : nil)
         .frame(minWidth: 460, minHeight: 600)
         #endif
         .interactiveDismissDisabled(draft != originalDraft || styleDraft.hasChanges || earlyAlertDraft.hasChanges)
@@ -130,10 +131,17 @@ struct ReminderEditorView: View {
     private var toolbar: some ToolbarContent {
         if showsDetails {
             if !mode.isReadOnly {
-                ToolbarItem(placement: .primaryAction) {
-                    Button(String(localized: "Detail.Edit", table: "EventEditor")) { isEditing = true }
-                        .disabled(isWorking || completedOccurrence != nil)
+                #if os(macOS)
+                // macOS sheets don't show primary action items, so Edit takes the cancellation slot.
+                ToolbarItem(placement: .cancellationAction) {
+                    editButton
+                        .keyboardShortcut("e", modifiers: .command)
                 }
+                #else
+                ToolbarItem(placement: .primaryAction) {
+                    editButton
+                }
+                #endif
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) { dismiss() }
@@ -151,6 +159,11 @@ struct ReminderEditorView: View {
                 .disabled(!draft.isValid || isWorking)
             }
         }
+    }
+
+    private var editButton: some View {
+        Button(String(localized: "Detail.Edit", table: "EventEditor")) { isEditing = true }
+            .disabled(isWorking || completedOccurrence != nil)
     }
 
     private func toggleCompletion(_ reminder: ReminderItem) async {
