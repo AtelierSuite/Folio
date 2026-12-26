@@ -28,7 +28,9 @@ public actor AirQualityRepository {
         if let entry = entries[key], now().timeIntervalSince(entry.fetchedAt) < Self.lifetime {
             return entry.hours
         }
-        let hours = (try? await provider.hours(at: location.coordinate, in: day)) ?? entries[key]?.hours ?? []
+        guard let hours = try? await provider.hours(at: location.coordinate, in: day) else {
+            return entries[key]?.hours ?? []
+        }
         entries[key] = Entry(hours: hours, fetchedAt: now())
         return hours
     }
