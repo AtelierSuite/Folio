@@ -1,6 +1,5 @@
 import Planner
 import SwiftUI
-import WidgetKit
 
 struct HourlyEventStrip: View {
     private static let shortestTitleWidth: CGFloat = 24
@@ -16,10 +15,7 @@ struct HourlyEventStrip: View {
             Rectangle()
                 .fill(color.opacity(0.22))
                 .overlay(alignment: .leading) {
-                    Rectangle()
-                        .fill(color)
-                        .frame(width: 3)
-                        .widgetAccentable()
+                    WidgetColorBar(color: event.color)
                 }
                 .frame(width: width)
             if titleWidth >= Self.shortestTitleWidth {

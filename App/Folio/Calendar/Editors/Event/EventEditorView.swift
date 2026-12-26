@@ -29,17 +29,12 @@ struct EventEditorView: View {
         isSchedulingPollEnabled && editedEvent == nil ? $poll : nil
     }
 
-    init(initialDate: Date, onSave: @escaping (CalendarItemReference, EventDraft) -> Void = { _, _ in }) {
-        editedEvent = nil
-        originalDraft = nil
-        self.onSave = onSave
-        _draft = State(initialValue: .newEvent(
+    init(initialDate: Date) {
+        self.init(newDraft: .newEvent(
             on: initialDate,
             calendarIdentifier: "",
             location: EventLocationSettings().defaultLocation
         ))
-        _urlText = State(initialValue: "")
-        _styleDraft = State(initialValue: NotificationStyleDraft(reference: nil))
     }
 
     init(newDraft: EventDraft, onSave: @escaping (CalendarItemReference, EventDraft) -> Void = { _, _ in }) {
