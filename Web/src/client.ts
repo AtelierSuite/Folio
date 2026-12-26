@@ -53,7 +53,8 @@ export const CLIENT_SCRIPT = `
         deletePoll: "日程調整を削除",
         deleteConfirm: "この日程調整を削除しますか？",
         deleted: "日程調整を削除しました。",
-        loadError: "読み込みに失敗しました。"
+        loadError: "読み込みに失敗しました。",
+        actionError: "処理に失敗しました。もう一度お試しください。"
       }
     : {
         createTitle: "Schedule Poll",
@@ -104,7 +105,8 @@ export const CLIENT_SCRIPT = `
         deletePoll: "Delete Poll",
         deleteConfirm: "Delete this poll?",
         deleted: "Poll deleted.",
-        loadError: "Could not load this poll."
+        loadError: "Could not load this poll.",
+        actionError: "Something went wrong. Please try again."
       };
 
   const appStoreUrl = document.body.dataset.appStoreUrl || "https://apps.apple.com/search?term=Atelier+Folio";
@@ -433,6 +435,7 @@ export const CLIENT_SCRIPT = `
     let draftAnswers = {};
     let statusMsg = "";
     let errorMsg = "";
+    let hostErrorMsg = "";
     let saving = false;
 
     const hostToken = (() => { try { return localStorage.getItem(\`folio-poll-host-\${pollId}\`); } catch { return null; } })();
@@ -443,7 +446,7 @@ export const CLIENT_SCRIPT = `
     async function load() {
       const res = await fetch(\`/api/polls/\${encodeURIComponent(pollId)}\`, { cache: "no-store" });
       if (res.status === 410 || res.status === 404) { renderMessage(T.notFound); return; }
-      if (!res.ok) { renderMessage(T.notFound); return; }
+      if (!res.ok) throw new Error("load_failed");
       const json = await res.json();
       expiresAt = json.ex;
       try {
@@ -603,6 +606,7 @@ export const CLIENT_SCRIPT = `
                   </div>
                 \` : ""}
                 <button type="button" class="button button-small button-danger" id="delete-btn">\${esc(T.deletePoll)}</button>
+                \${hostErrorMsg ? \`<p class="status-error">\${esc(hostErrorMsg)}</p>\` : ""}
               </div>
             \` : ""}
           </div>
@@ -680,29 +684,48 @@ export const CLIENT_SCRIPT = `
       }
     }
 
+    async function sendHostRequest(init) {
+      hostErrorMsg = "";
+      try {
+        const res = await fetch(\`/api/polls/\${encodeURIComponent(pollId)}\`, init);
+        if (res.ok) return true;
+      } catch {}
+      hostErrorMsg = T.actionError;
+      draw();
+      return false;
+    }
+
     async function confirmOption(optionId) {
       if (!hostToken) return;
       const updated = { ...pollData, confirmedOptionId: optionId };
       const ciphertext = await encryptJson(updated, cryptoKey);
       const shortExpiry = Math.floor(Date.now() / 1000) + 48 * 3600;
-      const res = await fetch(\`/api/polls/\${encodeURIComponent(pollId)}\`, {
+      const confirmed = await sendHostRequest({
         method: "PATCH",
         headers: { "content-type": "application/json", authorization: \`Bearer \${hostToken}\` },
         body: JSON.stringify({ ciphertext, expiresAt: shortExpiry })
       });
-      if (res.ok) await load();
+      if (!confirmed) return;
+      pollData = updated;
+      expiresAt = shortExpiry;
+      draw();
+      await load().catch(() => {});
     }
 
     async function deletePoll() {
       if (!hostToken || !confirm(T.deleteConfirm)) return;
-      const res = await fetch(\`/api/polls/\${encodeURIComponent(pollId)}\`, {
+      const deleted = await sendHostRequest({
         method: "DELETE",
         headers: { authorization: \`Bearer \${hostToken}\` }
       });
-      if (res.ok) renderMessage(T.deleted);
+      if (deleted) renderMessage(T.deleted);
     }
 
-    await load();
+    try {
+      await load();
+    } catch {
+      renderMessage(T.loadError);
+    }
   }
 
   function renderMessage(message) {

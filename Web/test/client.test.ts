@@ -101,3 +101,33 @@ test("poll page ignores unknown answer values and escapes text", async () => {
   const markClasses = Array.from(root.innerHTML.matchAll(/<td class="([^"]*)"/g), (match) => match[1]);
   assert.deepEqual(markClasses, ["mark-yes", "mark-no", "mark-maybe", "mark-no", "mark-no", "mark-no"]);
 });
+
+test("poll page reports a load failure without calling the poll missing", async () => {
+  const offline = await openPoll(async () => { throw new TypeError("offline"); });
+  assert.ok(offline.root.innerHTML.includes("Could not load this poll."));
+
+  const serverError = await openPoll(async () => new Response(null, { status: 500 }));
+  assert.ok(serverError.root.innerHTML.includes("Could not load this poll."));
+
+  const missing = await openPoll(async () => new Response(null, { status: 404 }));
+  assert.ok(missing.root.innerHTML.includes("Event not found."));
+});
+
+test("host actions show an error when they fail", async () => {
+  const body = await pollBody();
+  const storage = { [`folio-poll-host-${POLL_ID}`]: "host-secret-token-1234567890" };
+  const failingWrites = async (_url: string, init?: RequestInit) => {
+    if (init?.method === "PATCH") return new Response(null, { status: 500 });
+    if (init?.method === "DELETE") throw new TypeError("offline");
+    return Response.json(body);
+  };
+
+  const confirming = await openPoll(failingWrites, storage);
+  assert.ok(!confirming.root.innerHTML.includes("Something went wrong."));
+  await confirming.confirmButtons[0].click();
+  assert.ok(confirming.root.innerHTML.includes("Something went wrong."));
+
+  const deleting = await openPoll(failingWrites, storage);
+  await deleting.element("delete-btn").click();
+  assert.ok(deleting.root.innerHTML.includes("Something went wrong."));
+});
