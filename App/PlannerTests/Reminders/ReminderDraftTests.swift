@@ -80,6 +80,17 @@ struct ReminderDraftTests {
         #expect(timed?.minute == 0)
     }
 
+    @Test func turningOnTheTimeLateAtNightMovesToTheNextDay() {
+        let lateEvening = Fixtures.date(2026, 10, 29, hour: 23)
+        var today = ReminderDraft(title: "Milk", listIdentifier: "list-1", dueDate: Fixtures.date(2026, 10, 29))
+        today.setHasDueTime(true, now: lateEvening, calendar: Fixtures.calendar)
+        #expect(today.dueDate == Fixtures.date(2026, 10, 30))
+
+        var later = ReminderDraft(title: "Milk", listIdentifier: "list-1", dueDate: Fixtures.date(2026, 11, 2))
+        later.setHasDueTime(true, now: lateEvening, calendar: Fixtures.calendar)
+        #expect(later.dueDate == Fixtures.date(2026, 11, 2))
+    }
+
     @Test func relativeAlarmFireDateFollowsDueDate() {
         #expect(ReminderAlarm.relative(-3600).fireDate(dueDate: due) == Fixtures.date(2026, 10, 29, hour: 8))
         #expect(ReminderAlarm.relative(-3600).fireDate(dueDate: nil) == nil)
