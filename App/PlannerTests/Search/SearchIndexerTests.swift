@@ -34,6 +34,17 @@ struct SearchIndexerTests {
         #expect(!indexer.isIndexing)
     }
 
+    @Test func indexesAgainAfterTheFirstIndexingWasCancelled() async throws {
+        let source = FakeCalendarDataSource(events: [SearchFixtures.event("Standup")])
+        let indexer = try makeIndexer(source: source)
+        let cancelled = Task { await indexer.activate() }
+        cancelled.cancel()
+        await cancelled.value
+        #expect(await titles("standup", indexer).isEmpty)
+        await indexer.activate()
+        #expect(await titles("standup", indexer) == ["Standup"])
+    }
+
     @Test func fetchesTheConfiguredRange() async throws {
         let source = FakeCalendarDataSource(events: [
             SearchFixtures.event("Old offsite", start: Fixtures.date(2024, 9, 1, hour: 9)),
