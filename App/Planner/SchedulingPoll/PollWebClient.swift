@@ -103,10 +103,11 @@ public enum PollWebClientError: LocalizedError, Equatable, Sendable {
 
     public var errorDescription: String? {
         switch self {
-        case .notConfigured: "No poll server URL is configured."
-        case .expired: "This poll has expired."
-        case .notFound: "This poll could not be found."
-        case let .serverError(code): "Server returned status \(code)."
+        case .notConfigured: String(localized: "Error.NotConfigured", table: "SchedulingPoll", bundle: #bundle)
+        case .expired: String(localized: "Error.Expired", table: "SchedulingPoll", bundle: #bundle)
+        case .notFound: String(localized: "Error.NotFound", table: "SchedulingPoll", bundle: #bundle)
+        case let .serverError(code):
+            String(localized: "Error.Server \(code)", table: "SchedulingPoll", bundle: #bundle)
         }
     }
 }
