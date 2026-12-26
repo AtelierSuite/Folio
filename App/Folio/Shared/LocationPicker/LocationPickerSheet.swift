@@ -73,7 +73,7 @@ struct LocationPickerSheet<Header: View>: View {
             isSearchFocused = true
         }
         .alert(String(localized: "Location.NotFound.Title", table: "EventEditor"), isPresented: $hasResolvingFailed) {
-            Button(role: .cancel) {}
+            Button(role: .close) {}
         } message: {
             Text(String(localized: "Location.NotFound.Message", table: "EventEditor"))
         }

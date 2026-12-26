@@ -48,7 +48,7 @@ struct RecapHomePickerSheet: View {
             }
         }
         .alert(String(localized: "Settings.Home.LocatingFailed", table: "Recap"), isPresented: $hasLocatingFailed) {
-            Button(role: .cancel) {}
+            Button(role: .close) {}
         } message: {
             Text(String(localized: "Settings.Home.LocatingFailedMessage", table: "Recap"))
         }
