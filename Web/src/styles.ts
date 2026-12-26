@@ -65,10 +65,7 @@ export const KTGK_STYLES = `
     --hairline: rgba(0, 0, 0, 0.12);
     --fg: #000000;
     --tint: #8d2a47;
-    --on-tint: #ffffff;
     --tint-wash: rgba(141, 42, 71, 0.04);
-    --accent: var(--tint);
-    --accent-text: var(--on-tint);
     --field: rgba(0, 0, 0, 0.06);
     --field-hover: rgba(0, 0, 0, 0.1);
     --field-edge: rgba(0, 0, 0, 0.18);
@@ -327,7 +324,6 @@ input[type="datetime-local"].input::-webkit-date-and-time-value {
   transition: background-color 70ms, color 70ms;
 }
 .seg button:hover { background: var(--row-hover); color: var(--text); }
-.seg button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); }
 .seg button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
 .options {
@@ -369,7 +365,6 @@ input[type="datetime-local"].input::-webkit-date-and-time-value {
 }
 .draft-option-row .input {
   flex: 1;
-  height: 34px;
 }
 .icon-btn {
   width: 34px;
@@ -388,7 +383,6 @@ input[type="datetime-local"].input::-webkit-date-and-time-value {
   transition: background-color 70ms, color 70ms;
 }
 @media (max-width: 640px) {
-  .draft-option-row .input { height: 40px; }
   .icon-btn { width: 40px; height: 40px; }
 }
 .icon-btn:hover { background: var(--field-hover); color: var(--text); }
