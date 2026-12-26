@@ -191,7 +191,7 @@ export const CLIENT_SCRIPT = `
 
   function downloadIcs(poll, option) {
     const fmtIcs = d => d.toISOString().replace(/[-:]/g, "").replace(/\\.\\d{3}Z$/, "Z");
-    const escIcs = s => String(s || "").replace(/[\\\\;,]/g, m => "\\\\" + m).replace(/\\n/g, "\\\\n");
+    const escIcs = s => String(s || "").replace(/[\\\\;,]/g, m => "\\\\" + m).replace(/\\r\\n|\\r|\\n/g, "\\\\n");
     const start = new Date(option.start * 1000);
     const end = new Date((option.start + poll.duration) * 1000);
     const lines = [
@@ -199,7 +199,7 @@ export const CLIENT_SCRIPT = `
       "VERSION:2.0",
       "PRODID:-//Atelier Folio//Schedule Poll//EN",
       "BEGIN:VEVENT",
-      \`UID:\${pollId}-\${option.id}@folio.poll\`,
+      \`UID:\${pollId}-\${escIcs(option.id)}@folio.poll\`,
       \`DTSTAMP:\${fmtIcs(new Date())}\`,
       \`DTSTART:\${fmtIcs(start)}\`,
       \`DTEND:\${fmtIcs(end)}\`,
@@ -225,6 +225,14 @@ export const CLIENT_SCRIPT = `
     maybe: '<svg class="mark-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.75L13.5 12.75H2.5Z"/></svg>',
     no: '<svg class="mark-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.75 3.75L12.25 12.25M12.25 3.75L3.75 12.25"/></svg>'
   };
+
+  const ANSWER_VALUES = ["yes", "maybe", "no"];
+
+  function parseAnswers(raw) {
+    return Object.fromEntries(
+      Object.entries(raw || {}).filter(([, value]) => ANSWER_VALUES.includes(value))
+    );
+  }
 
   function renderMark(val) {
     return isJa ? MARK_SVGS[val] : esc(T.marks[val]);
@@ -444,7 +452,7 @@ export const CLIENT_SCRIPT = `
         for (const item of json.rs || []) {
           try {
             const dec = await decryptJson(item.ct, cryptoKey);
-            responses.push({ id: item.id, name: dec.name || "Guest", answers: dec.answers || {} });
+            responses.push({ id: item.id, name: typeof dec.name === "string" && dec.name ? dec.name : "Guest", answers: parseAnswers(dec.answers) });
           } catch {}
         }
       } catch {
@@ -532,7 +540,7 @@ export const CLIENT_SCRIPT = `
                         <span class="option-time">\${esc(formatTimeRange(opt.start, pollData.duration))}</span>
                       </div>
                       <div class="seg" role="radiogroup">
-                        \${["yes", "maybe", "no"].map(val => \`
+                        \${ANSWER_VALUES.map(val => \`
                           <button type="button" aria-selected="\${draftAnswers[opt.id] === val}" data-opt-id="\${esc(opt.id)}" data-val="\${val}" aria-label="\${esc(T.marks[val])}">\${renderMark(val)}</button>
                         \`).join("")}
                       </div>
@@ -564,7 +572,7 @@ export const CLIENT_SCRIPT = `
                         <td>\${esc(r.name)}</td>
                         \${pollData.options.map(opt => {
                           const a = r.answers[opt.id];
-                          return a ? \`<td class="mark-\${a}">\${renderMark(a)}</td>\` : \`<td class="mark-no">–</td>\`;
+                          return a ? \`<td class="mark-\${esc(a)}">\${renderMark(a)}</td>\` : \`<td class="mark-no">–</td>\`;
                         }).join("")}
                       </tr>
                     \`).join("")}
