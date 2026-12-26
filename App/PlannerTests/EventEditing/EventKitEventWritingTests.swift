@@ -65,6 +65,26 @@ struct EventKitEventWritingTests {
         }
     }
 
+    @Test func locationsWithoutCoordinatesAreKept() {
+        let eventStore = EKEventStore()
+        let event = EKEvent(eventStore: eventStore)
+        var draft = EventDraft(
+            title: "Standup", calendarIdentifier: "", startDate: .now, endDate: .now.addingTimeInterval(1800),
+            location: EventLocation(title: "Room 4")
+        )
+        draft.apply(to: event, in: eventStore, original: nil)
+        #expect(event.location == "Room 4")
+
+        draft.location = EventLocation(title: "Office", coordinate: EventCoordinate(latitude: 35.68, longitude: 139.76))
+        draft.apply(to: event, in: eventStore, original: draft)
+        #expect(event.structuredLocation?.geoLocation != nil)
+
+        draft.location = EventLocation(title: "Room 5")
+        draft.apply(to: event, in: eventStore, original: draft)
+        #expect(event.location == "Room 5")
+        #expect(event.structuredLocation?.geoLocation == nil)
+    }
+
     @Test func allDayEventsKeepTheirNumberOfDays() async throws {
         try await withTemporaryCalendar { store, eventCalendar in
             let day = calendar.date(byAdding: .day, value: 30, to: calendar.startOfDay(for: .now)) ?? .now

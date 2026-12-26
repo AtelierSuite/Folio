@@ -37,8 +37,14 @@ extension EventDraft {
         event.startDate = startDate
         event.endDate = savedEndDate
         event.timeZone = savedTimeZone
-        event.location = location?.text
-        event.structuredLocation = location?.structuredLocation
+        // Clearing the structured location also clears the text, so the text goes last.
+        if let structuredLocation = location?.structuredLocation {
+            event.location = location?.text
+            event.structuredLocation = structuredLocation
+        } else {
+            event.structuredLocation = nil
+            event.location = location?.text
+        }
         event.url = url
         event.notes = notes.isEmpty ? nil : notes
         if original == nil || recurrence != original?.recurrence {
