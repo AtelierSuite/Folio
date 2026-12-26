@@ -35,6 +35,21 @@ struct SettingsCloudSyncTests {
         #expect(defaults.integer(forKey: "Synced") == 20)
     }
 
+    @Test func startingTakesEveryCloudValue() {
+        let sync = SettingsCloudSync(
+            domains: [SyncedDefaultsDomain(defaults: defaults, keys: ["Synced", "Other"])],
+            cloud: cloud
+        )
+        defaults.set(10, forKey: "Synced")
+        defaults.set("old", forKey: "Other")
+        cloud.values = ["Synced": 20, "Other": "new"]
+        sync.start()
+        defer { sync.stop() }
+        #expect(defaults.integer(forKey: "Synced") == 20)
+        #expect(defaults.string(forKey: "Other") == "new")
+        #expect(cloud.values["Other"] as? String == "new")
+    }
+
     @Test func launchUploadsLocalValuesTheCloudLacks() {
         defaults.set(true, forKey: "Synced")
         sync.reconcile()

@@ -42,6 +42,9 @@ public final class SettingsCloudSync {
                 self?.applyCloudValues(for: changedKeys.map(Set.init))
             }
         })
+        cloud.synchronize()
+        // Applying iCloud's values posts this notification, so listening starts after them.
+        reconcile()
         observers.append(notificationCenter.addObserver(
             forName: UserDefaults.didChangeNotification,
             object: nil,
@@ -51,8 +54,6 @@ public final class SettingsCloudSync {
                 self?.pushLocalChanges()
             }
         })
-        cloud.synchronize()
-        reconcile()
     }
 
     public func stop() {
