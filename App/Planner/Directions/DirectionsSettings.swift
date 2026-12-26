@@ -32,10 +32,6 @@ public struct DirectionsSettings: @unchecked Sendable {
         DirectionsApp.app(id: defaults.string(forKey: Self.appKey(for: role)), for: role)
     }
 
-    public func setApp(_ app: DirectionsApp, for role: DirectionsAppRole) {
-        defaults.set(app.id, forKey: Self.appKey(for: role))
-    }
-
     public func appIsInstalled(for role: DirectionsAppRole) -> Bool {
         defaults.bool(forKey: Self.isInstalledKey(for: role))
     }

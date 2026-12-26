@@ -15,10 +15,6 @@ public actor CalendarRepository {
         self.policy = policy
     }
 
-    var cachedEventIntervals: [DateInterval] {
-        eventWindows.intervals
-    }
-
     public func events(in interval: DateInterval) async -> [CalendarEvent] {
         let source = source
         let events = await items(around: interval, in: eventWindows) { window in

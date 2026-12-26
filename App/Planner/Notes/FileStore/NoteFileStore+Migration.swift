@@ -3,11 +3,13 @@ import Foundation
 extension NoteFileStore {
     /// Copies notes, assets and the trash into `destination`. Files that already exist there with
     /// different contents are kept under a new name, so nothing is overwritten.
+    /// Returns where each file ended up, keyed by its path before the move.
     @concurrent
-    public func migrate(to destination: NoteFileStore, removingSource: Bool) async throws -> NotesMigrationSummary {
-        var summary = NotesMigrationSummary()
+    @discardableResult
+    func migrate(to destination: NoteFileStore, removingSource: Bool) async throws -> [String: String] {
+        var destinationPaths: [String: String] = [:]
         guard destination.rootURL != rootURL else {
-            return summary
+            return destinationPaths
         }
         try destination.ensureDirectoryExists(destination.rootURL)
         for relativePath in try migratableRelativePaths() {
@@ -16,23 +18,20 @@ extension NoteFileStore {
             let target = destination.rootURL.appending(path: relativePath)
             if NoteFileNaming.exists(target) {
                 if try await destination.contentsMatch(of: target, and: sourceURL) {
-                    summary.skippedDuplicateCount += 1
-                    summary.destinationPaths[relativePath] = relativePath
+                    destinationPaths[relativePath] = relativePath
                     try await removeIfNeeded(sourceURL, removingSource: removingSource)
                     continue
                 }
-                summary.renamedFileCount += 1
             }
             let copyURL = NoteFileNaming.uniqueURL(for: target)
             try await FileCoordination.copy(from: sourceURL, to: copyURL)
-            summary.copiedFileCount += 1
-            summary.destinationPaths[relativePath] = destination.relativePath(of: copyURL)
+            destinationPaths[relativePath] = destination.relativePath(of: copyURL)
             try await removeIfNeeded(sourceURL, removingSource: removingSource)
         }
         if removingSource {
             await removeEmptyFolders()
         }
-        return summary
+        return destinationPaths
     }
 
     func removeEmptyFolders() async {

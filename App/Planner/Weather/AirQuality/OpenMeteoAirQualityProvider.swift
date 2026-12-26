@@ -26,7 +26,7 @@ public struct OpenMeteoAirQualityProvider: AirQualityProvider {
         return Self.endpoint.appending(queryItems: [
             URLQueryItem(name: "latitude", value: String(format: "%.2f", coordinate.latitude)),
             URLQueryItem(name: "longitude", value: String(format: "%.2f", coordinate.longitude)),
-            URLQueryItem(name: "hourly", value: "us_aqi,pm2_5"),
+            URLQueryItem(name: "hourly", value: "us_aqi"),
             URLQueryItem(name: "timezone", value: "GMT"),
             URLQueryItem(name: "timeformat", value: "unixtime"),
             URLQueryItem(name: "start_hour", value: hour(interval.start)),

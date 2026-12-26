@@ -55,8 +55,6 @@ def key_number(name):
     offset = offsets[letter]
     if rest.startswith("#"):
         offset, rest = offset + 1, rest[1:]
-    elif rest.startswith("b"):
-        offset, rest = offset - 1, rest[1:]
     return 12 * (int(rest) + 1) + offset
 
 
@@ -191,20 +189,18 @@ def measure_pitch(samples, lowest=60, highest=2000):
 
 
 class OneShot:
-    """A single recorded note, pitch-shifted to other keys. Start and end pick one strike out of a longer
-    recording, and the silence before the strike is trimmed so notes land on the beat."""
+    """A single recorded note, pitch-shifted to other keys. End cuts one strike out of a longer recording, and
+    the silence before the strike is trimmed so notes land on the beat."""
 
-    def __init__(self, recording, root, start=0.0, end=None):
+    def __init__(self, recording, root, end=None):
         self.recording = os.path.join(SAMPLES, recording)
         self.root = root
-        self.start = start
         self.end = end
 
     def strike(self):
         samples = decode(self.recording)
-        first = int(self.start * SAMPLE_RATE)
         last = int(self.end * SAMPLE_RATE) if self.end else len(samples)
-        region = samples[first:last]
+        region = samples[:last]
         threshold = 0.05 * max(abs(value) for value in region)
         onset = next(index for index, value in enumerate(region) if abs(value) > threshold)
         return region[max(0, onset - SAMPLE_RATE // 1000):]

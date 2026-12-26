@@ -32,11 +32,6 @@ struct TimelineEntryTitleView: View {
 
     private func title(linked: Bool, compact: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: compact ? 1 : 3) {
-            if entry.kind == .reminder {
-                Image(systemName: "circle")
-                    .imageScale(.small)
-                    .accessibilityLabel(String(localized: "Accessibility.Reminder", table: "Timeline"))
-            }
             if entry.isBirthday {
                 BirthdayGlyph()
                     .imageScale(.small)

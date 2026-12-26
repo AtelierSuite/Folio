@@ -24,10 +24,6 @@ extension NoteIndexStore {
         )
     }
 
-    public func recordFile(_ path: String, in location: String, state: NoteFileState) {
-        recordFiles([path: state], in: location)
-    }
-
     public func recordFiles(_ updates: [String: NoteFileState], in location: String) {
         guard !updates.isEmpty else { return }
         let existing: [String: [NoteFileRecord]]

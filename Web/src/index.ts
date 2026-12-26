@@ -85,7 +85,7 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
   const pollApiMatch = /^\/api\/polls\/([0-9A-Za-z]{8,32})$/.exec(pathname);
   if (pollApiMatch) {
     const pollId = pollApiMatch[1];
-    if (method === "GET") return handleGetPoll(pollId, request, env);
+    if (method === "GET") return handleGetPoll(pollId, env);
     if (method === "PATCH") return handleUpdatePoll(pollId, request, env);
     if (method === "DELETE") return handleDeletePoll(pollId, request, env);
     return jsonResponse({ e: "method_not_allowed" }, 405);

@@ -37,10 +37,7 @@ struct CalendarStoreReminderEditingTests {
     @Test func newDraftUsesFirstWritableList() async throws {
         let store = try await makeStore(source: makeSource())
         #expect(store.writableReminderLists.map(\.id) == ["list-1"])
-        let draft = store.newReminderDraft(dueOn: today.start)
-        #expect(draft.listIdentifier == "list-1")
-        #expect(draft.dueDate == today.start)
-        #expect(!draft.hasDueTime)
+        #expect(store.defaultReminderListIdentifier == "list-1")
     }
 
     @Test func createdReminderAppearsAfterReload() async throws {

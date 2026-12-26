@@ -47,8 +47,4 @@ final class CalendarNavigation {
         selectedDate = newCalendar.startOfSameDay(as: selectedDate, in: calendar)
         calendar = newCalendar
     }
-
-    func startOfWeek(containing date: Date) -> Date {
-        calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? calendar.startOfDay(for: date)
-    }
 }

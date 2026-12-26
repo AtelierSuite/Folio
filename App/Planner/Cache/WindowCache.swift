@@ -10,10 +10,6 @@ final class WindowCache<Item: Sendable> {
         self.capacity = capacity
     }
 
-    var intervals: [DateInterval] {
-        windows.map(\.interval)
-    }
-
     func items(covering interval: DateInterval) -> [Item]? {
         guard let index = windows.firstIndex(where: { $0.covers(interval) }) else { return nil }
         let window = windows.remove(at: index)

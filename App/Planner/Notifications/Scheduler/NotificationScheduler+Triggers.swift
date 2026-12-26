@@ -29,11 +29,6 @@ extension NotificationScheduler {
         }
     }
 
-    public func stopPeriodicReplanning() {
-        periodicReplanning?.cancel()
-        periodicReplanning = nil
-    }
-
     private func scheduleDebouncedReplan(after debounce: Duration) {
         debouncedReplan?.cancel()
         debouncedReplan = Task { [weak self] in

@@ -19,13 +19,6 @@ public enum HolidaySource: Hashable, Sendable {
         nagerDateRegionCodes.union(["JP", "GB"])
     }
 
-    public var isGovernmentPublication: Bool {
-        switch self {
-        case .cabinetOfficeJapan, .govUK: true
-        case .nagerDate: false
-        }
-    }
-
     var cacheKey: String {
         switch self {
         case .cabinetOfficeJapan: "cao-jp"

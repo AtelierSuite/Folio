@@ -60,7 +60,6 @@ struct MonthGridTests {
     @Test func daysFollowEachOtherAcrossDaylightSavingChanges() {
         let grid = Support.grid(2026, 11, calendar: Support.calendar(locale: "en_US"))
         #expect(zip(grid.days, grid.days.dropFirst()).allSatisfy { $0.interval.end == $1.interval.start })
-        #expect(grid.day(containing: Support.date(2026, 11, 1, 23))?.dayOfMonth == 1)
         #expect(grid.span?.end == Support.date(2026, 12, 6))
     }
 

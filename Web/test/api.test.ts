@@ -142,8 +142,6 @@ function createFakeD1(): { db: D1Database; polls: Map<string, StoredPoll>; respo
         execute(sql, bound);
         return { success: true, meta: {}, results: [] };
       },
-      _sql: sql,
-      _bound: bound,
     };
     return stmt as unknown as D1PreparedStatement;
   }
@@ -164,7 +162,7 @@ function createFakeD1(): { db: D1Database; polls: Map<string, StoredPoll>; respo
   return { db, polls, responses };
 }
 
-test("poll lifecycle: create, get with ETag, vote upsert, confirm, expiry, purge", async () => {
+test("poll lifecycle: create, get, vote upsert, confirm, expiry, purge", async () => {
   const { db, polls, responses } = createFakeD1();
   const env: Env = { DB: db };
   const now = 1_800_000_000;
@@ -189,21 +187,11 @@ test("poll lifecycle: create, get with ETag, vote upsert, confirm, expiry, purge
   assert.equal(created.ex, now + 7200);
   assert.equal(polls.size, 1);
 
-  const getRes = await handleGetPoll(created.id, new Request(`https://poll.example/api/polls/${created.id}`), env, now);
+  const getRes = await handleGetPoll(created.id, env, now);
   assert.equal(getRes.status, 200);
-  const etag = getRes.headers.get("etag");
-  assert.ok(etag);
   const body = (await getRes.json()) as { ct: string; rs: unknown[] };
   assert.equal(body.ct, "v1.encrypted-poll-payload");
   assert.equal(body.rs.length, 0);
-
-  const notModified = await handleGetPoll(
-    created.id,
-    new Request(`https://poll.example/api/polls/${created.id}`, { headers: { "if-none-match": etag } }),
-    env,
-    now
-  );
-  assert.equal(notModified.status, 304);
 
   const vote1 = await handleSubmitResponse(
     created.id,
@@ -257,7 +245,6 @@ test("poll lifecycle: create, get with ETag, vote upsert, confirm, expiry, purge
 
   const expiredGet = await handleGetPoll(
     created.id,
-    new Request(`https://poll.example/api/polls/${created.id}`),
     env,
     now + 4000
   );

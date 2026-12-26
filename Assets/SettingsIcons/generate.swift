@@ -52,7 +52,6 @@ struct Icon {
     let base: Base
     let colors: [NSColor]
     let keyline: Keyline
-    var multicolor = false
     var artwork: Artwork?
 }
 
@@ -168,9 +167,7 @@ func symbol(for icon: Icon) -> some View {
     }
     let colors = icon.colors.map { Color(nsColor: $0) }
     return Group {
-        if icon.multicolor {
-            image.resizable().symbolRenderingMode(.multicolor)
-        } else if colors.count == 1 {
+        if colors.count == 1 {
             image.resizable().symbolRenderingMode(.hierarchical).foregroundStyle(colors[0])
         } else {
             image.resizable().symbolRenderingMode(.palette).foregroundStyle(colors[0], colors[1])

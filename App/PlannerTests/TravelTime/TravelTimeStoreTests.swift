@@ -42,7 +42,6 @@ struct TravelTimeStoreTests {
         let estimate = try #require(estimates[event.id])
         #expect(estimate.travelTime == 1500)
         #expect(estimate.transport == .walking)
-        #expect(estimate.departureDate == event.startDate.addingTimeInterval(-1500))
     }
 
     @Test func skipsEverythingWhileTurnedOffOrWithoutLocationAccess() async throws {

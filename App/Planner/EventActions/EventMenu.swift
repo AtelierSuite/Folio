@@ -41,10 +41,6 @@ public enum EventMenu {
         return [primary, editing, notes, directions, destructive].filter { !$0.isEmpty }
     }
 
-    public static func items(for event: CalendarEvent, context: EventMenuContext) -> [EventMenuItem] {
-        sections(for: event, context: context).flatMap(\.self)
-    }
-
     /// Events can't move between accounts in EventKit, so only calendars of the same source are offered.
     static func moveDestinations(for event: CalendarEvent, context: EventMenuContext) -> [PlannerCalendar] {
         guard let source = context.eventCalendar?.sourceIdentifier else { return [] }

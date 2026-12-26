@@ -80,30 +80,25 @@ public struct DecryptedRemotePoll: Hashable, Sendable {
     public let link: PollLink
     public let payload: RemotePollPayload
     public let responses: [RemotePollResponse]
-    public let expiresAt: Date
 
     public init(
         link: PollLink,
         payload: RemotePollPayload,
-        responses: [RemotePollResponse],
-        expiresAt: Date
+        responses: [RemotePollResponse]
     ) {
         self.link = link
         self.payload = payload
         self.responses = responses
-        self.expiresAt = expiresAt
     }
 }
 
 public enum PollWebClientError: LocalizedError, Equatable, Sendable {
-    case notConfigured
     case expired
     case notFound
     case serverError(Int)
 
     public var errorDescription: String? {
         switch self {
-        case .notConfigured: String(localized: "Error.NotConfigured", table: "SchedulingPoll", bundle: #bundle)
         case .expired: String(localized: "Error.Expired", table: "SchedulingPoll", bundle: #bundle)
         case .notFound: String(localized: "Error.NotFound", table: "SchedulingPoll", bundle: #bundle)
         case let .serverError(code):
@@ -113,7 +108,6 @@ public enum PollWebClientError: LocalizedError, Equatable, Sendable {
 }
 
 public enum PollWebClient {
-    public static let baseURLDefaultsKey = "SchedulingPoll.BaseURL"
     public static let baseURLLaunchArgument = "-FolioPollBaseURL"
     public static let defaultLocalBaseURL = URL(string: "http://127.0.0.1:8787")!
 
@@ -122,10 +116,6 @@ public enum PollWebClient {
         if let flagIndex = arguments.firstIndex(of: baseURLLaunchArgument),
            arguments.indices.contains(flagIndex + 1),
            let url = normalizedURL(from: arguments[flagIndex + 1]) {
-            return url
-        }
-        if let stored = UserDefaults.standard.string(forKey: baseURLDefaultsKey),
-           let url = normalizedURL(from: stored) {
             return url
         }
         if let infoValue = Bundle.main.object(forInfoDictionaryKey: "FolioPollBaseURL") as? String,
@@ -217,8 +207,7 @@ public enum PollWebClient {
         return DecryptedRemotePoll(
             link: link,
             payload: payload,
-            responses: decodedResponses,
-            expiresAt: Date(timeIntervalSince1970: TimeInterval(wire.expiresAt))
+            responses: decodedResponses
         )
     }
 
@@ -338,12 +327,6 @@ private struct SubmitResponseResult: Decodable {
 
 private struct CreatePollResponse: Decodable {
     let id: String
-    let expiresAt: Int
-
-    enum CodingKeys: String, CodingKey {
-        case id
-        case expiresAt = "ex"
-    }
 }
 
 private struct GetPollResponseItem: Decodable {
@@ -357,15 +340,11 @@ private struct GetPollResponseItem: Decodable {
 }
 
 private struct GetPollResponse: Decodable {
-    let id: String
     let ciphertext: String
-    let expiresAt: Int
     let responses: [GetPollResponseItem]
 
     enum CodingKeys: String, CodingKey {
-        case id
         case ciphertext = "ct"
-        case expiresAt = "ex"
         case responses = "rs"
     }
 }

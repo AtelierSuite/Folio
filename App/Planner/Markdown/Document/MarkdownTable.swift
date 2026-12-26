@@ -12,10 +12,6 @@ public struct MarkdownTable: Sendable, Equatable {
         self.header = header
         self.rows = rows
     }
-
-    public var columnCount: Int {
-        max(columnAlignments.count, header.count, rows.map(\.count).max() ?? 0)
-    }
 }
 
 public enum MarkdownTableAlignment: Sendable, Equatable {

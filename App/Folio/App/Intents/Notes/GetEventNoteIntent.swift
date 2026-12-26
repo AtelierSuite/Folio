@@ -24,12 +24,6 @@ struct GetEventNoteIntent: AppIntent {
         Summary("Get the note for \(\.$event)", table: "AppIntents")
     }
 
-    init() {}
-
-    init(event: EventEntity) {
-        self.event = event
-    }
-
     @MainActor
     func perform() async throws -> some ReturnsValue<NoteEntity?> & ProvidesDialog {
         let calendarEvent = try await EventIntentActions().event(for: event)

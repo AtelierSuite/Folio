@@ -64,10 +64,6 @@ public struct MonthGrid: Sendable, Equatable {
         }
     }
 
-    public func day(containing date: Date) -> MonthDay? {
-        days.first { $0.interval.start <= date && date < $0.interval.end }
-    }
-
     static func monthInterval(containing date: Date, calendar: Calendar) -> DateInterval {
         if let interval = calendar.dateInterval(of: .month, for: date) {
             return interval

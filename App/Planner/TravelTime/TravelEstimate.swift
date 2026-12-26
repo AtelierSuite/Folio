@@ -15,8 +15,4 @@ public struct TravelEstimate: Sendable, Hashable, Identifiable {
     }
 
     public var id: String { eventID }
-
-    public var departureDate: Date {
-        eventStart.addingTimeInterval(-travelTime)
-    }
 }

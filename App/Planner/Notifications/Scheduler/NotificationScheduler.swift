@@ -153,12 +153,8 @@ public final class NotificationScheduler {
         let alarmCount = alarms.count
         let scheduledCount = notifications.count - diff.notificationsToAdd.count + addedCount
         lastReport = NotificationReplanReport(
-            date: now,
-            budget: budget,
             scheduledCount: scheduledCount,
             pendingCount: foreignCount + scheduledCount,
-            addedCount: addedCount,
-            removedCount: diff.identifiersToRemove.count,
             alarmCount: alarmCount,
             nextFireDate: plan.nextFireDate
         )
@@ -171,7 +167,9 @@ public final class NotificationScheduler {
         let hiddenInvitations = visibilityStorage.hiddenInvitationIdentifiers
         let events = includesEvents
             ? await source.flexTimeEvents(
-                in: DateInterval(start: now.addingTimeInterval(-Self.lookBehind), end: now.addingTimeInterval(Self.lookAhead)),
+                in: DateInterval(
+                    start: now.addingTimeInterval(-Self.lookBehind), end: now.addingTimeInterval(Self.lookAhead)
+                ),
                 schedule: flexTimeStorage.schedule(),
                 calendar: planner.formatter.calendar
             )

@@ -13,10 +13,6 @@ public struct DayHighlighter: Equatable, Sendable {
         }
     }
 
-    public var isActive: Bool {
-        !weekendWeekdays.isEmpty || !holidayNames.isEmpty
-    }
-
     public func isWeekend(weekday: Int) -> Bool {
         weekendWeekdays.contains(weekday)
     }

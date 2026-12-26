@@ -16,13 +16,12 @@ interface ResponseRow {
   updated_at: number;
 }
 
-export function jsonResponse(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
+export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
-      ...extraHeaders,
     },
   });
 }
@@ -105,7 +104,6 @@ export async function handleCreatePoll(request: Request, env: Env, nowSeconds = 
 
 export async function handleGetPoll(
   pollId: string,
-  request: Request,
   env: Env,
   nowSeconds = Math.floor(Date.now() / 1000)
 ): Promise<Response> {
@@ -129,12 +127,6 @@ export async function handleGetPoll(
     .all<ResponseRow>();
 
   const responses = responsesResult.results ?? [];
-  const latestResponseUpdate = responses.reduce((max, row) => Math.max(max, row.updated_at), 0);
-  const etag = `W/"${poll.updated_at}-${responses.length}-${latestResponseUpdate}"`;
-
-  if (request.headers.get("if-none-match") === etag) {
-    return new Response(null, { status: 304, headers: { etag, "cache-control": "no-cache" } });
-  }
 
   return jsonResponse(
     {
@@ -148,8 +140,6 @@ export async function handleGetPoll(
         up: row.updated_at,
       })),
     },
-    200,
-    { etag, "cache-control": "no-cache" }
   );
 }
 

@@ -16,15 +16,4 @@ extension NotificationScheduler {
             .map { $0.restyled(.timeSensitive) }
         return (outcome.scheduledCount, fallbacks)
     }
-
-    @discardableResult
-    public func requestAlarmAuthorization() async -> NotificationAuthorization {
-        let current = await alarmClient.authorization()
-        if current == .notDetermined {
-            _ = try? await alarmClient.requestAuthorization()
-        }
-        alarmAuthorization = await alarmClient.authorization()
-        await replan()
-        return alarmAuthorization
-    }
 }

@@ -66,7 +66,6 @@ struct MarkdownDocumentTests {
         #expect(table.columnAlignments == [.leading, .center, .trailing])
         #expect(table.header.map(\.plainText) == ["Name", "Qty", "Price"])
         #expect(table.rows.map { $0.map(\.plainText) } == [["Tea", "2", "4.50"]])
-        #expect(table.columnCount == 3)
     }
 
     @Test func parsesCodeBlocksQuotesAndBreaks() {

@@ -8,10 +8,6 @@ struct SearchIndex: Sendable {
 
     var count: Int { documents.count }
 
-    func document(withID id: String) -> SearchDocument? {
-        documents[id]
-    }
-
     func documentIDs(of kind: SearchItemKind) -> Set<String> {
         Set(documents.values.lazy.filter { $0.kind == kind }.map(\.id))
     }

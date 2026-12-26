@@ -63,8 +63,8 @@ struct NoteIndexStoreTests {
     @Test func remembersFilesAndForgetsMissingOnes() {
         let store = NoteIndexStore.inMemory()
         let state = NoteFileState(modifiedDate: .now, isTrashed: false, referencedNames: ["cat.png"])
-        store.recordFile("a.md", in: "icloud", state: state)
-        store.recordFile("b.md", in: "icloud", state: state)
+        store.recordFiles(["a.md": state], in: "icloud")
+        store.recordFiles(["b.md": state], in: "icloud")
         store.keepFiles(["a.md"], in: "icloud")
         #expect(store.fileStates(in: "icloud") == ["a.md": state])
     }

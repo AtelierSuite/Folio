@@ -94,7 +94,6 @@ struct MarkdownFrontMatterTests {
         #expect(file.body == "# Body\r\n\r\nText")
         #expect(file.contents == windowsSample)
         #expect(MarkdownNoteFile(contents: "---\r\ntags: [a, b]\r\n---\r\n").frontMatter.tags == ["a", "b"])
-        #expect(MarkdownTaskList.togglingTask(atLine: 2, in: "Text\r\n- [ ] Task") == "Text\r\n- [x] Task")
     }
 
     @Test func removingAllKeysDropsFrontMatter() {

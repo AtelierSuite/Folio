@@ -44,11 +44,3 @@ extension XCUIApplication {
         return nil
     }
 }
-
-extension XCUIElement {
-    /// A point on the chip in `row` of a month cell, counting from the first chip under the day number.
-    func monthChipCoordinate(row: Int) -> XCUICoordinate {
-        coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
-            .withOffset(CGVector(dx: 0, dy: 32 + CGFloat(row) * 17))
-    }
-}

@@ -17,13 +17,6 @@ enum MarkdownTextStyler {
     }
 
     @discardableResult
-    static func style(_ storage: NSTextStorage, revealing revealedRange: NSRange?) -> [MarkdownListDecoration] {
-        let highlights = MarkdownHighlighter.highlights(in: storage.string)
-        let fullRange = NSRange(location: 0, length: storage.length)
-        return style(storage, in: [fullRange], highlights: highlights, revealing: revealedRange)
-    }
-
-    @discardableResult
     static func style(
         _ storage: NSTextStorage,
         in dirtyRanges: [NSRange],

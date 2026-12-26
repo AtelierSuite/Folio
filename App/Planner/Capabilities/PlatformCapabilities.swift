@@ -29,8 +29,4 @@ public struct PlatformCapabilities: Sendable, Equatable {
             platform == .mac
         }
     }
-
-    public var supportedFeatures: Set<PlatformFeature> {
-        Set(PlatformFeature.allCases.filter(supports))
-    }
 }

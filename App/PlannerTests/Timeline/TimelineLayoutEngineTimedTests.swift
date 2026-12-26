@@ -113,11 +113,4 @@ struct TimelineLayoutEngineTimedTests {
         #expect(layout.timedPlacements[0].endHour == 24)
         #expect(layout.timedPlacements[0].continuesToNextDay)
     }
-
-    @Test func currentTimePositionFollowsTheDays() {
-        let engine = Support.engine(startingOn: Support.date(2026, 10, 28), count: 7)
-        let position = engine.currentTimePosition(at: Support.date(2026, 10, 30, 14, 15))
-        #expect(position == TimelineTimePosition(dayIndex: 2, hour: 14.25))
-        #expect(engine.currentTimePosition(at: Support.date(2026, 11, 5)) == nil)
-    }
 }

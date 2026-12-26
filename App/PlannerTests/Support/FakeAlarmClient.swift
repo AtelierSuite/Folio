@@ -55,10 +55,6 @@ final class FakeAlarmClient: AlarmSchedulingClient {
         state.withLock { $0.limit = limit }
     }
 
-    func setAuthorization(_ authorization: NotificationAuthorization) {
-        state.withLock { $0.authorization = authorization }
-    }
-
     func authorization() async -> NotificationAuthorization {
         state.withLock { $0.authorization }
     }

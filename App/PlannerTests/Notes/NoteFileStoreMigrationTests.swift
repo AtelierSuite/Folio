@@ -15,9 +15,8 @@ struct NoteFileStoreMigrationTests {
         let source = NoteFileStore(rootURL: deviceRoot)
         let destination = NoteFileStore(rootURL: folderRoot)
 
-        let summary = try await source.migrate(to: destination, removingSource: true)
+        try await source.migrate(to: destination, removingSource: true)
 
-        #expect(summary.copiedFileCount == 4)
         #expect(Set(try await destination.notes().map(\.relativePath)) == ["Note.md", "Sub/Nested.md"])
         #expect(try await destination.trashedNotes().map(\.title) == ["Gone"])
         #expect(FileManager.default.fileExists(atPath: folderRoot.appending(path: "assets/photo.png").path()))
@@ -37,12 +36,10 @@ struct NoteFileStoreMigrationTests {
         let source = NoteFileStore(rootURL: cloudRoot)
         let destination = NoteFileStore(rootURL: deviceRoot)
 
-        let summary = try await source.migrate(to: destination, removingSource: false)
+        let destinationPaths = try await source.migrate(to: destination, removingSource: false)
 
-        #expect(summary.copiedFileCount == 1)
-        #expect(summary.skippedDuplicateCount == 1)
-        #expect(summary.renamedFileCount == 1)
-        #expect(summary.destinationPaths == ["Same.md": "Same.md", "Clash.md": "Clash 2.md"])
+        #expect(destinationPaths == ["Same.md": "Same.md", "Clash.md": "Clash 2.md"])
+        #expect(Set(try await destination.notes().map(\.relativePath)) == ["Same.md", "Clash.md", "Clash 2.md"])
         #expect(try await destination.read(deviceRoot.appending(path: "Clash.md")).text == "Device version")
         #expect(try await destination.read(deviceRoot.appending(path: "Clash 2.md")).text == "Cloud version")
         #expect(try await source.notes().count == 2)

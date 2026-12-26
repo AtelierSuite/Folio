@@ -40,8 +40,4 @@ public struct TimelineLayoutEngine: Sendable {
     private func shouldCompact(_ entry: TimelineEntry, using resolver: TimelineEntryResolver) -> Bool {
         compactsMultiDayEvents && entry.kind == .event && resolver.spansFullDay(entry)
     }
-
-    public func currentTimePosition(at date: Date) -> TimelineTimePosition? {
-        days.position(of: date)
-    }
 }

@@ -65,10 +65,6 @@ final class SchedulingPollStore {
         return false
     }
 
-    func poll(withID identifier: UUID) -> SchedulingPoll? {
-        polls.first { $0.id == identifier }
-    }
-
     func hostToken(for poll: SchedulingPoll) -> String? {
         if let token = poll.hostToken {
             return token

@@ -20,12 +20,6 @@ struct DeleteNoteIntent: AppIntent {
         Summary("Delete \(\.$note)", table: "AppIntents")
     }
 
-    init() {}
-
-    init(note: NoteEntity) {
-        self.note = note
-    }
-
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let actions = NoteIntentActions(library: library)

@@ -7,7 +7,6 @@ final class FakeSleepDataSource: SleepDataSource, @unchecked Sendable {
     private var storedStatus: SleepAuthorizationRequestStatus
     private var storedFetchCount = 0
     private var storedOnChange: (@Sendable () async -> Void)?
-    private var storedRequestCount = 0
     private var storedFailsReads = false
 
     init(samples: [SleepSample] = [], status: SleepAuthorizationRequestStatus = .shouldRequest) {
@@ -26,7 +25,6 @@ final class FakeSleepDataSource: SleepDataSource, @unchecked Sendable {
     }
 
     var fetchCount: Int { lock.withLock { storedFetchCount } }
-    var requestCount: Int { lock.withLock { storedRequestCount } }
     var isObserving: Bool { lock.withLock { storedOnChange != nil } }
 
     func authorizationRequestStatus() async -> SleepAuthorizationRequestStatus {
@@ -35,7 +33,6 @@ final class FakeSleepDataSource: SleepDataSource, @unchecked Sendable {
 
     func requestAuthorization() async throws {
         lock.withLock {
-            storedRequestCount += 1
             storedStatus = .requested
         }
     }
