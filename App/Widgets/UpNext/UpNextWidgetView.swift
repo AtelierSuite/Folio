@@ -18,7 +18,7 @@ struct UpNextWidgetView: View {
     @ViewBuilder
     private var content: some View {
         if !entry.snapshot.canReadEvents {
-            UpNextAccessRequiredView(family: family)
+            WidgetAccessRequiredView(kind: .event)
         } else {
             switch family {
             #if os(iOS)
