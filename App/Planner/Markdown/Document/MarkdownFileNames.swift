@@ -5,24 +5,25 @@ import Foundation
 /// needs, so cleanup never removes a file a note uses.
 public enum MarkdownFileNames {
     private static let fileToken = MarkdownHighlighter.expression(#"[^/\\\s()\[\]|"'<>=]+\.[A-Za-z0-9]{2,5}"#)
-    private static let linkTargetStart = MarkdownHighlighter.expression(
-        #"(?m)\]\(([^\n]*?)(?=\]\(|\n|\z)|^[ \t]*\[[^\]\n]+\]:[ \t]*([^\n]+)"#
-    )
+    private static let referenceTarget = MarkdownHighlighter.expression(#"(?m)^[ \t]*\[[^\n]+\]:[ \t]*([^\n]+)"#)
     private static let delimitedTarget = MarkdownHighlighter.expression(
-        #"\[\[((?:[^\]|#\n]|\](?!\]))+)|src\s*=\s*["']([^"'\n]+)["']"#
+        #"\[\[((?:[^\]|#\n]|\](?!\]))+)|(?:src|href)\s*=\s*(?:"([^"\n]+)"|'([^'\n]+)')"#
     )
-    private static let linkTitle = MarkdownHighlighter.expression(#"\s+"[^"\n]*"\s*$"#)
+    private static let linkTitle = MarkdownHighlighter.expression(
+        #"\s+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\))\s*$"#
+    )
+    private static let asciiPunctuation = CharacterSet(charactersIn: ##"!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~"##)
 
     public static func names(in text: String) -> Set<String> {
         var names = Set<String>()
         for target in captures(of: delimitedTarget, in: text) {
             insertName(ofTarget: target, into: &names)
         }
-        for target in captures(of: linkTargetStart, in: text) {
+        for target in captures(of: referenceTarget, in: text) {
             insertName(ofTarget: target, into: &names)
-            for index in target.indices where target[index] == ")" {
-                insertName(ofTarget: String(target[..<index]), into: &names)
-            }
+        }
+        for target in inlineLinkTargets(in: text) {
+            insertName(ofTarget: target, into: &names)
         }
         for candidate in [text, text.removingPercentEncoding ?? text] {
             let nsCandidate = candidate as NSString
@@ -31,6 +32,111 @@ public enum MarkdownFileNames {
             }
         }
         return names
+    }
+
+    private static func inlineLinkTargets(in text: String) -> [String] {
+        var targets: [String] = []
+        var searchStart = text.startIndex
+        while let marker = text.range(of: "](", range: searchStart..<text.endIndex) {
+            let contentStart = marker.upperBound
+            searchStart = contentStart
+            let lineEnd = text[contentStart...].firstIndex(of: "\n") ?? text.endIndex
+            targets.append(contentsOf: extractInlineTargets(from: text[contentStart..<lineEnd]))
+        }
+        return targets
+    }
+
+    private static func extractInlineTargets(from lineSlice: Substring) -> [String] {
+        var start = lineSlice.startIndex
+        while start < lineSlice.endIndex && (lineSlice[start] == " " || lineSlice[start] == "\t") {
+            start = lineSlice.index(after: start)
+        }
+        guard start < lineSlice.endIndex else { return [] }
+        let remaining = lineSlice[start...]
+        if remaining[start] == "<", let target = angleBracketTarget(in: remaining) {
+            return [target]
+        }
+        return balancedTargets(in: remaining)
+    }
+
+    private static func angleBracketTarget(in remaining: Substring) -> String? {
+        let innerStart = remaining.index(after: remaining.startIndex)
+        var cursor = innerStart
+        var isEscaped = false
+        while cursor < remaining.endIndex {
+            let character = remaining[cursor]
+            if isEscaped {
+                isEscaped = false
+            } else if character == "\\" {
+                isEscaped = true
+            } else if character == ">" {
+                return String(remaining[innerStart..<cursor])
+            }
+            cursor = remaining.index(after: cursor)
+        }
+        return nil
+    }
+
+    private static func balancedTargets(in remaining: Substring) -> [String] {
+        var cursor = remaining.startIndex
+        var parenDepth = 0
+        var activeQuote: Character?
+        var isEscaped = false
+        var previousWasWhitespace = false
+
+        while cursor < remaining.endIndex {
+            let character = remaining[cursor]
+            if isEscaped {
+                isEscaped = false
+                previousWasWhitespace = false
+            } else if character == "\\" {
+                isEscaped = true
+                previousWasWhitespace = false
+            } else if let quote = activeQuote {
+                if character == quote { activeQuote = nil }
+                previousWasWhitespace = false
+            } else if (character == "\"" || character == "'") && previousWasWhitespace {
+                activeQuote = character
+                previousWasWhitespace = false
+            } else if character == "(" {
+                parenDepth += 1
+                previousWasWhitespace = false
+            } else if character == ")" {
+                if parenDepth == 0 {
+                    var targets = [String(remaining[..<cursor])]
+                    targets.append(contentsOf: trailingUnbalancedTargets(in: remaining, after: cursor))
+                    return targets
+                }
+                parenDepth -= 1
+                previousWasWhitespace = false
+            } else {
+                previousWasWhitespace = character == " " || character == "\t"
+            }
+            cursor = remaining.index(after: cursor)
+        }
+
+        return remaining.indices
+            .filter { remaining[$0] == ")" }
+            .map { String(remaining[..<$0]) }
+    }
+
+    private static func trailingUnbalancedTargets(
+        in remaining: Substring,
+        after closingParen: Substring.Index
+    ) -> [String] {
+        var targets: [String] = []
+        var cursor = remaining.index(after: closingParen)
+        while cursor < remaining.endIndex {
+            let character = remaining[cursor]
+            if character == " " || character == "\t" {
+                break
+            }
+            if character == ")" {
+                targets.append(String(remaining[..<cursor]))
+            }
+            cursor = remaining.index(after: cursor)
+        }
+        return targets
     }
 
     private static func captures(of expression: NSRegularExpression, in text: String) -> [String] {
@@ -50,9 +156,50 @@ public enum MarkdownFileNames {
             range: NSRange(location: 0, length: source.length),
             withTemplate: ""
         )
-        let path = untitled.trimmingCharacters(in: CharacterSet(charactersIn: "<>").union(.whitespaces))
-        let decoded = path.removingPercentEncoding ?? path
-        guard let name = decoded.split(separator: "/").last else { return }
-        names.insert(name.trimmingCharacters(in: .whitespaces).lowercased())
+        insertBasename(of: untitled, into: &names)
+        if untitled != target {
+            insertBasename(of: target, into: &names)
+        }
+    }
+
+    private static func insertBasename(of rawPath: String, into names: inout Set<String>) {
+        let path = rawPath.trimmingCharacters(in: CharacterSet(charactersIn: "<>").union(.whitespaces))
+        let unescaped = unescapingMarkdown(path)
+        let candidates = unescaped == path ? [path] : [path, unescaped]
+        for candidate in candidates {
+            let decoded = candidate.removingPercentEncoding ?? candidate
+            guard let lastSegment = decoded.split(separator: "/").last else { continue }
+            let trimmed = lastSegment.trimmingCharacters(in: .whitespaces).lowercased()
+            guard !trimmed.isEmpty else { continue }
+            names.insert(trimmed)
+            if let suffixStart = trimmed.firstIndex(where: { $0 == "?" || $0 == "#" }) {
+                let withoutSuffix = trimmed[..<suffixStart].trimmingCharacters(in: .whitespaces)
+                if !withoutSuffix.isEmpty {
+                    names.insert(withoutSuffix)
+                }
+            }
+        }
+    }
+
+    private static func unescapingMarkdown(_ text: String) -> String {
+        guard text.contains("\\") else { return text }
+        var result = ""
+        result.reserveCapacity(text.count)
+        var cursor = text.startIndex
+        while cursor < text.endIndex {
+            let next = text.index(after: cursor)
+            if text[cursor] == "\\",
+               next < text.endIndex,
+               let scalar = text[next].unicodeScalars.first,
+               text[next].unicodeScalars.count == 1,
+               asciiPunctuation.contains(scalar) {
+                result.append(text[next])
+                cursor = text.index(after: next)
+            } else {
+                result.append(text[cursor])
+                cursor = next
+            }
+        }
+        return result
     }
 }
