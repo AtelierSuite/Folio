@@ -9,7 +9,7 @@ struct AirQualityRepositoryTests {
 
         func hours(at coordinate: PlannerCoordinate, in interval: DateInterval) async throws -> [AirQualityHour] {
             if fails.withLock({ $0 }) { throw URLError(.notConnectedToInternet) }
-            return [AirQualityHour(date: interval.start, usAQI: 160, fineParticles: nil)]
+            return [AirQualityHour(date: interval.start, usAQI: 160)]
         }
     }
 
