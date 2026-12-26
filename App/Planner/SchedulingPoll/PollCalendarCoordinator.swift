@@ -45,18 +45,26 @@ public enum PollCalendarCoordinator {
         finalizeIfConfirmed: Bool = true
     ) async -> SchedulingPoll {
         var poll: SchedulingPoll
+        let hasLinkedHoldEvents: Bool
         if var existing {
             if existing.hostToken == nil {
                 existing.hostToken = hostToken
             }
             existing.respondents = mapResponses(from: remote, holds: existing.holds)
             poll = existing
+            hasLinkedHoldEvents = true
         } else {
-            poll = await buildReconstructedPoll(from: remote, hostToken: hostToken, store: store)
+            let built = await buildReconstructedPoll(from: remote, hostToken: hostToken, store: store)
+            poll = built.poll
+            hasLinkedHoldEvents = built.hasLinkedHoldEvents
         }
         if finalizeIfConfirmed,
            poll.confirmedHoldID == nil,
            let confirmed = confirmedHold(from: remote, holds: poll.holds) {
+            if !hasLinkedHoldEvents {
+                poll.confirmedHoldID = confirmed.id
+                return poll
+            }
             if let finalized = try? await finalize(
                 confirmed,
                 in: poll,
@@ -73,7 +81,7 @@ public enum PollCalendarCoordinator {
         from remote: DecryptedRemotePoll,
         hostToken: String,
         store: CalendarStore
-    ) async -> SchedulingPoll {
+    ) async -> (poll: SchedulingPoll, hasLinkedHoldEvents: Bool) {
         let dates = remote.payload.options.map(\.startDate).sorted()
         var matchingEvents: [CalendarEvent] = []
         if let earliest = dates.first, let latest = dates.last {
@@ -99,7 +107,7 @@ public enum PollCalendarCoordinator {
             return PollHold(id: UUID(), startDate: option.startDate, reference: reference)
         }
 
-        return SchedulingPoll(
+        let poll = SchedulingPoll(
             id: UUID(),
             title: remote.payload.title,
             duration: remote.payload.duration,
@@ -109,6 +117,7 @@ public enum PollCalendarCoordinator {
             remoteLink: remote.link,
             hostToken: hostToken
         )
+        return (poll, !matchingEvents.isEmpty)
     }
 
     public static func mapResponses(

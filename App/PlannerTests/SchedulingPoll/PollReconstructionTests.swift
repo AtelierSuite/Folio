@@ -141,6 +141,48 @@ struct PollReconstructionTests {
         #expect(source.currentEvents.count == 1)
         #expect(source.currentEvents.first?.title == "[Hold] Design Review")
     }
+
+    @Test
+    func reconstructingConfirmedPollWithOnlyFinishedLinkFreeEventDoesNotCreateDuplicate() async throws {
+        let (source, store) = await makeStore()
+        let link = PollLink(id: "Reconstruct5", key: PollCrypto.generateKey())
+        let finishedReference = try await store.createEvent(EventDraft(
+            title: "Design Review",
+            calendarIdentifier: "personal",
+            startDate: Self.secondStart,
+            endDate: Self.secondStart.addingTimeInterval(Self.duration),
+            alerts: [.defaultAlert(isAllDay: false)]
+        ))
+
+        let remote = makeConfirmedRemotePoll(link: link, confirmedOptionID: "o2")
+        let reconstructed = await PollCalendarCoordinator.reconstructPoll(
+            from: remote,
+            hostToken: "host-token",
+            store: store
+        )
+
+        let confirmedHold = try #require(reconstructed.holds.first { $0.id == reconstructed.confirmedHoldID })
+        #expect(confirmedHold.startDate == Self.secondStart)
+        #expect(source.currentEvents.count == 1)
+        #expect(source.currentEvents.first?.reference.localIdentifier == finishedReference.localIdentifier)
+    }
+
+    @Test
+    func reconstructingConfirmedPollAfterHostDeletedConfirmedEventDoesNotRecreateIt() async throws {
+        let (source, store) = await makeStore()
+        let link = PollLink(id: "Reconstruct6", key: PollCrypto.generateKey())
+
+        let remote = makeConfirmedRemotePoll(link: link, confirmedOptionID: "o2")
+        let reconstructed = await PollCalendarCoordinator.reconstructPoll(
+            from: remote,
+            hostToken: "host-token",
+            store: store
+        )
+
+        let confirmedHold = try #require(reconstructed.holds.first { $0.id == reconstructed.confirmedHoldID })
+        #expect(confirmedHold.startDate == Self.secondStart)
+        #expect(source.currentEvents.isEmpty)
+    }
 }
 
 private extension PollReconstructionTests {
