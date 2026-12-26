@@ -102,6 +102,20 @@ struct LeaveAlertCenterTests {
         #expect(harness.scheduler.pendingAlerts.first?.leaveDate == ArrivalFixtures.hours(1.25))
     }
 
+    @Test func keepsAScheduledAlarmInItsLastMinute() async throws {
+        let alarms = FakeAlarmClient(authorization: .authorized)
+        let harness = try makeHarness(
+            events: [ArrivalFixtures.event("Dentist", start: ArrivalFixtures.hours(2))], alarms: alarms
+        )
+        await harness.center.setRingsAsAlarm(true)
+        let scheduled = await alarms.scheduledIdentifiers()
+        #expect(scheduled.count == 1)
+        harness.clock.now = ArrivalFixtures.hours(1.5).addingTimeInterval(-340)
+        await harness.center.replan()
+        #expect(await alarms.scheduledIdentifiers() == scheduled)
+        #expect(harness.scheduler.pendingAlerts.isEmpty)
+    }
+
     @Test func doesNotSendAgainAfterTheAlertWentOff() async throws {
         let harness = try makeHarness(events: [ArrivalFixtures.event("Dentist", start: ArrivalFixtures.hours(2))])
         await harness.center.replan()
