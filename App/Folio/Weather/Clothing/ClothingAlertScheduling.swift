@@ -14,7 +14,15 @@ private struct ClothingAlertScheduling: ViewModifier {
             }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .background, isEnabled else { return }
-                Task { await ClothingAlertScheduler.reschedule(store) }
+                #if os(iOS)
+                let backgroundTask = BackgroundTask(name: "Clothing.Alerts")
+                #endif
+                Task {
+                    await ClothingAlertScheduler.reschedule(store)
+                    #if os(iOS)
+                    backgroundTask.end()
+                    #endif
+                }
             }
     }
 
