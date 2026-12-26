@@ -15,7 +15,7 @@ struct WeatherLocationPicker: View {
             guard let location, let coordinate = location.coordinate else { return }
             weather.choose(WeatherPlace(
                 name: location.title,
-                coordinate: PlannerCoordinate(latitude: coordinate.latitude, longitude: coordinate.longitude)
+                coordinate: coordinate
             ))
         } header: {
             WeatherLocationModeSection()
