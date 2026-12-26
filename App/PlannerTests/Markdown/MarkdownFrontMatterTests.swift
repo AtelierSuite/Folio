@@ -85,6 +85,18 @@ struct MarkdownFrontMatterTests {
         #expect(MarkdownNoteFile(contents: "---\ntags: a, b\n---\n").frontMatter.tags == ["a", "b"])
     }
 
+    @Test func readsFilesWithWindowsLineEndings() {
+        let windowsSample = sample.replacing("\n", with: "\r\n")
+        let file = MarkdownNoteFile(contents: windowsSample)
+        #expect(file.frontMatter.event == "ABC-123:456")
+        #expect(file.frontMatter.tags == ["work", "side project"])
+        #expect(file.frontMatter.date != nil)
+        #expect(file.body == "# Body\r\n\r\nText")
+        #expect(file.contents == windowsSample)
+        #expect(MarkdownNoteFile(contents: "---\r\ntags: [a, b]\r\n---\r\n").frontMatter.tags == ["a", "b"])
+        #expect(MarkdownTaskList.togglingTask(atLine: 2, in: "Text\r\n- [ ] Task") == "Text\r\n- [x] Task")
+    }
+
     @Test func removingAllKeysDropsFrontMatter() {
         var file = MarkdownNoteFile(contents: "---\ntags: [a]\n---\nBody")
         file.frontMatter.tags = []

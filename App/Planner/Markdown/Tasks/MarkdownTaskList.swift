@@ -2,7 +2,7 @@ import Foundation
 
 public enum MarkdownTaskList {
     public static func togglingTask(atLine line: Int, in contents: String) -> String {
-        var lines = contents.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        var lines = contents.components(separatedBy: "\n")
         let index = line - 1
         guard lines.indices.contains(index),
               let match = lines[index].firstMatch(of: taskMarker) else { return contents }
