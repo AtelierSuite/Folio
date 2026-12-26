@@ -10,6 +10,7 @@ final class FakeNotificationCenter: NotificationCenterClient {
         var pending: [String: PlannedNotification?] = [:]
         var delivered: [String: Date?] = [:]
         var deliveredReminders: [String: CalendarItemReference] = [:]
+        var snoozedReminders: [String: CalendarItemReference] = [:]
         var addCount = 0
         var removeCount = 0
         var maximumPendingCount = 0
@@ -54,6 +55,13 @@ final class FakeNotificationCenter: NotificationCenterClient {
 
     func deliverReminder(_ identifier: String, reference: CalendarItemReference) {
         state.withLock { $0.deliveredReminders[identifier] = reference }
+    }
+
+    func snoozeReminder(_ identifier: String, reference: CalendarItemReference) {
+        state.withLock {
+            $0.pending[identifier] = .some(nil)
+            $0.snoozedReminders[identifier] = reference
+        }
     }
 
     var maximumPendingCount: Int {
@@ -114,6 +122,10 @@ extension FakeNotificationCenter {
 
     func deliveredReminderReferences() async -> [String: CalendarItemReference] {
         state.withLock { $0.deliveredReminders }
+    }
+
+    func snoozedReminderReferences() async -> [String: CalendarItemReference] {
+        state.withLock { state in state.snoozedReminders.filter { state.pending[$0.key] != nil } }
     }
 
     func removeDelivered(withIdentifiers identifiers: [String]) async {

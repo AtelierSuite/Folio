@@ -8,5 +8,6 @@ public protocol NotificationCenterClient: Sendable {
     func removePending(withIdentifiers identifiers: [String]) async
     func deliveredEndDates() async -> [String: Date]
     func deliveredReminderReferences() async -> [String: CalendarItemReference]
+    func snoozedReminderReferences() async -> [String: CalendarItemReference]
     func removeDelivered(withIdentifiers identifiers: [String]) async
 }

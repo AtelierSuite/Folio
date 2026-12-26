@@ -67,6 +67,23 @@ struct NotificationSchedulerTests {
         #expect(center.authorizationRequestCount == 1)
     }
 
+    @Test func removesSnoozesOfRemindersCompletedElsewhere() async throws {
+        let open = CalendarItemReference(
+            externalIdentifier: "open", localIdentifier: "open", calendarIdentifier: "list-1", title: "Open"
+        )
+        let done = CalendarItemReference(
+            externalIdentifier: "done", localIdentifier: "done", calendarIdentifier: "list-1", title: "Done"
+        )
+        let center = FakeNotificationCenter()
+        center.snoozeReminder("folio.snooze.open", reference: open)
+        center.snoozeReminder("folio.snooze.done", reference: done)
+        let source = FakeCalendarDataSource(
+            reminders: [ReminderItem(reference: open, listIdentifier: "list-1", title: "Open")]
+        )
+        await makeScheduler(source: source, center: center, defaults: try makeDefaults()).replan()
+        #expect(await center.pendingIdentifiers() == ["folio.snooze.open"])
+    }
+
     @Test func deniedPermissionLeavesNotificationsOff() async throws {
         let center = FakeNotificationCenter(authorization: .notDetermined)
         center.setAuthorization(.notDetermined, afterRequest: .denied)
