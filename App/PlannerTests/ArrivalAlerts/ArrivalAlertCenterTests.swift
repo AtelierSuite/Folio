@@ -9,11 +9,7 @@ struct ArrivalAlertCenterTests {
         let monitor: FakeRegionMonitor?
         let notifier: RecordingArrivalNotifier
         let source: FakeCalendarDataSource
-        let clock: TestClock
-    }
-
-    private final class TestClock: @unchecked Sendable {
-        var now = ArrivalFixtures.now
+        let clock: MovableClock
     }
 
     private func makeHarness(
@@ -31,7 +27,7 @@ struct ArrivalAlertCenterTests {
         notificationSettings.isEnabled = true
         var monitor: FakeRegionMonitor?
         let notifier = RecordingArrivalNotifier()
-        let clock = TestClock()
+        let clock = MovableClock(ArrivalFixtures.now)
         let source = FakeCalendarDataSource(events: events)
         let center = ArrivalAlertCenter(
             capabilities: PlatformCapabilities(platform: platform, areLiveActivitiesSupported: false),
@@ -70,7 +66,7 @@ struct ArrivalAlertCenterTests {
         let monitor = try #require(harness.monitor)
         await harness.center.replan()
         #expect(monitor.monitored.count == 20)
-        harness.clock.now = ArrivalFixtures.hours(10)
+        harness.clock.move(to: ArrivalFixtures.hours(10))
         await harness.center.replan()
         #expect(monitor.monitored.count == 20)
         #expect(monitor.maximumMonitoredCount == 20)
@@ -145,7 +141,7 @@ struct ArrivalAlertCenterTests {
             identifier: ArrivalRegion.identifier(for: ArrivalFixtures.office), date: ArrivalFixtures.now
         ))
         #expect(harness.notifier.notifiedTitles.isEmpty)
-        harness.clock.now = ArrivalFixtures.hours(3.5)
+        harness.clock.move(to: ArrivalFixtures.hours(3.5))
         await harness.center.handle(RegionArrival(
             identifier: ArrivalRegion.identifier(for: ArrivalFixtures.office), date: harness.clock.now
         ))

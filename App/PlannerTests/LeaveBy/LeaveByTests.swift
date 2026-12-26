@@ -9,26 +9,7 @@ struct LeaveByTests {
         let monitor: FakeRegionMonitor
         let notifier: RecordingArrivalNotifier
         let settings: LeaveBySettings
-        let estimator: CountingTravelTimeEstimator
-    }
-
-    private final class CountingTravelTimeEstimator: TravelTimeEstimating, @unchecked Sendable {
-        var result: TimeInterval? = 1500
-        var error: Error?
-        var requestCount = 0
-        var lastOrigin: PlannerCoordinate?
-
-        func travelTime(
-            from origin: PlannerCoordinate,
-            to destination: PlannerCoordinate,
-            by transport: TravelTransport,
-            arrivingAt arrivalDate: Date
-        ) async throws -> TimeInterval? {
-            requestCount += 1
-            lastOrigin = origin
-            if let error { throw error }
-            return result
-        }
+        let estimator: FakeTravelTimeEstimator
     }
 
     private let here = ArrivalFixtures.coordinate(0)
@@ -57,7 +38,7 @@ struct LeaveByTests {
         settings.isEnabled = isEnabled
         let monitor = FakeRegionMonitor(authorization: authorization)
         let notifier = RecordingArrivalNotifier()
-        let estimator = CountingTravelTimeEstimator()
+        let estimator = FakeTravelTimeEstimator(travelTime: 1500)
         let center = ArrivalAlertCenter(
             capabilities: PlatformCapabilities(platform: .iPhone, areLiveActivitiesSupported: false),
             makeRegionMonitor: { monitor },
@@ -90,22 +71,22 @@ struct LeaveByTests {
         await arrive(harness, at: here)
         #expect(harness.settings.plan?.eventKey == next.reference.storageKey)
         #expect(harness.settings.plan?.travelTime == 1500)
-        #expect(harness.estimator.lastOrigin == here)
+        #expect(harness.estimator.origins.last == here)
     }
 
     @Test func calculatesOncePerEventReached() async throws {
         let harness = try makeHarness(events: lunchThenDentist)
         await arrive(harness, at: here)
         await arrive(harness, at: here)
-        #expect(harness.estimator.requestCount == 1)
+        #expect(harness.estimator.origins.count == 1)
     }
 
     @Test func triesAgainAfterARouteFails() async throws {
         let harness = try makeHarness(events: lunchThenDentist)
-        harness.estimator.error = CancellationError()
+        harness.estimator.setFailing(true)
         await arrive(harness, at: here)
         #expect(harness.settings.plan == nil)
-        harness.estimator.error = nil
+        harness.estimator.setFailing(false)
         await arrive(harness, at: here)
         #expect(harness.settings.plan != nil)
     }
@@ -115,7 +96,6 @@ struct LeaveByTests {
         let harness = try makeHarness(events: events)
         await arrive(harness, at: here)
         #expect(harness.settings.plan == nil)
-        #expect(harness.estimator.requestCount == 0)
     }
 
     @Test func looksPastEventsHereAndEventsWithNoPlace() async throws {
@@ -135,6 +115,7 @@ struct LeaveByTests {
         harness.settings.plan = LeaveByPlan(eventKey: "old", travelTime: 60, transport: .driving)
         await arrive(harness, at: here)
         #expect(harness.settings.plan == nil)
+        #expect(harness.estimator.origins.isEmpty)
     }
 
     @Test func monitorsEveryLocatedEventWithoutItsOwnArrivalAlert() async throws {

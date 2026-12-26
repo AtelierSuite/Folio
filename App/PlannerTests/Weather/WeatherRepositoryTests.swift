@@ -1,5 +1,4 @@
 import Foundation
-import Synchronization
 import Testing
 @testable import Planner
 
@@ -12,13 +11,13 @@ struct WeatherRepositoryTests {
         directory: TemporaryDirectory,
         now: Date
     ) -> WeatherRepository {
-        makeRepository(provider: provider, directory: directory, clock: Clock(now))
+        makeRepository(provider: provider, directory: directory, clock: MovableClock(now))
     }
 
     private func makeRepository(
         provider: CountingWeatherProvider,
         directory: TemporaryDirectory,
-        clock: Clock
+        clock: MovableClock
     ) -> WeatherRepository {
         WeatherRepository(provider: provider, cache: WeatherCache(directory: directory.url), now: { clock.now })
     }
@@ -118,7 +117,7 @@ struct WeatherRepositoryTests {
         let provider = CountingWeatherProvider()
         provider.fails = true
         let directory = try TemporaryDirectory()
-        let clock = Clock(Fixtures.date(2026, 10, 29, hour: 9))
+        let clock = MovableClock(Fixtures.date(2026, 10, 29, hour: 9))
         let repository = makeRepository(provider: provider, directory: directory, clock: clock)
         let days = WeatherFixtures.days(from: Fixtures.date(2026, 10, 29), count: 2)
         _ = await repository.days(days, at: location, detail: .daily, calendar: calendar)
@@ -164,22 +163,6 @@ struct WeatherRepositoryTests {
         ], hourly: [])
         let day = forecast.day(for: DateInterval(start: dayStart, duration: 86400))
         #expect(day.daily?.highCelsius == 21)
-    }
-}
-
-private final class Clock: Sendable {
-    private let current: Mutex<Date>
-
-    init(_ now: Date) {
-        current = Mutex(now)
-    }
-
-    var now: Date {
-        current.withLock { $0 }
-    }
-
-    func advance(by interval: TimeInterval) {
-        current.withLock { $0 = $0.addingTimeInterval(interval) }
     }
 }
 

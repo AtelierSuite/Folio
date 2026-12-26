@@ -10,11 +10,7 @@ struct LeaveAlertCenterTests {
         let estimator: FakeTravelTimeEstimator
         let scheduler: RecordingLeaveAlertScheduler
         let alarms: FakeAlarmClient
-        let clock: TestClock
-    }
-
-    private final class TestClock: @unchecked Sendable {
-        var now = ArrivalFixtures.now
+        let clock: MovableClock
     }
 
     private func makeHarness(
@@ -34,7 +30,7 @@ struct LeaveAlertCenterTests {
         var locator: FakeLeaveLocator?
         let estimator = FakeTravelTimeEstimator(travelTime: travelTime)
         let scheduler = RecordingLeaveAlertScheduler()
-        let clock = TestClock()
+        let clock = MovableClock(ArrivalFixtures.now)
         let center = LeaveAlertCenter(
             capabilities: PlatformCapabilities(platform: platform, areLiveActivitiesSupported: false),
             makeLocator: {
@@ -119,7 +115,7 @@ struct LeaveAlertCenterTests {
     @Test func doesNotSendAgainAfterTheAlertWentOff() async throws {
         let harness = try makeHarness(events: [ArrivalFixtures.event("Dentist", start: ArrivalFixtures.hours(2))])
         await harness.center.replan()
-        harness.clock.now = ArrivalFixtures.hours(1.5)
+        harness.clock.move(to: ArrivalFixtures.hours(1.5))
         harness.scheduler.deliverDue(at: harness.clock.now)
         harness.estimator.setTravelTime(600)
         await harness.center.replan()
@@ -131,7 +127,7 @@ struct LeaveAlertCenterTests {
         let harness = try makeHarness(events: [ArrivalFixtures.event("Dentist", start: ArrivalFixtures.hours(0.25))])
         await harness.center.replan()
         harness.scheduler.deliverDue(at: harness.clock.now)
-        harness.clock.now = ArrivalFixtures.hours(0.1)
+        harness.clock.move(to: ArrivalFixtures.hours(0.1))
         await harness.center.replan()
         #expect(harness.scheduler.scheduledAlerts.count == 1)
         #expect(harness.scheduler.scheduledAlerts.first?.isLate == true)
@@ -158,7 +154,7 @@ struct LeaveAlertCenterTests {
         await harness.center.replan()
         let scheduled = harness.scheduler.pendingAlerts
         harness.estimator.setFailing(true)
-        harness.clock.now = ArrivalFixtures.hours(0.5)
+        harness.clock.move(to: ArrivalFixtures.hours(0.5))
         await harness.center.replan()
         #expect(harness.scheduler.pendingAlerts.map(\.id) == scheduled.map(\.id))
         #expect(harness.center.scheduledAlerts.map(\.id) == scheduled.map(\.id))

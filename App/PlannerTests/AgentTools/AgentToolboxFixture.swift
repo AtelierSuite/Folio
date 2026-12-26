@@ -1,5 +1,4 @@
 import Foundation
-import Synchronization
 import Testing
 @testable import Planner
 
@@ -47,17 +46,6 @@ struct AgentToolboxFixture {
     }
 
     func seed(_ events: [CalendarEvent]) {
-        source.replaceEvents(events)
-        source.state.withLock { state in
-            for event in events {
-                state.eventWriting.drafts[event.reference.localIdentifier] = EventDraft(
-                    title: event.title,
-                    calendarIdentifier: event.calendarIdentifier,
-                    startDate: event.startDate,
-                    endDate: event.endDate,
-                    isAllDay: event.isAllDay
-                )
-            }
-        }
+        source.seed(events)
     }
 }

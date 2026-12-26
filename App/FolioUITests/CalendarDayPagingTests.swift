@@ -148,15 +148,6 @@ final class CalendarDayPagingTests: XCTestCase {
         let predicate = NSPredicate { _, _ in !self.isOnScreen(element, in: app) }
         return XCTWaiter.wait(for: [expectation(for: predicate, evaluatedWith: nil)], timeout: 10) == .completed
     }
-
-    @MainActor
-    private func screenshotAttachment(named name: String, of app: XCUIApplication) -> XCTAttachment {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        return attachment
-    }
-
     @MainActor
     private func launch(mode: String) -> XCUIApplication {
         let app = XCUIApplication()

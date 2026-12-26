@@ -1,5 +1,4 @@
 import Foundation
-import Synchronization
 import Testing
 @testable import Planner
 
@@ -13,20 +12,6 @@ struct EventIntentActionsTests {
         source.setDefaultEventCalendarIdentifier("work")
         let store = CalendarStore(source: source, visibilityStorage: try IntentTestSupport.visibilityStorage())
         actions = EventIntentActions(store: store, calendar: Fixtures.calendar)
-    }
-
-    private func seed(_ events: [CalendarEvent]) {
-        source.replaceEvents(events)
-        source.state.withLock { state in
-            for event in events {
-                state.eventWriting.drafts[event.reference.localIdentifier] = EventDraft(
-                    title: event.title,
-                    calendarIdentifier: event.calendarIdentifier,
-                    startDate: event.startDate,
-                    endDate: event.endDate
-                )
-            }
-        }
     }
 
     @Test func createsAnHourLongEventInTheDefaultCalendar() async throws {
@@ -70,7 +55,7 @@ struct EventIntentActionsTests {
 
     @Test func editingMovesTheEventAndKeepsItsLength() async throws {
         let lunch = IntentTestSupport.event("Lunch", start: Fixtures.date(2026, 10, 29, hour: 12), hours: 2)
-        seed([lunch])
+        source.seed([lunch])
         let newStart = Fixtures.date(2026, 10, 30, hour: 13)
 
         let edited = try await actions.editEvent(
@@ -87,7 +72,7 @@ struct EventIntentActionsTests {
             let start = Fixtures.date(2026, 10, day, hour: 9)
             return IntentTestSupport.event("Standup", start: start, occurrence: start)
         }
-        seed(occurrences)
+        source.seed(occurrences)
 
         _ = try await actions.editEvent(EventEntity(occurrences[1]), with: EventChanges(title: "Retro"))
 
@@ -103,7 +88,7 @@ struct EventIntentActionsTests {
     @Test func deletesTheEventItWasGiven() async throws {
         let lunch = IntentTestSupport.event("Lunch", start: Fixtures.date(2026, 10, 29, hour: 12))
         let dinner = IntentTestSupport.event("Dinner", start: Fixtures.date(2026, 10, 29, hour: 19))
-        seed([lunch, dinner])
+        source.seed([lunch, dinner])
 
         try await actions.deleteEvent(EventEntity(lunch))
 
@@ -120,7 +105,7 @@ struct EventIntentActionsTests {
             isAllDay: true,
             isReadOnly: true
         )
-        seed([holiday])
+        source.seed([holiday])
         let gone = IntentTestSupport.event("Gone", start: Fixtures.date(2026, 10, 29, hour: 12))
 
         await #expect(throws: PlannerIntentError.eventNotFound) {

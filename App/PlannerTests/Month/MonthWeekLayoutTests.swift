@@ -12,11 +12,15 @@ struct MonthWeekLayoutTests {
     }
 
     private func allDay(_ id: String, from start: Int, to end: Int) -> TimelineEntry {
-        Support.entry(id, from: Support.date(2026, 10, start), to: Support.date(2026, 10, end), isAllDay: true)
+        TimelineTestSupport.entry(
+            id, from: Support.date(2026, 10, start), to: Support.date(2026, 10, end), isAllDay: true, timeZone: nil
+        )
     }
 
     private func timed(_ id: String, on day: Int, at hour: Int) -> TimelineEntry {
-        Support.entry(id, from: Support.date(2026, 10, day, hour), to: Support.date(2026, 10, day, hour + 1))
+        TimelineTestSupport.entry(
+            id, from: Support.date(2026, 10, day, hour), to: Support.date(2026, 10, day, hour + 1)
+        )
     }
 
     @Test func multiDayEntryIsOneBarOnOneRow() throws {

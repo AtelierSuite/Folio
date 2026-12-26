@@ -6,7 +6,7 @@ import UserNotifications
 @MainActor
 struct NotificationKeepingTests {
     private let keeper = FakeKeepClient()
-    private let snoozes = CapturingSnoozeClient()
+    private let snoozes = FakeSnoozeClient()
     private let target = FakeNotificationResponseTarget()
 
     private func makeHandler(keeps: Bool = true, now: Date = NotificationFixtures.now) -> NotificationResponseHandler {
