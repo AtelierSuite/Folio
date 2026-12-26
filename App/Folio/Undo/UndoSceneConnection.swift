@@ -44,8 +44,7 @@ private struct UndoSceneConnection: ViewModifier {
     private func commitPending() {
         guard coordinator.hasPendingCommit else { return }
         #if os(iOS)
-        let backgroundTask = UndoBackgroundTask()
-        backgroundTask.begin()
+        let backgroundTask = BackgroundTask(name: "Undo")
         Task {
             await coordinator.commitPending()
             backgroundTask.end()

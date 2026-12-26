@@ -118,8 +118,4 @@ private struct EventActionsHostModifier: ViewModifier {
     private func spanDialogAnchor(_ actions: EventActions) -> CGRect? {
         (controller.pendingDelete ?? controller.pendingMove?.event).flatMap(actions.dialogAnchor(for:))
     }
-
-    private func isPresented<Value>(_ value: Binding<Value?>) -> Binding<Bool> {
-        Binding(get: { value.wrappedValue != nil }, set: { if !$0 { value.wrappedValue = nil } })
-    }
 }

@@ -11,14 +11,7 @@ extension View {
     ) -> some View {
         alert(
             String(localized: "UnsavedChanges.Title", table: "Notes"),
-            isPresented: Binding(
-                get: { destination.wrappedValue != nil },
-                set: { isPresented in
-                    if !isPresented {
-                        destination.wrappedValue = nil
-                    }
-                }
-            ),
+            isPresented: isPresented(destination),
             presenting: destination.wrappedValue
         ) { pendingDestination in
             Button(String(localized: "UnsavedChanges.KeepEditing", table: "Notes"), role: .cancel) {}
