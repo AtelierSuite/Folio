@@ -30,9 +30,9 @@ struct UpNextWidgetView: View {
                 UpNextRectangularView(upNext: upNext, date: entry.date, showsDetails: entry.showsDetails)
             #endif
             case .systemMedium:
-                UpNextMediumView(upNext: upNext)
+                UpNextMediumView(upNext: upNext, date: entry.date)
             default:
-                UpNextSmallView(upNext: upNext)
+                UpNextSmallView(upNext: upNext, date: entry.date)
             }
         }
     }

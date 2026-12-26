@@ -14,7 +14,7 @@ struct TodayAgendaRows: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(shownEvents) { event in
-                    WidgetEventRow(event: event)
+                    WidgetEventRow(event: event, date: date)
                 }
                 ForEach(shownReminders) { reminder in
                     WidgetReminderRow(reminder: reminder, date: date)

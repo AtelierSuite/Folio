@@ -25,7 +25,11 @@ struct EventNotesWidgetView: View {
                 EventNotesTitleBar(eventNote: eventNote)
             } content: {
                 if family == .systemLarge {
-                    EventNotesLargeView(eventNote: eventNote, badges: entry.snapshot.contactBadges)
+                    EventNotesLargeView(
+                        eventNote: eventNote,
+                        badges: entry.snapshot.contactBadges,
+                        date: entry.date
+                    )
                 } else {
                     EventNotesMediumView(eventNote: eventNote, badges: entry.snapshot.contactBadges)
                 }
@@ -83,10 +87,11 @@ struct EventNotesMediumView: View {
 struct EventNotesLargeView: View {
     let eventNote: WidgetEventNote
     let badges: [String: ContactBadge]
+    let date: Date
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            WidgetEventTimeText(event: eventNote.event)
+            WidgetEventTimeText(event: eventNote.event, today: date)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(eventNote.event.color.color)
             Text(verbatim: eventNote.digest.title)

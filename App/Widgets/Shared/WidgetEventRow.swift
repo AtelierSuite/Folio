@@ -3,6 +3,7 @@ import SwiftUI
 
 struct WidgetEventRow: View {
     let event: CalendarEvent
+    let date: Date
 
     var body: some View {
         Link(destination: CalendarDeepLink.url(for: event)) {
@@ -18,7 +19,7 @@ struct WidgetEventRow: View {
                     }
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
-                    WidgetEventTimeText(event: event)
+                    WidgetEventTimeText(event: event, today: date)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
