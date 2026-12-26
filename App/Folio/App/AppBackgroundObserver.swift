@@ -60,12 +60,10 @@ final class AppBackgroundObserver {
                 action: { _ in await recapCenter.reschedule() }
             ),
             observeDebounced(
-                delay: .zero,
                 read: { calendarStore.eventKitRevision },
                 action: { _ in await countdowns.reconcile() }
             ),
             observeDebounced(
-                delay: .zero,
                 read: { calendarStore.eventKitRevision },
                 action: { _ in await noteLinkMaintenance.checkLinkedEvents() }
             )
@@ -73,7 +71,7 @@ final class AppBackgroundObserver {
     }
 
     private func observeDebounced<Value: Equatable & Sendable>(
-        delay: Duration,
+        delay: Duration = .zero,
         read: @escaping @MainActor () -> Value,
         action: @escaping @MainActor (Value) async -> Void
     ) -> Task<Void, Never> {
