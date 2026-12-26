@@ -98,9 +98,15 @@ extension NotesView {
     func moveToTrash(_ url: URL) {
         Task {
             do {
-                if session?.url == url {
-                    session?.close()
-                    session = nil
+                if let openSession = session, openSession.url == url {
+                    guard await openSession.flush() else {
+                        errorMessage = openSession.saveFailureMessage
+                        return
+                    }
+                    openSession.close()
+                    if session === openSession {
+                        session = nil
+                    }
                 }
                 if selection == url {
                     selection = nil
