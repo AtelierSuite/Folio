@@ -78,64 +78,20 @@ enum PollHoldWriter {
     private static func finalize(
         _ hold: PollHold,
         in poll: SchedulingPoll,
-        store: CalendarStore
+        store: CalendarStore,
+        onConfirmedEventSaved: ((SchedulingPoll) -> Void)? = nil
     ) async throws -> SchedulingPoll {
-        var finalHold = hold
-        if let event = await store.event(matching: hold.reference, near: hold.startDate) {
-            let draft = confirmedDraft(from: try await store.eventDraft(for: event), title: poll.title)
-            try await store.updateEvent(event, with: draft)
-        } else {
-            let reference = try await confirmedEventReference(for: hold, in: poll, store: store)
-            finalHold = PollHold(id: hold.id, startDate: hold.startDate, reference: reference)
-        }
-        for other in poll.holds where other.id != hold.id {
-            if let event = await store.event(matching: other.reference, near: other.startDate) {
-                try await store.deleteEvent(event)
+        let confirmed = try await PollCalendarCoordinator.finalize(
+            hold,
+            in: poll,
+            store: store,
+            onConfirmedEventSaved: { partial in
+                SchedulingPollStore.shared.save(partial)
+                onConfirmedEventSaved?(partial)
             }
-        }
-        var confirmed = poll
-        confirmed.holds = poll.holds.map { $0.id == hold.id ? finalHold : $0 }
-        confirmed.confirmedHoldID = hold.id
+        )
         SchedulingPollStore.shared.save(confirmed)
         return confirmed
-    }
-
-    private static func confirmedEventReference(
-        for hold: PollHold,
-        in poll: SchedulingPoll,
-        store: CalendarStore
-    ) async throws -> CalendarItemReference {
-        let endDate = hold.startDate.addingTimeInterval(poll.duration)
-        let sameTimeEvents = await store.backgroundEvents(in: DateInterval(start: hold.startDate, end: endDate))
-        if let existing = sameTimeEvents.first(where: {
-            $0.title == poll.title && abs($0.startDate.timeIntervalSince(hold.startDate)) < 60
-        }) {
-            return existing.reference
-        }
-        var draft = EventDraft(
-            calendarIdentifier: store.defaultEventCalendarIdentifier ?? "",
-            startDate: hold.startDate,
-            endDate: endDate
-        )
-        for other in poll.holds where other.id != hold.id {
-            if let event = await store.event(matching: other.reference, near: other.startDate) {
-                draft = try await store.eventDraft(for: event)
-                break
-            }
-        }
-        draft.startDate = hold.startDate
-        draft.endDate = endDate
-        return try await store.createEvent(confirmedDraft(from: draft, title: poll.title))
-    }
-
-    private static func confirmedDraft(from original: EventDraft, title: String) -> EventDraft {
-        var draft = original
-        draft.title = title
-        draft.alerts = [.defaultAlert(isAllDay: false)]
-        if let existingURL = draft.url, PollDeepLink.parse(existingURL) != nil {
-            draft.url = nil
-        }
-        return draft
     }
 
     static func deleteEvent(
@@ -241,7 +197,12 @@ enum PollHoldWriter {
             updated.respondents = SchedulingPollStore.shared.mapResponses(from: remote, holds: updated.holds)
             if updated.confirmedHoldID == nil,
                let confirmedHold = SchedulingPollStore.shared.confirmedHold(from: remote, holds: updated.holds) {
-                if let applied = try? await finalize(confirmedHold, in: updated, store: store) {
+                if let applied = try? await finalize(
+                    confirmedHold,
+                    in: updated,
+                    store: store,
+                    onConfirmedEventSaved: { updated = $0 }
+                ) {
                     return .updated(applied)
                 }
             }
