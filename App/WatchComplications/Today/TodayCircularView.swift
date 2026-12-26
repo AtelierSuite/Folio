@@ -2,7 +2,6 @@ import Planner
 import SwiftUI
 import WidgetKit
 
-/// The date, with a dot for each event still to come today.
 struct TodayCircularView: View {
     private static let dotLimit = 4
 

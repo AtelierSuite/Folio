@@ -19,7 +19,6 @@ extension NoteIndexStore {
         save()
     }
 
-    /// Clears every candidate starting with `prefix` that isn't among `keys`.
     public func clearMissing(withPrefix prefix: String, except keys: Set<String>) {
         let candidates = (try? context.fetch(FetchDescriptor<NoteRemovalCandidate>())) ?? []
         for candidate in candidates where candidate.key.hasPrefix(prefix) && !keys.contains(candidate.key) {

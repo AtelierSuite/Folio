@@ -2,7 +2,6 @@ import Planner
 import SwiftUI
 import WidgetKit
 
-/// One event in a list: a colour bar, its start time and title.
 struct ComplicationEventLine: View {
     let event: CalendarEvent
 

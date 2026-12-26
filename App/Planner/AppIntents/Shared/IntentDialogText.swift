@@ -1,6 +1,5 @@
 import Foundation
 
-/// What Siri says after an intent runs.
 public enum IntentDialogText {
     static func eventCreated(_ event: CalendarEvent, now: Date = .now) -> String {
         IntentStrings.string("Dialog.EventCreated \(event.title) \(eventTime(event, now: now))")

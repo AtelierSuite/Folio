@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// "All Day", "Until 11:00" while the event is on, or its start and end.
 struct WatchEventTimeText: View {
     let event: CalendarEvent
     var now = Date.now

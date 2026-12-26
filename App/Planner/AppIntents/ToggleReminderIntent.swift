@@ -1,7 +1,6 @@
 import AppIntents
 import Foundation
 
-/// Marks a reminder done or not done, used by the interactive reminders widget.
 public struct ToggleReminderIntent: AppIntent {
     public static let title = LocalizedStringResource("ToggleReminderIntent.Title", table: "Intents", bundle: #bundle)
     public static let isDiscoverable = false

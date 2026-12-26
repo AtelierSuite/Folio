@@ -1,7 +1,5 @@
 import Foundation
 
-/// When the recap prompt goes out: the days it runs on, its time and, when it waits for an arrival
-/// home, the window an arrival counts in.
 public struct RecapPlan: Sendable, Equatable {
     public static let daysAhead = 2
     public static let arrivalDelay: TimeInterval = 5 * 60
@@ -55,7 +53,6 @@ public struct RecapPlan: Sendable, Equatable {
         calendar.date(bySettingHour: minutesIntoDay / 60, minute: minutesIntoDay % 60, second: 0, of: day)
     }
 
-    /// The upcoming days' recap times, today's included while it hasn't passed.
     public func upcomingFireDates(after now: Date) -> [Date] {
         let today = calendar.startOfDay(for: now)
         return (0..<Self.daysAhead).compactMap { offset in
@@ -80,7 +77,6 @@ public struct RecapPlan: Sendable, Equatable {
         return window.start <= date && date < window.end
     }
 
-    /// Whether the recap for the day containing `date` is due by now, for showing it in the app.
     public func isDue(at date: Date) -> Bool {
         guard isRecapDay(date) else { return false }
         let dueMinutes = trigger == .arrival ? min(earliestMinutes, minutes) : minutes

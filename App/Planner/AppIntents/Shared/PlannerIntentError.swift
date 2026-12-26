@@ -52,7 +52,6 @@ public enum PlannerIntentError: Error, Sendable, Equatable, CustomLocalizedStrin
 }
 
 extension PlannerIntentError {
-    /// Runs a store call, rewording the editing errors it throws for Siri.
     static func rewording<Value>(
         notFound: PlannerIntentError,
         _ operation: () async throws -> Value

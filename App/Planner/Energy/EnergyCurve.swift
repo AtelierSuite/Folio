@@ -44,7 +44,6 @@ public struct EnergyCurve: Sendable, Equatable {
         gaugeThresholds.filter { level >= $0 }.count
     }
 
-    /// The level at any moment of the day, or nil before waking.
     public func level(atHour hour: Double) -> Double? {
         let position = min(max(hour, 0), 24) / Self.sampleStep
         let lower = Int(position.rounded(.down))

@@ -2,7 +2,6 @@ import Observation
 import Planner
 import SwiftUI
 
-/// What the quick actions are currently showing for one calendar screen.
 @MainActor
 @Observable
 final class EventActionsController {

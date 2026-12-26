@@ -1,8 +1,6 @@
 import Planner
 import SwiftUI
 
-/// Keeps the horizontal scroll position and `CalendarNavigation` in step: scrolling moves the
-/// selected date (and with it the title), and the toolbar, Today and edge paging scroll the pages.
 extension CalendarTimelineContainer {
     var columnsOnScreen: Int {
         requestedColumnsOnScreen ?? max(strip.daysPerPage, 1)

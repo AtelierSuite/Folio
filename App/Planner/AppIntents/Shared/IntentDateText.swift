@@ -1,6 +1,5 @@
 import Foundation
 
-/// Dates as Siri and Shortcuts show them: just the time for today, the date and time otherwise.
 public enum IntentDateText {
     public static func time(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
         let dateStyle: Date.FormatStyle.DateStyle = calendar.isDate(date, inSameDayAs: now) ? .omitted : .abbreviated

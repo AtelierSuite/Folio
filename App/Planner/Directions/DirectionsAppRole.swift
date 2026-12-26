@@ -1,9 +1,7 @@
 import Foundation
 
 public enum DirectionsAppRole: Sendable, CaseIterable {
-    /// Shows a place on a map.
     case maps
-    /// Gives directions to a place.
     case navigation
 }
 

@@ -1,6 +1,5 @@
 import Foundation
 
-/// What the note intents do, against the app's `NotesLibrary`.
 @MainActor
 public struct NoteIntentActions {
     let library: NotesLibrary

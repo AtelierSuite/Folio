@@ -1,6 +1,5 @@
 import Foundation
 
-/// The reminders in one list: open ones by due date (undated last), then ones completed since `completedSince`.
 public enum ReminderListContents {
     public static func reminders(
         from reminders: [ReminderItem],

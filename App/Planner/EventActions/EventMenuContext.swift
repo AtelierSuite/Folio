@@ -1,6 +1,5 @@
 import Foundation
 
-/// What the menu needs to know beyond the event itself.
 public struct EventMenuContext: Sendable {
     public var eventCalendar: PlannerCalendar?
     public var writableCalendars: [PlannerCalendar]

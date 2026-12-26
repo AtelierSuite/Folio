@@ -2,8 +2,6 @@ import Planner
 import SwiftUI
 
 extension View {
-    /// Gives the cards inside quick actions for `events`, and presents what they open:
-    /// details, the editor, span and error dialogs and the menu a tap opens.
     func eventActionsHost(
         events: [CalendarEvent],
         controller: EventActionsController? = nil,

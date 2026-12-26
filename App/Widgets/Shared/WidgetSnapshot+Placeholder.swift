@@ -2,7 +2,6 @@ import Foundation
 import Planner
 
 nonisolated extension WidgetSnapshot {
-    /// Sample content for the widget gallery and redacted placeholders.
     static func placeholder(at now: Date) -> WidgetSnapshot {
         let start = Calendar.current.dateInterval(of: .hour, for: now)?.end ?? now
         let events = [

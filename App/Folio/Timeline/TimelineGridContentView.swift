@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The hour labels and gutter layers, which stay put, next to the horizontally scrolling pages.
 struct TimelineGridContentView: View {
     @Environment(TimelineDragController.self) private var drag: TimelineDragController?
     let layout: TimelineLayout

@@ -2,7 +2,6 @@ import Planner
 import SwiftUI
 
 extension View {
-    /// Writable month chips can be dragged to another day; read-only ones and invitations can't.
     @ViewBuilder
     func calendarMonthDraggable(_ entry: TimelineEntry, from day: Date) -> some View {
         if entry.isReadOnly {

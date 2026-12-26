@@ -1,6 +1,5 @@
 import Foundation
 
-/// The next timed event the menu bar item counts down to.
 public struct MenuBarUpNext: Sendable, Hashable {
     public static let lookahead: TimeInterval = 24 * 60 * 60
 

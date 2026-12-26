@@ -1,8 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The sheet every location choice in the app goes through: saved locations, MapKit search,
-/// and optionally free text or removal, with room for options of its own above the results.
 struct LocationPickerSheet<Header: View>: View {
     var title = String(localized: "Field.Location", table: "EventEditor")
     var prompt = String(localized: "Location.SearchPrompt", table: "EventEditor")

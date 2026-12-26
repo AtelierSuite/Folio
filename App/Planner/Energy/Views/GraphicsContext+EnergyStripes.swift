@@ -28,7 +28,6 @@ extension GraphicsContext {
         }
     }
 
-    /// Diagonal stripes inside `area`.
     public func drawEnergyStripes(in area: Path, color: Color, opacity: Double = EnergyGlowStyle.stripeOpacity) {
         let bounds = area.boundingRect
         guard !bounds.isEmpty else { return }

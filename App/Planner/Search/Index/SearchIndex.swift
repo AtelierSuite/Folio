@@ -1,7 +1,5 @@
 import Foundation
 
-/// An in-memory inverted index. Every word of a document maps to the documents containing it, and a
-/// sorted word list answers prefix lookups with a binary search.
 struct SearchIndex: Sendable {
     private(set) var documents: [String: SearchDocument] = [:]
     private var postings: [String: Set<String>] = [:]
@@ -18,7 +16,6 @@ struct SearchIndex: Sendable {
         Set(documents.values.lazy.filter { $0.kind == kind }.map(\.id))
     }
 
-    /// Adds, replaces and removes documents, skipping any that did not change.
     mutating func apply(upserting newDocuments: [SearchDocument], removing removedIDs: some Sequence<String>) {
         var vocabularyChanged = false
         for id in removedIDs {

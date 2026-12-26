@@ -6,7 +6,6 @@ import Observation
 public final class StandaloneAlarmCenter {
     public let isSupported: Bool
     public internal(set) var authorization: NotificationAuthorization = .notDetermined
-    /// Upcoming alarms, soonest first.
     public internal(set) var alarms: [StandaloneAlarm] = []
 
     @ObservationIgnored let storage: StandaloneAlarmStorage

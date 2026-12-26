@@ -2,8 +2,6 @@ import Planner
 import SwiftUI
 
 extension View {
-    /// A tap on the empty grid clears the selected event; a double tap asks to add an event or
-    /// reminder in the slot tapped.
     func timelineCreationTap(days: TimelineDays, hourHeight: CGFloat) -> some View {
         modifier(TimelineCreationTapModifier(days: days, hourHeight: hourHeight))
     }

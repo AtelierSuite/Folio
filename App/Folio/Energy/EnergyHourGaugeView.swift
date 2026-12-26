@@ -1,8 +1,6 @@
 import Planner
 import SwiftUI
 
-/// A bolt halfway down each of today's peak hours, filled to that hour's energy, and a hollow bolt
-/// where each dip starts. It fades as today scrolls away.
 struct EnergyHourGaugeView: View {
     let context: TimelineLayerContext
 

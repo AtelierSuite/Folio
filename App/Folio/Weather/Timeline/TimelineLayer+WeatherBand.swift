@@ -9,8 +9,6 @@ extension TimelineLayer {
     }
 }
 
-/// A narrow strip on the trailing edge of each day: rain chance as a blue tint, and the
-/// temperature each hour when the columns are wide enough to fit it.
 struct TimelineWeatherBandView: View {
     let snapshot: WeatherSnapshot
     let context: TimelineLayerContext

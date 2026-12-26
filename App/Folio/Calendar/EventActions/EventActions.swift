@@ -1,8 +1,6 @@
 import Planner
 import SwiftUI
 
-/// Runs the quick actions for the events on one calendar screen. Hosts build it with
-/// `eventActionsHost(events:)` and cards read it from `\.eventActions`.
 @MainActor
 struct EventActions {
     static let coordinateSpace = NamedCoordinateSpace.named("EventActions")
@@ -74,7 +72,6 @@ struct EventActions {
         controller.menuRequest = EventMenuRequest(event: event, point: point)
     }
 
-    /// The point the event's menu opened at, or else its card.
     func dialogAnchor(for event: CalendarEvent) -> CGRect? {
         if let request = controller.menuRequest, request.event.id == event.id {
             return CGRect(origin: request.point, size: .zero)

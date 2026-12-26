@@ -43,7 +43,6 @@ public struct LinkedNoteIndex: Sendable, Equatable {
         return Self.newest(candidates.filter { $0.0 == match }.map(\.1))
     }
 
-    /// The note at `Daily/yyyy-MM-dd.md`.
     public func dailyNote(on date: Date, timeZone: TimeZone = .current) -> LinkedNote? {
         let dayKey = DailyNoteNaming.dayKey(for: date, timeZone: timeZone)
         return Self.newest(dailyNotesByDayKey[dayKey] ?? [])

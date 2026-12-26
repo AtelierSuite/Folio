@@ -90,7 +90,6 @@ private struct LeaveByDestination: View {
     }
 }
 
-/// The wait until leaving, then the journey, ending when the event starts.
 private struct LeaveByRouteBar: View {
     let countdown: LeaveByCountdown
     let date: Date

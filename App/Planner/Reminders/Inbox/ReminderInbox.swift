@@ -1,6 +1,5 @@
 import Foundation
 
-/// Reminders without a due date. Ones completed since `completedSince` stay listed, checked.
 public enum ReminderInbox {
     public static func reminders(from reminders: [ReminderItem], completedSince: Date) -> [ReminderItem] {
         reminders

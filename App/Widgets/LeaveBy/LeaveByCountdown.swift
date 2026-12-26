@@ -2,7 +2,6 @@
 import Planner
 import SwiftUI
 
-/// The words and colors for one moment of a departure.
 struct LeaveByCountdown {
     let leaveBy: WidgetLeaveBy
     let date: Date

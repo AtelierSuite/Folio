@@ -1,7 +1,6 @@
 import AppIntents
 import Foundation
 
-/// Opens Maps with directions to the event with a place that starts or started closest to now.
 public struct DirectionsToNextEventIntent: AppIntent {
     public static let title = LocalizedStringResource(
         "DirectionsToNextEventIntent.Title", table: "AppIntents", bundle: #bundle

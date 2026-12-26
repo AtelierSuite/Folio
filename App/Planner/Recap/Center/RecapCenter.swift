@@ -90,7 +90,6 @@ public final class RecapCenter {
         isEnabled && trigger == .arrival && place != nil && authorization.allowsMonitoring
     }
 
-    /// Whether today's recap is due and hasn't been reviewed yet.
     public func isDueToday(at now: Date = .now) -> Bool {
         isEnabled && plan.isDue(at: now) && reviewedDayKey != Self.dayKey(for: now, in: calendar)
     }

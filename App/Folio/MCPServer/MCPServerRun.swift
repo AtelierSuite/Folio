@@ -1,7 +1,6 @@
 #if os(macOS)
 import Foundation
 
-/// One run of the server, from opening the port to closing it.
 final class MCPServerRun {
     private let service: MCPService
     private var listener: MCPHTTPListener?

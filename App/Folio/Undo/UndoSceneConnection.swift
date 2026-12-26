@@ -2,8 +2,6 @@ import Planner
 import SwiftUI
 
 extension View {
-    /// Connects the window's `UndoManager` to the undo coordinator and writes staged deletes
-    /// when the app goes to the background.
     func connectsUndo() -> some View {
         modifier(UndoSceneConnection())
     }

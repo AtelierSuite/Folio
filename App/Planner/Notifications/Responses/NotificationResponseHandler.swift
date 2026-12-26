@@ -1,7 +1,6 @@
 import Foundation
 import UserNotifications
 
-/// Carries out what the user picked on a delivered alert, then re-plans the pending alerts.
 @MainActor
 public final class NotificationResponseHandler {
     let snoozes: any NotificationSnoozeClient

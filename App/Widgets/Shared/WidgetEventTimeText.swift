@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The event's time, prefixed with its weekday when it isn't today.
 struct WidgetEventTimeText: View {
     let event: CalendarEvent
     let today: Date

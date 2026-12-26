@@ -1,7 +1,6 @@
 import AppIntents
 import Planner
 
-/// Adds a line to a day's daily note, creating the note first if there isn't one yet.
 struct AppendToDailyNoteIntent: AppIntent {
     static let title = LocalizedStringResource("AppendToDailyNoteIntent.Title", table: "AppIntents")
     static let description = IntentDescription(

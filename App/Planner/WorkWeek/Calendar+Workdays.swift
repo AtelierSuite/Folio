@@ -4,7 +4,6 @@ extension Calendar {
     public static let weekdays = 1...7
     public static let fallbackWorkdays: Set<Int> = [2, 3, 4, 5, 6]
 
-    /// Weekdays in display order, starting from the calendar's first weekday.
     public var orderedWeekdays: [Int] {
         Self.weekdays.map { offset in (firstWeekday - 1 + offset - 1) % 7 + 1 }
     }

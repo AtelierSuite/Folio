@@ -1,8 +1,6 @@
 import SwiftUI
 import WidgetKit
 
-/// The few hours around now from the energy glow, seen through the round complication,
-/// with the bolt filled to the current level above it.
 struct EnergyCurveCircularView: View {
     private static let hoursEachSide = 3.0
 

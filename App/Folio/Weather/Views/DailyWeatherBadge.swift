@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The condition icon and high/low shown on a month day and above each timeline day.
 struct DailyWeatherBadge: View {
     let daily: DailyWeather
     static let compactFont = Font.system(size: 9)

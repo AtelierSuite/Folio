@@ -1,6 +1,5 @@
 import Foundation
 
-/// Orders sources by trust: the user's preferred source, then Apple Watch, then iPhone, then other apps.
 public struct SleepSourceRanking: Sendable {
     public let preferredSourceIdentifier: String?
 

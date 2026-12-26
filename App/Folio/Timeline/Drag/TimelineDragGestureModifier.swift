@@ -57,7 +57,6 @@ extension View {
         ))
     }
 
-    /// Lets the cards on the grid be moved and resized.
     func timelineGridDragging(_ drag: TimelineDragController?) -> some View {
         timelineDragGesture(
             isEnabled: drag != nil,
@@ -67,7 +66,6 @@ extension View {
         )
     }
 
-    /// Lets an all-day reminder be dropped onto the grid to give it a due time.
     func timelineReminderPlacing(_ entry: TimelineEntry, drag: TimelineDragController?) -> some View {
         timelineDragGesture(
             isEnabled: drag != nil && entry.kind == .reminder && !entry.isReadOnly,

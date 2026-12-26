@@ -1,6 +1,5 @@
 import Foundation
 
-/// `folio://reonboard` shows the onboarding sheet again.
 public enum OnboardingDeepLink {
     public static let host = "reonboard"
 

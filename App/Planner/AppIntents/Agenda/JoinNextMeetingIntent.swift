@@ -1,7 +1,6 @@
 import AppIntents
 import Foundation
 
-/// Opens the link of the meeting that starts or started closest to now.
 public struct JoinNextMeetingIntent: AppIntent {
     public static let title = LocalizedStringResource(
         "JoinNextMeetingIntent.Title", table: "AppIntents", bundle: #bundle

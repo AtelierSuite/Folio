@@ -6,7 +6,6 @@ struct StandaloneAlarmComposerForm: View {
     @Binding var label: String
     @Binding var snoozeMinutes: Int?
     @Binding var sound: AlarmSound
-    /// Shown only when editing an alarm that's already set.
     let delete: (() -> Void)?
 
     var body: some View {

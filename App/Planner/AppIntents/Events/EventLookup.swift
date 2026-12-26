@@ -1,6 +1,5 @@
 import Foundation
 
-/// Finds the events App Intents refer to: by entity identifier, by what Siri heard, or coming up next.
 public struct EventLookup: Sendable {
     static let searchedPast: TimeInterval = 30 * 86_400
     static let searchedFuture: TimeInterval = 180 * 86_400

@@ -1,6 +1,5 @@
 import CoreGraphics
 
-/// Keeps the hour under the pinch (or the middle of the viewport) in place when the hour height changes.
 public struct TimelineZoomAnchor: Sendable, Equatable {
     public var verticalInset: CGFloat
     public var viewportHeight: CGFloat
@@ -35,7 +34,6 @@ public struct TimelineZoomAnchor: Sendable, Equatable {
         return min(max(target, 0), maximumOffset)
     }
 
-    /// The unit point to scale the content around so `contentY` stays put during a pinch.
     public func scaleAnchor(contentY: CGFloat, hourHeight: CGFloat) -> CGFloat {
         let height = contentHeight(hourHeight: hourHeight)
         guard height > 0 else { return 0.5 }

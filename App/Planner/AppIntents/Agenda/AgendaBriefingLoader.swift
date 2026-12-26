@@ -21,7 +21,6 @@ public struct AgendaBriefingLoader: Sendable {
         self.calendar = calendar
     }
 
-    /// The ongoing or next timed event this week, and the couple after it.
     public func upNext(at now: Date = .now) async -> AgendaBriefing {
         let upcoming = await events.visibleEvents(in: DateInterval(start: now, duration: Self.upNextHorizon))
             .filter { !$0.isAllDay && $0.endDate > now }
@@ -34,7 +33,6 @@ public struct AgendaBriefingLoader: Sendable {
         )
     }
 
-    /// Everything on today's calendar, with the open reminders due today.
     public func today(at now: Date = .now) async -> AgendaBriefing {
         await day(now, now: now)
     }

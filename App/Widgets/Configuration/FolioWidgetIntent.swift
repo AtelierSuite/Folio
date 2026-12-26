@@ -1,7 +1,6 @@
 import AppIntents
 import Planner
 
-/// A widget configuration that knows which calendar data its widget needs.
 nonisolated protocol FolioWidgetIntent: WidgetConfigurationIntent {
     func snapshotRequest(at now: Date, calendar: Calendar) -> WidgetSnapshotRequest
     var timelineTickInterval: TimeInterval? { get }

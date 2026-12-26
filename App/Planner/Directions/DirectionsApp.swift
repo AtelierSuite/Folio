@@ -71,7 +71,6 @@ public struct DirectionsApp: Sendable, Identifiable {
         return webPlaceLink?(destination)
     }
 
-    /// The place in the preferred app, or in Apple Maps when that app can't show it.
     public static func placeURL(
         for destination: DirectionsDestination,
         preferring preferred: DirectionsApp,

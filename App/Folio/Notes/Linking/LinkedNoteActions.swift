@@ -1,8 +1,6 @@
 import Planner
 import SwiftUI
 
-/// Opens the note linked to an event or a day, creating it first when there isn't one.
-/// Shared by the event detail view, the day view and context menus.
 @MainActor
 struct LinkedNoteActions {
     let library: NotesLibrary

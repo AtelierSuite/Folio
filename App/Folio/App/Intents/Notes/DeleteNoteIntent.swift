@@ -1,7 +1,6 @@
 import AppIntents
 import Planner
 
-/// Moves a note to Folio's trash after asking, so it can still be restored.
 struct DeleteNoteIntent: AppIntent {
     static let title = LocalizedStringResource("DeleteNoteIntent.Title", table: "AppIntents")
     static let description = IntentDescription(

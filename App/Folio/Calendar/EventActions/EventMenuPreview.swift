@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The card a long press lifts above the menu.
 struct EventMenuPreview: View {
     let event: CalendarEvent
 

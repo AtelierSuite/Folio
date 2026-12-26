@@ -3,7 +3,6 @@ import Foundation
 import Observation
 import Planner
 
-/// Keeps the next event for the menu bar item and today's date, refreshing on calendar changes and every minute.
 @MainActor
 @Observable
 final class MenuBarAgenda {
