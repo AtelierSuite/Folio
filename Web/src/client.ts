@@ -19,14 +19,11 @@ export const CLIENT_SCRIPT = `
         optionsLabel: "候補日",
         addOption: "+ 候補を追加",
         removeOption: "削除",
-        minOptionsError: "候補日を2つ以上入力してください。",
-        titleRequiredError: "タイトルを入力してください。",
         sendBtn: "送信",
         updateBtn: "更新",
         sending: "送信中...",
         nameLabel: "名前",
         namePlaceholder: "名前",
-        nameRequiredError: "名前を入力してください。",
         tzHint: "時刻はご利用の端末のタイムゾーンで表示されます。",
         responsesLabel: "回答",
         count: n => \`\${n}件\`,
@@ -71,14 +68,11 @@ export const CLIENT_SCRIPT = `
         optionsLabel: "Options",
         addOption: "+ Add Option",
         removeOption: "Remove",
-        minOptionsError: "Add at least two options.",
-        titleRequiredError: "Enter a title.",
         sendBtn: "Send",
         updateBtn: "Update",
         sending: "Sending...",
         nameLabel: "Name",
         namePlaceholder: "Name",
-        nameRequiredError: "Enter your name.",
         tzHint: "Times are shown in your local time zone.",
         responsesLabel: "Responses",
         count: n => \`\${n}\`,
@@ -365,13 +359,11 @@ export const CLIENT_SCRIPT = `
     async function submitCreate() {
       error = "";
       const cleanTitle = title.trim();
-      if (!cleanTitle) { error = T.titleRequiredError; draw(); return; }
       const parsed = draftOptions
         .map(v => Math.floor(new Date(v).getTime() / 1000))
         .filter(n => Number.isFinite(n))
         .sort((a, b) => a - b);
       const unique = Array.from(new Set(parsed));
-      if (unique.length < 2) { error = T.minOptionsError; draw(); return; }
 
       busy = true;
       draw();
@@ -652,7 +644,6 @@ export const CLIENT_SCRIPT = `
       errorMsg = "";
       statusMsg = "";
       const name = voterName.trim();
-      if (!name) { errorMsg = T.nameRequiredError; draw(); return; }
       if (!voterToken) {
         voterToken = randomToken(24);
         try { localStorage.setItem(\`folio-poll-voter-\${pollId}\`, voterToken); } catch {}
@@ -696,7 +687,6 @@ export const CLIENT_SCRIPT = `
     }
 
     async function confirmOption(optionId) {
-      if (!hostToken) return;
       const updated = { ...pollData, confirmedOptionId: optionId };
       const ciphertext = await encryptJson(updated, cryptoKey);
       const shortExpiry = Math.floor(Date.now() / 1000) + 48 * 3600;

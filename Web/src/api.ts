@@ -1,7 +1,6 @@
 import { LIMITS, type Env } from "./env.ts";
 
 const BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-const POLL_ID_PATTERN = /^[0-9A-Za-z]{8,32}$/;
 
 interface PollRow {
   id: string;
@@ -110,10 +109,6 @@ export async function handleGetPoll(
   env: Env,
   nowSeconds = Math.floor(Date.now() / 1000)
 ): Promise<Response> {
-  if (!POLL_ID_PATTERN.test(pollId)) {
-    return jsonResponse({ e: "not_found" }, 404);
-  }
-
   const poll = await env.DB.prepare(
     "SELECT id, host_token_hash, ciphertext, expires_at, updated_at FROM polls WHERE id = ?"
   )
@@ -164,10 +159,6 @@ export async function handleSubmitResponse(
   env: Env,
   nowSeconds = Math.floor(Date.now() / 1000)
 ): Promise<Response> {
-  if (!POLL_ID_PATTERN.test(pollId)) {
-    return jsonResponse({ e: "not_found" }, 404);
-  }
-
   let payload: Record<string, unknown>;
   try {
     payload = (await request.json()) as Record<string, unknown>;
@@ -238,10 +229,6 @@ export async function handleUpdatePoll(
   env: Env,
   nowSeconds = Math.floor(Date.now() / 1000)
 ): Promise<Response> {
-  if (!POLL_ID_PATTERN.test(pollId)) {
-    return jsonResponse({ e: "not_found" }, 404);
-  }
-
   const token = bearerToken(request);
   if (!token) {
     return jsonResponse({ e: "unauthorized" }, 401);
@@ -292,10 +279,6 @@ export async function handleUpdatePoll(
 }
 
 export async function handleDeletePoll(pollId: string, request: Request, env: Env): Promise<Response> {
-  if (!POLL_ID_PATTERN.test(pollId)) {
-    return jsonResponse({ e: "not_found" }, 404);
-  }
-
   const token = bearerToken(request);
   if (!token) {
     return jsonResponse({ e: "unauthorized" }, 401);

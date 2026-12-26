@@ -226,8 +226,7 @@ def highpass(samples, cutoff):
 
 def reverb(samples, room, damping):
     """Schroeder reverb: parallel damped combs into series allpasses."""
-    scale = SAMPLE_RATE / 44100
-    combs = [int(delay * scale) for delay in (1557, 1617, 1491, 1422, 1277, 1356)]
+    combs = (1557, 1617, 1491, 1422, 1277, 1356)
     feedback = 0.6 + 0.3 * room
     total = [0.0] * len(samples)
     for delay in combs:

@@ -104,16 +104,7 @@ struct WeatherUpNextInlineView: View {
         var candidates: [WeatherUpNextInlineLine]
         if let upNext {
             let summary = upNext.timing(on: date, calendar: .current).summary
-            if showsDetails {
-                let event = "\(summary) \(upNext.event.title)"
-                candidates = [
-                    .init(weather: longWeather, event: event),
-                    .init(weather: shortWeather, event: event),
-                    .init(weather: shortWeather, event: upNext.event.title)
-                ]
-            } else {
-                candidates = [.init(weather: longWeather, event: summary), .init(weather: shortWeather, event: summary)]
-            }
+            candidates = [.init(weather: longWeather, event: summary), .init(weather: shortWeather, event: summary)]
         } else {
             let empty = String(localized: "UpNext.Empty", table: "Widgets")
             candidates = [.init(weather: "\(longWeather) · \(empty)"), .init(weather: longWeather)]

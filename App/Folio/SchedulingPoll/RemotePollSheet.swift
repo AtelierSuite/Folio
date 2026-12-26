@@ -200,7 +200,6 @@ struct RemotePollSheet: View {
                 },
                 totals: poll.payload.options.map { yesCount(for: $0, in: poll) },
                 onConfirmOption: poll.payload.confirmedOptionId == nil ? { index in
-                    guard poll.payload.options.indices.contains(index) else { return }
                     optionToAdd = poll.payload.options[index]
                 } : nil
             )
