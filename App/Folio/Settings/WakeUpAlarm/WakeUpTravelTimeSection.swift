@@ -19,21 +19,17 @@ struct WakeUpTravelTimeSection: View {
                     }
                 }
             ))
-            .disabled(isMissingLocationAccess)
+            .disabled(permissionCenter.isBlocked(.location))
             .accessibilityIdentifier("WakeUpTravelTimeToggle")
             if wakeUpAlarms.addsTravelTime {
                 TravelTransportPicker(selection: Binding(
                     get: { wakeUpAlarms.transport },
                     set: { transport in Task { await wakeUpAlarms.setTransport(transport) } }
                 ), accessibilityIdentifier: "WakeUpTravelTransportPicker")
-                .disabled(isMissingLocationAccess)
+                .disabled(permissionCenter.isBlocked(.location))
             }
         } header: {
             Text(String(localized: "Section.TravelTime", table: "WakeUpAlarms"))
         }
-    }
-
-    private var isMissingLocationAccess: Bool {
-        permissionCenter.isBlocked(.location)
     }
 }

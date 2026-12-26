@@ -182,7 +182,7 @@ public final class NotesLibrary {
         }
         for file in files where file.hasUnresolvedConflicts && file.isDownloaded {
             Task {
-                _ = try? await store.resolveConflicts(of: file.url)
+                _ = try? await store.preserveConflictVersions(of: file.url)
             }
         }
     }

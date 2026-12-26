@@ -2,10 +2,6 @@ import Foundation
 
 extension NoteFileStore {
     @concurrent
-    public func resolveConflicts(of url: URL) async throws -> [URL] {
-        try await preserveConflictVersions(of: url)
-    }
-
     @discardableResult
     func preserveConflictVersions(of url: URL) async throws -> [URL] {
         guard NSFileVersion.unresolvedConflictVersionsOfItem(at: url)?.isEmpty == false else {

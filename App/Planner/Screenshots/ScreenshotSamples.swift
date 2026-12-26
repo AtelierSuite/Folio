@@ -42,48 +42,21 @@ extension ScreenshotSamples {
         /// Days after the Monday of the current week, and a time on that day.
         public let day: Int
         public let hour: Int
-        public let minute: Int
+        public var minute = 0
         public let hours: Double
         public var location: String?
         public var isAllDay = false
         public var alarmMinutes: [Int] = []
-
-        public init(
-            calendar: String, title: String, day: Int, hour: Int, minute: Int = 0, hours: Double,
-            location: String? = nil, isAllDay: Bool = false, alarmMinutes: [Int] = []
-        ) {
-            self.calendar = calendar
-            self.title = title
-            self.day = day
-            self.hour = hour
-            self.minute = minute
-            self.hours = hours
-            self.location = location
-            self.isAllDay = isAllDay
-            self.alarmMinutes = alarmMinutes
-        }
     }
 
     public struct SampleReminder: Sendable {
         public let list: String
         public let title: String
         /// Days after today, so none is overdue, or no due date.
-        public let day: Int?
-        public let hour: Int?
+        public var day: Int?
+        public var hour: Int?
         public var notes: String?
         public var isCompleted = false
-
-        public init(
-            list: String, title: String, day: Int? = nil, hour: Int? = nil, notes: String? = nil,
-            isCompleted: Bool = false
-        ) {
-            self.list = list
-            self.title = title
-            self.day = day
-            self.hour = hour
-            self.notes = notes
-            self.isCompleted = isCompleted
-        }
     }
 
     public struct SampleNote: Sendable {

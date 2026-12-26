@@ -14,18 +14,8 @@ public struct NotificationStyleResolver: Sendable {
     }
 
     public func style(for reference: CalendarItemReference) -> NotificationAlertStyle {
-        Self.resolve(
-            override: settings.styleOverride(for: reference),
-            calendarDefault: settings.defaultStyle(forCalendar: reference.calendarIdentifier),
-            capabilities: capabilities
-        )
-    }
-
-    public static func resolve(
-        override: NotificationAlertStyle?,
-        calendarDefault: NotificationAlertStyle,
-        capabilities: PlatformCapabilities
-    ) -> NotificationAlertStyle {
-        (override ?? calendarDefault).supported(on: capabilities)
+        let style = settings.styleOverride(for: reference)
+            ?? settings.defaultStyle(forCalendar: reference.calendarIdentifier)
+        return style.supported(on: capabilities)
     }
 }

@@ -21,14 +21,14 @@ struct LeaveAlertsSection: View {
                     }
                 }
             ))
-            .disabled(!leaveAlerts.isSupported || !scheduler.isEnabled || isMissingLocationAccess)
+            .disabled(!leaveAlerts.isSupported || !scheduler.isEnabled || permissionCenter.isBlocked(.location))
             .accessibilityIdentifier("LeaveAlertsToggle")
             if leaveAlerts.isSupported && leaveAlerts.isEnabled {
                 TravelTransportPicker(selection: Binding(
                     get: { leaveAlerts.transport },
                     set: { newValue in Task { await leaveAlerts.setTransport(newValue) } }
                 ), accessibilityIdentifier: "TravelTransportPicker")
-                .disabled(isMissingLocationAccess)
+                .disabled(permissionCenter.isBlocked(.location))
                 if capabilities.supports(.alarms) {
                     LeaveAlertStylePicker()
                     if leaveAlerts.ringsAsAlarm {
@@ -50,9 +50,5 @@ struct LeaveAlertsSection: View {
         .onChange(of: permissionCenter.status(of: .location), initial: true) {
             leaveAlerts.refreshAuthorization()
         }
-    }
-
-    private var isMissingLocationAccess: Bool {
-        permissionCenter.isBlocked(.location)
     }
 }
