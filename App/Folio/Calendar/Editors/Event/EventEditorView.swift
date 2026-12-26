@@ -12,6 +12,7 @@ struct EventEditorView: View {
     private let originalDraft: EventDraft?
     private let onSave: (CalendarItemReference, EventDraft) -> Void
     @State private var draft: EventDraft
+    @State private var unfilledDraft: EventDraft?
     @State private var urlText: String
     @State private var styleDraft: NotificationStyleDraft
     @State private var arrivalAlert = EventLocationAlertChoice()
@@ -71,6 +72,13 @@ struct EventEditorView: View {
             || originalDraft.map { finalDraft != $0 } ?? true
     }
 
+    private var hasUnsavedInput: Bool {
+        guard createdPoll == nil else { return false }
+        guard editedEvent == nil else { return hasChanges }
+        return poll.isPolling || styleDraft.hasChanges || arrivalAlert.hasChanges || leaveAlert.hasChanges
+            || unfilledDraft.map { finalDraft != $0 } ?? false
+    }
+
     private var canSave: Bool {
         !finalDraft.title.isEmpty && draft.hasValidDates && poll.canSave
             && !draft.calendarIdentifier.isEmpty && hasChanges && !isSaving
@@ -128,13 +136,16 @@ struct EventEditorView: View {
                 Text(errorMessage ?? "")
             }
         }
-        .interactiveDismissDisabled(editedEvent != nil && hasChanges)
+        .interactiveDismissDisabled(hasUnsavedInput)
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 620)
         #endif
         .onAppear {
             if draft.calendarIdentifier.isEmpty {
                 draft.calendarIdentifier = store.defaultEventCalendarIdentifier ?? ""
+            }
+            if unfilledDraft == nil {
+                unfilledDraft = finalDraft
             }
         }
     }
