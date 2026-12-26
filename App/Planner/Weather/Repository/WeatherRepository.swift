@@ -34,6 +34,7 @@ public actor WeatherRepository {
         var result: [Date: WeatherDay] = [:]
         var stale: [Date: WeatherDay] = [:]
         var missing: [DateInterval] = []
+        var missingHourly: [DateInterval] = []
         for day in days {
             guard policy.canFetch(day, now: now, calendar: calendar) else {
                 result[day.start] = WeatherDay(dayStart: day.start, daily: nil, hourly: [])
@@ -45,11 +46,23 @@ public actor WeatherRepository {
                     continue
                 }
                 stale[day.start] = entry.day
+                // Widgets read the cached hours, so a daily request must not replace them with none.
+                if detail == .daily, entry.includesHourly {
+                    missingHourly.append(day)
+                    continue
+                }
             }
-            missing.append(day)
+            if detail == .dailyAndHourly {
+                missingHourly.append(day)
+            } else {
+                missing.append(day)
+            }
         }
-        let maximumDays = detail == .dailyAndHourly ? policy.maximumHourlyDaysPerRequest : Int.max
-        for batch in WeatherRequestBatches.batches(for: missing, maximumDays: maximumDays) {
+        let batches = WeatherRequestBatches.batches(for: missing, maximumDays: .max)
+            .map { (days: $0, detail: WeatherDetail.daily) }
+            + WeatherRequestBatches.batches(for: missingHourly, maximumDays: policy.maximumHourlyDaysPerRequest)
+            .map { (days: $0, detail: WeatherDetail.dailyAndHourly) }
+        for (batch, detail) in batches {
             let fetched: [Date: WeatherDay]? = if backoff.allowsFetch(at: location, now: now) {
                 await fetch(batch, at: location, detail: detail, calendar: calendar, now: now)
             } else {
