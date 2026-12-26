@@ -18,7 +18,7 @@ struct FolioApp: App {
     @State private var leaveAlerts: LeaveAlertCenter
     @State private var wakeUpAlarms: WakeUpAlarmCenter
     @State private var standaloneAlarms: StandaloneAlarmCenter
-    @State private var notificationNavigator = NotificationNavigator()
+    @State private var notificationNavigator: NotificationNavigator
     @State private var searchIndexer = SearchIndexer()
     @State private var weatherStore = WeatherStore.makeForApp()
     @State private var travelTimeStore = TravelTimeStore()
@@ -108,12 +108,10 @@ struct FolioApp: App {
                 .environment(arrivalAlerts)
                 .tracksLeaveByWidgets(arrivalAlerts)
                 .environment(leaveAlerts)
-            .environment(wakeUpAlarms)
                 .environment(wakeUpAlarms)
                 .environment(standaloneAlarms)
                 .environment(notificationNavigator)
                 .environment(weatherStore)
-            .environment(travelTimeStore)
                 .environment(travelTimeStore)
                 .environment(sleepStore)
                 .refreshesSleep(sleepStore)

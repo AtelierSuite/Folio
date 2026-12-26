@@ -40,6 +40,12 @@ enum MarkdownAttributedText {
         return result as String
     }
 
+    /// The Markdown to put on the pasteboard for a selection with images, which plain text would leave out.
+    static func markdownWithImages(from text: NSAttributedString, selection: NSRange) -> String? {
+        guard !attachments(in: text, range: selection).isEmpty else { return nil }
+        return markdown(from: text.attributedSubstring(from: selection))
+    }
+
     /// Only attachment characters count, so text typed right after an image never carries its attachment along.
     static func attachments(in text: NSAttributedString, range: NSRange) -> [(Int, NSTextAttachment)] {
         let string = text.string as NSString

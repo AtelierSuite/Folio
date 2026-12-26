@@ -5,16 +5,12 @@ import Foundation
 public struct LeaveByPlan: Sendable, Hashable, Codable {
     public let eventKey: String
     public let travelTime: TimeInterval
-    public let transport: String
+    public let transport: TravelTransport
 
     public init(eventKey: String, travelTime: TimeInterval, transport: TravelTransport) {
         self.eventKey = eventKey
         self.travelTime = travelTime
-        self.transport = transport.rawValue
-    }
-
-    public var travelTransport: TravelTransport {
-        TravelTransport(rawValue: transport) ?? .driving
+        self.transport = transport
     }
 
     public func leaveDate(for event: CalendarEvent) -> Date {

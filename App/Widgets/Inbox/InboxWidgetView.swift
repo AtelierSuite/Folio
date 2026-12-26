@@ -20,7 +20,7 @@ struct InboxWidgetView: View {
         let snapshot = entry.snapshot
         if !snapshot.canReadEvents && !snapshot.canReadReminders {
             WidgetAccessRequiredView(kind: .event)
-                .padding()
+                .padding(family.isSystem ? .all : [])
         } else {
             #if os(iOS)
             if family == .accessoryCircular {

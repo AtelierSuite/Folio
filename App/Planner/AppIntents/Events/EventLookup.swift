@@ -1,6 +1,5 @@
 import Foundation
 
-/// Finds the events App Intents refer to: by entity identifier, by what Siri heard, or coming up next.
 public struct EventLookup: Sendable {
     static let searchedPast: TimeInterval = 30 * 86_400
     static let searchedFuture: TimeInterval = 180 * 86_400
@@ -67,10 +66,7 @@ public struct EventLookup: Sendable {
     }
 
     public func visibleEvents(in interval: DateInterval) async -> [CalendarEvent] {
-        let hidden = visibilityStorage.hiddenCalendarIdentifiers
-        let hiddenInvitations = visibilityStorage.hiddenInvitationIdentifiers
-        return await source.events(in: interval)
-            .filter { !hidden.contains($0.calendarIdentifier) && !$0.isHiddenInvitation(among: hiddenInvitations) }
+        visibilityStorage.visibleEvents(among: await source.events(in: interval))
             .sorted { ($0.startDate, $0.endDate) < ($1.startDate, $1.endDate) }
     }
 

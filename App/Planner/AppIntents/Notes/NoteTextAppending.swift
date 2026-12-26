@@ -1,7 +1,6 @@
 import Foundation
 
 enum NoteTextAppending {
-    /// Adds `addition` on a line of its own at the end of `text`.
     static func appending(_ addition: String, to text: String) -> String {
         let addition = addition.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !addition.isEmpty else { return text }

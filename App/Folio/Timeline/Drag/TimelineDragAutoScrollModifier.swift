@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// Scrolls the timeline while a drag is held near its top or bottom edge.
 struct TimelineDragAutoScrollModifier: ViewModifier {
     @Environment(TimelineDragController.self) private var drag: TimelineDragController?
     @Binding var position: ScrollPosition

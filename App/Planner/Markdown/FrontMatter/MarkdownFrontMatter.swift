@@ -44,7 +44,7 @@ public struct MarkdownFrontMatter: Sendable, Equatable {
     public func rawValue(forKey key: String) -> String? {
         guard let entry = entries.first(where: { $0.key == key }), let firstLine = entry.lines.first,
               let colon = firstLine.firstIndex(of: ":") else { return nil }
-        let inlineValue = firstLine[firstLine.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+        let inlineValue = firstLine[firstLine.index(after: colon)...].trimmingCharacters(in: .whitespacesAndNewlines)
         return ([inlineValue] + entry.lines.dropFirst()).joined(separator: "\n")
     }
 

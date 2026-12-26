@@ -12,14 +12,18 @@ struct MedicationDoseMarker: Identifiable {
     static func markers(for doses: [MedicationDose]) -> [MedicationDoseMarker] {
         Dictionary(grouping: doses, by: \.date)
             .map { date, doses in
-                let statuses = Set(doses.map(\.status))
                 return MedicationDoseMarker(
                     date: date,
                     names: doses.map(\.medication.name).sorted(),
-                    status: statuses.count == 1 ? statuses.first ?? .notLogged : .notLogged
+                    status: combinedStatus(of: Set(doses.map(\.status)))
                 )
             }
             .sorted { $0.date < $1.date }
+    }
+
+    private static func combinedStatus(of statuses: Set<MedicationDoseStatus>) -> MedicationDoseStatus {
+        if statuses.count == 1, let status = statuses.first { return status }
+        return statuses == [.taken, .skipped] ? .taken : .notLogged
     }
 
     /// Laid out like a timed reminder so it shares columns with the cards at the same time.

@@ -2,23 +2,13 @@ import Foundation
 
 /// Picks the upcoming events worth a travel time estimate and keeps estimates that make sense to show.
 public struct TravelTimePlanner: Sendable {
-    public var lookAhead: TimeInterval
-    public var nearbyDistance: Double
-    public var longestTravelTime: TimeInterval
-    public var maximumEventCount: Int
+    public let lookAhead: TimeInterval = 24 * 3600
+    public let nearbyDistance: Double = 200
+    public let longestTravelTime: TimeInterval = 4 * 3600
+    public let maximumEventCount = 12
     public var calendar: Calendar
 
-    public init(
-        lookAhead: TimeInterval = 24 * 3600,
-        nearbyDistance: Double = 200,
-        longestTravelTime: TimeInterval = 4 * 3600,
-        maximumEventCount: Int = 12,
-        calendar: Calendar = .current
-    ) {
-        self.lookAhead = lookAhead
-        self.nearbyDistance = nearbyDistance
-        self.longestTravelTime = longestTravelTime
-        self.maximumEventCount = maximumEventCount
+    public init(calendar: Calendar = .current) {
         self.calendar = calendar
     }
 

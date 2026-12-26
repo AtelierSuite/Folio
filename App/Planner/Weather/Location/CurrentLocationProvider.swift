@@ -60,9 +60,7 @@ extension CurrentLocationProvider: CLLocationManagerDelegate {
     }
 
     nonisolated public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        let coordinate = locations.last.map {
-            PlannerCoordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)
-        }
+        let coordinate = locations.last.map(PlannerCoordinate.init)
         MainActor.assumeIsolated { finishLocationRequest(with: coordinate) }
     }
 

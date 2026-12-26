@@ -20,8 +20,8 @@ struct FlexTimeScheduleTests {
             delays: [Fixture.day: 3 * 3600], excludedCalendars: [Fixture.day: ["family"]]
         )
         let events = [
-            Fixture.event("school run", start: Fixture.time(8), calendarIdentifier: "family"),
-            Fixture.event("gym", start: Fixture.time(9), calendarIdentifier: "personal")
+            Fixtures.event(local: "school run", calendarIdentifier: "family", start: Fixture.time(8)),
+            Fixtures.event(local: "gym", calendarIdentifier: "personal", start: Fixture.time(9))
         ]
         let delayed = schedule.applying(to: events, calendar: Fixtures.calendar)
         #expect(delayed.map(\.startDate) == [Fixture.time(8), Fixture.time(12)])
@@ -36,8 +36,8 @@ struct FlexTimeScheduleTests {
         let proposal = FlexTimeProposal(
             day: Fixture.time(0),
             events: [
-                Fixture.event("school run", start: Fixture.time(8), calendarIdentifier: "family"),
-                Fixture.event("gym", start: Fixture.time(9), calendarIdentifier: "personal")
+                Fixtures.event(local: "school run", calendarIdentifier: "family", start: Fixture.time(8)),
+                Fixtures.event(local: "gym", calendarIdentifier: "personal", start: Fixture.time(9))
             ],
             wake: nil,
             suggestedStart: Fixture.time(11),

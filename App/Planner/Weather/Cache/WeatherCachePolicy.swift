@@ -4,15 +4,11 @@ public struct WeatherCachePolicy: Sendable {
     /// WeatherKit has historical data from August 2021.
     public static let earliestHistoricalDate = Date(timeIntervalSince1970: 1_627_776_000)
 
-    public var maximumAge: TimeInterval
-    public var forecastDays: Int
-    public var maximumHourlyDaysPerRequest: Int
+    public let maximumAge: TimeInterval = 3600
+    public let forecastDays = 10
+    public let maximumHourlyDaysPerRequest = 10
 
-    public init(maximumAge: TimeInterval = 3600, forecastDays: Int = 10, maximumHourlyDaysPerRequest: Int = 10) {
-        self.maximumAge = maximumAge
-        self.forecastDays = forecastDays
-        self.maximumHourlyDaysPerRequest = maximumHourlyDaysPerRequest
-    }
+    public init() {}
 
     /// Days that had ended before the fetch never change, so they stay cached for good.
     public func isFresh(_ entry: WeatherCacheEntry, dayEnd: Date, now: Date) -> Bool {

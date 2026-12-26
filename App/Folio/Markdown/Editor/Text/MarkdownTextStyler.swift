@@ -6,9 +6,7 @@ import UIKit
 import AppKit
 #endif
 
-/// Restyles the whole text from its Markdown on every change. Only attributes change, never characters,
-/// so the cursor and the Markdown source stay as they are. Markdown symbols are hidden, by shrinking them
-/// to nothing, everywhere but the lines in `revealedRange`, so they only show where the user is editing.
+/// Changes attributes but never characters, so the cursor stays put; symbols outside `revealedRange` are shrunk away.
 enum MarkdownTextStyler {
     static var baseAttributes: [NSAttributedString.Key: Any] {
         [
@@ -16,13 +14,6 @@ enum MarkdownTextStyler {
             .foregroundColor: MarkdownEditorStyle.textColor,
             .paragraphStyle: MarkdownEditorStyle.paragraphStyle
         ]
-    }
-
-    @discardableResult
-    static func style(_ storage: NSTextStorage, revealing revealedRange: NSRange?) -> [MarkdownListDecoration] {
-        let highlights = MarkdownHighlighter.highlights(in: storage.string)
-        let fullRange = NSRange(location: 0, length: storage.length)
-        return style(storage, in: [fullRange], highlights: highlights, revealing: revealedRange)
     }
 
     @discardableResult

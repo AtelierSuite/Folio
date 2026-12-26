@@ -90,7 +90,7 @@ extension EventLocation {
         self.init(
             title: title,
             address: address == title ? nil : address,
-            coordinate: EventCoordinate(latitude: coordinate.latitude, longitude: coordinate.longitude)
+            coordinate: PlannerCoordinate(latitude: coordinate.latitude, longitude: coordinate.longitude)
         )
     }
 }

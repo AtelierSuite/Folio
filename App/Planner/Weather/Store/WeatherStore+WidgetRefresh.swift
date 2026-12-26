@@ -16,9 +16,6 @@ extension WeatherStore {
     }
 
     var widgetHomeCoordinate: PlannerCoordinate? {
-        switch locationMode {
-        case .chosen: chosenPlace?.coordinate
-        case .current: settings.lastLocationFix?.coordinate
-        }
+        settings.homeCoordinate
     }
 }

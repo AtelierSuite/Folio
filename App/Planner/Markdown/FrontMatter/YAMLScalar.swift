@@ -2,7 +2,7 @@ import Foundation
 
 enum YAMLScalar {
     static func value(of text: String) -> String {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if let quote = trimmed.first, quote == "\"" || quote == "'",
            let closing = trimmed.dropFirst().lastIndex(of: quote) {
             let inner = String(trimmed[trimmed.index(after: trimmed.startIndex)..<closing])

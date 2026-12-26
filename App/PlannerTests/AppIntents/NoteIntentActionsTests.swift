@@ -45,7 +45,6 @@ struct NoteIntentActionsTests {
         #expect(first.id == DailyNoteNaming.relativePath(for: day))
         #expect(second.id == first.id)
         let text = try await library.read(second.url).text
-        #expect(text.hasSuffix("Called the bank\nBooked flights\n"))
         #expect(text == "Called the bank\nBooked flights\n")
     }
 

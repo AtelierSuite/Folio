@@ -135,7 +135,6 @@ struct WakeUpAlarmCenterTests {
 
     @Test func addsTravelTimeFromTheCurrentLocation() async throws {
         let alarms = FakeAlarmClient()
-        let office = ArrivalFixtures.event("office", start: Fixtures.date(2026, 10, 29, hour: 9))
         let center = try makeCenter(events: [office], alarms: alarms)
         await center.setEnabled(true)
         #expect(alarms.scheduledAlarms.map(\.fireDate) == [Fixtures.date(2026, 10, 29).addingTimeInterval(7.5 * 3600)])
@@ -147,7 +146,6 @@ struct WakeUpAlarmCenterTests {
     @Test func fallsBackToTheLastKnownOrigin() async throws {
         let alarms = FakeAlarmClient()
         let locator = FakeLocator(status: .denied)
-        let office = ArrivalFixtures.event("office", start: Fixtures.date(2026, 10, 29, hour: 9))
         let center = try makeCenter(events: [office], alarms: alarms, locator: locator)
         center.settings.lastOrigin = LeaveFixtures.home
         await center.setEnabled(true)
@@ -157,7 +155,6 @@ struct WakeUpAlarmCenterTests {
 
     @Test func ignoresTravelTimeWithoutAnyKnownOrigin() async throws {
         let alarms = FakeAlarmClient()
-        let office = ArrivalFixtures.event("office", start: Fixtures.date(2026, 10, 29, hour: 9))
         let center = try makeCenter(events: [office], alarms: alarms, locator: FakeLocator(status: .denied))
         await center.setEnabled(true)
         await center.setAddsTravelTime(true)
@@ -184,7 +181,7 @@ struct WakeUpAlarmCenterTests {
     @Test func replansAfterMovingFarAtMostOnceAnHour() async throws {
         let alarms = FakeAlarmClient()
         let estimator = FakeTravelTimeEstimator(travelTime: 1800)
-        let clock = WakeUpTestClock(now)
+        let clock = MovableClock(now)
         let center = try makeCenter(events: [office], alarms: alarms, estimator: estimator, clock: { clock.now })
         await center.setEnabled(true)
         await center.setAddsTravelTime(true)

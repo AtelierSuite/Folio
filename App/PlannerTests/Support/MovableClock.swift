@@ -15,4 +15,8 @@ final class MovableClock: Sendable {
     func move(to newDate: Date) {
         date.withLock { $0 = newDate }
     }
+
+    func advance(by interval: TimeInterval) {
+        date.withLock { $0 = $0.addingTimeInterval(interval) }
+    }
 }

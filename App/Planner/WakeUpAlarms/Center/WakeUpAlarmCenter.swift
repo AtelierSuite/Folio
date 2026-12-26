@@ -128,13 +128,10 @@ public final class WakeUpAlarmCenter {
         var liveSources: Set<String> = []
         if isEnabled && authorization.allowsScheduling {
             let now = clock()
-            let hiddenCalendars = visibilityStorage.hiddenCalendarIdentifiers.union(excludedCalendarIdentifiers)
-            let hiddenInvitations = visibilityStorage.hiddenInvitationIdentifiers
             let alarmPlanner = planner(skipping: await skippedHolidayDays())
-            let events = await source.events(in: alarmPlanner.interval(after: now))
-                .filter {
-                    !hiddenCalendars.contains($0.calendarIdentifier) && !$0.isHiddenInvitation(among: hiddenInvitations)
-                }
+            let fetchedEvents = await source.events(in: alarmPlanner.interval(after: now))
+            let events = visibilityStorage.visibleEvents(among: fetchedEvents)
+                .filter { !excludedCalendarIdentifiers.contains($0.calendarIdentifier) }
             let travelTimes = addsTravelTime
                 ? await travelTimes(to: alarmPlanner.morningEvents(in: events, after: now), now: now)
                 : [:]

@@ -45,6 +45,7 @@ public struct WidgetSnapshotLoader: Sendable {
     ) async -> WidgetSnapshot {
         let hidden = visibilityStorage.hiddenCalendarIdentifiers
         let hiddenInvitations = visibilityStorage.hiddenInvitationIdentifiers
+        let hidesDeclinedEvents = visibilityStorage.hidesDeclinedEvents
         let focus = focusFilterStorage.activeFilter
         let calendarFilter = WidgetCalendarFilter(selectedIdentifiers: request.calendars, hiddenIdentifiers: hidden)
         let listFilter = WidgetCalendarFilter(selectedIdentifiers: request.lists, hiddenIdentifiers: hidden)
@@ -59,6 +60,7 @@ public struct WidgetSnapshotLoader: Sendable {
             .groups(in: events.filter {
                 calendarFilter.includes($0.calendarIdentifier)
                     && focus.showsEvent(inCalendar: $0.calendarIdentifier)
+                    && !(hidesDeclinedEvents && $0.isDeclined)
                     && !$0.isHiddenInvitation(among: hiddenInvitations)
             })
             .map(\.primary)

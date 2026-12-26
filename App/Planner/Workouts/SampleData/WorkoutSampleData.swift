@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 
 /// A believable fortnight of workouts for testing and screenshots.
@@ -33,3 +34,4 @@ public enum WorkoutSampleData {
         }
     }
 }
+#endif

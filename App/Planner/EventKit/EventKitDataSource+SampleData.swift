@@ -13,17 +13,23 @@ extension EventKitDataSource {
             _ = try await requestFullAccess(to: .reminder)
         }
         let today = calendar.startOfDay(for: .now)
-        if let eventCalendar = try makeSampleCalendar(for: .event) {
+        let title = Self.sampleCalendarTitle
+        let eventColor = CGColor(srgbRed: 0.35, green: 0.47, blue: 0.95, alpha: 1)
+        if let eventCalendar = try makeSampleCalendar(for: .event, titled: title, color: eventColor) {
             try seedSampleEvents(into: eventCalendar, from: today, calendar: calendar)
         }
-        if let reminderList = try makeSampleCalendar(for: .reminder) {
+        let listColor = CGColor(srgbRed: 0.96, green: 0.55, blue: 0.2, alpha: 1)
+        if let reminderList = try makeSampleCalendar(for: .reminder, titled: title, color: listColor) {
             try seedSampleReminders(into: reminderList, from: today, calendar: calendar)
         }
         try eventStore.commit()
     }
 
-    private func makeSampleCalendar(for kind: CalendarItemKind) throws -> EKCalendar? {
-        for existing in eventStore.calendars(for: kind.entityType) where existing.title == Self.sampleCalendarTitle {
+    /// Replaces any calendar with the same title. The caller commits.
+    func makeSampleCalendar(
+        for kind: CalendarItemKind, titled title: String, color: CGColor
+    ) throws -> EKCalendar? {
+        for existing in eventStore.calendars(for: kind.entityType) where existing.title == title {
             try eventStore.removeCalendar(existing, commit: false)
         }
         let defaultCalendar = kind == .event
@@ -32,11 +38,9 @@ extension EventKitDataSource {
         guard let source = defaultCalendar?.source
             ?? eventStore.sources.first(where: { $0.sourceType == .local }) else { return nil }
         let sampleCalendar = EKCalendar(for: kind.entityType, eventStore: eventStore)
-        sampleCalendar.title = Self.sampleCalendarTitle
+        sampleCalendar.title = title
         sampleCalendar.source = source
-        sampleCalendar.cgColor = kind == .event
-            ? CGColor(srgbRed: 0.35, green: 0.47, blue: 0.95, alpha: 1)
-            : CGColor(srgbRed: 0.96, green: 0.55, blue: 0.2, alpha: 1)
+        sampleCalendar.cgColor = color
         try eventStore.saveCalendar(sampleCalendar, commit: false)
         return sampleCalendar
     }

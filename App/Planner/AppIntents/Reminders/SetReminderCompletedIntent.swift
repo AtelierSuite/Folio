@@ -1,7 +1,6 @@
 import AppIntents
 import Foundation
 
-/// Marks a reminder done, or not done again, for Siri and Shortcuts.
 public struct SetReminderCompletedIntent: AppIntent {
     public static let title = LocalizedStringResource(
         "SetReminderCompletedIntent.Title", table: "AppIntents", bundle: #bundle

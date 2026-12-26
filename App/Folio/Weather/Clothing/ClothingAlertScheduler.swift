@@ -12,13 +12,18 @@ enum ClothingAlertScheduler {
         let pending = await center.pendingNotificationRequests()
             .map(\.identifier)
             .filter { $0.hasPrefix(identifierPrefix) }
-        center.removePendingNotificationRequests(withIdentifiers: pending)
-        guard ClothingAlertSettings.isEnabled else { return }
+        guard ClothingAlertSettings.isEnabled, store.isEnabled else {
+            center.removePendingNotificationRequests(withIdentifiers: pending)
+            return
+        }
         let today = calendar.startOfDay(for: now)
         let days = (0..<daysAhead).compactMap { offset in
             calendar.date(byAdding: .day, value: offset, to: today).flatMap { calendar.dateInterval(of: .day, for: $0) }
         }
         let guides = await store.clothingGuides(for: days, calendar: calendar)
+        guard !Task.isCancelled else { return }
+        let waitingForGuide = Set(days.filter { guides[$0.start] == nil }.map(identifier))
+        center.removePendingNotificationRequests(withIdentifiers: pending.filter { !waitingForGuide.contains($0) })
         for day in days {
             guard let guide = guides[day.start],
                   let fireDate = calendar.date(
@@ -30,12 +35,16 @@ enum ClothingAlertScheduler {
                 repeats: false
             )
             let request = UNNotificationRequest(
-                identifier: identifierPrefix + String(Int(day.start.timeIntervalSince1970)),
+                identifier: identifier(for: day),
                 content: content(for: guide),
                 trigger: trigger
             )
             try? await center.add(request)
         }
+    }
+
+    private static func identifier(for day: DateInterval) -> String {
+        identifierPrefix + String(Int(day.start.timeIntervalSince1970))
     }
 
     private static func content(for guide: ClothingGuide) -> UNNotificationContent {

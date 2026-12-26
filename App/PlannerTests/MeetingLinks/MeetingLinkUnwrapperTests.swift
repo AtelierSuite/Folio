@@ -38,6 +38,21 @@ struct MeetingLinkUnwrapperTests {
         #expect(MeetingLinkDetector.link(for: wrapped)?.url.absoluteString == "https://acme.zoom.us/j/81234567890")
     }
 
+    @Test(arguments: [
+        ("19*3ameeting_abc*40thread.v2/0__;JSU!!AbC!dEf$", "19%3ameeting_abc%40thread.v2/0"),
+        ("19*3ameeting_abc**Athread.v2/0__;JUBA!!AbC!dEf$", "19%3ameeting_abc@@thread.v2/0")
+    ])
+    func restoresCharactersProofpointReplaced(wrapped: String, expected: String) throws {
+        let base = "https://teams.microsoft.com/l/meetup-join/"
+        let url = try #require(URL(string: "https://urldefense.com/v3/__\(base)\(wrapped)"))
+        #expect(MeetingLinkUnwrapper.unwrap(url) == URL(string: base + expected))
+    }
+
+    @Test func keepsProofpointLinksItCannotRestore() throws {
+        let url = try #require(URL(string: "https://urldefense.com/v3/__https://acme.zoom.us/j/1*2*3__;JQ!!AbC!dEf$"))
+        #expect(MeetingLinkUnwrapper.unwrap(url) == url)
+    }
+
     @Test func unwrapsNestedWrappers() throws {
         let inner = "https://www.google.com/url?q=https%3A%2F%2Fmeet.google.com%2Fabc-defg-hij"
         let encodedInner = try #require(inner.addingPercentEncoding(withAllowedCharacters: .alphanumerics))

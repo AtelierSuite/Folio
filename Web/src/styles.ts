@@ -2,16 +2,13 @@ export const KTGK_STYLES = `
 :root {
   color-scheme: dark;
   --ground: #000000;
-  --ground-raised: #121212;
   --sheet: #141414;
   --bar-top: rgba(30, 30, 30, 0.85);
-  --scrim: rgba(0, 0, 0, 0.55);
   --text: #ffffff;
   --text-2: rgba(255, 255, 255, 0.8);
   --text-3: rgba(255, 255, 255, 0.6);
   --hairline: rgba(255, 255, 255, 0.16);
   --fg: #ffffff;
-  --fg-inv: #000000;
   --tint: #b8445c;
   --on-tint: #ffffff;
   --tint-wash: rgba(184, 68, 92, 0.07);
@@ -46,7 +43,6 @@ export const KTGK_STYLES = `
   --space-14: 14px;
   --space-16: 16px;
   --space-32: 32px;
-  --radius-4: 4px;
   --radius-5: 5px;
   --radius-6: 6px;
   --radius-7: 7px;
@@ -61,21 +57,15 @@ export const KTGK_STYLES = `
   :root {
     color-scheme: light;
     --ground: #f6f6f6;
-    --ground-raised: #fbfbfb;
     --sheet: #fbfbfb;
     --bar-top: rgba(236, 236, 236, 0.85);
-    --scrim: rgba(0, 0, 0, 0.22);
     --text: #000000;
     --text-2: rgba(0, 0, 0, 0.68);
     --text-3: rgba(0, 0, 0, 0.48);
     --hairline: rgba(0, 0, 0, 0.12);
     --fg: #000000;
-    --fg-inv: #ffffff;
     --tint: #8d2a47;
-    --on-tint: #ffffff;
     --tint-wash: rgba(141, 42, 71, 0.04);
-    --accent: var(--tint);
-    --accent-text: var(--on-tint);
     --field: rgba(0, 0, 0, 0.06);
     --field-hover: rgba(0, 0, 0, 0.1);
     --field-edge: rgba(0, 0, 0, 0.18);
@@ -334,7 +324,6 @@ input[type="datetime-local"].input::-webkit-date-and-time-value {
   transition: background-color 70ms, color 70ms;
 }
 .seg button:hover { background: var(--row-hover); color: var(--text); }
-.seg button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); }
 .seg button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
 .options {
@@ -376,7 +365,6 @@ input[type="datetime-local"].input::-webkit-date-and-time-value {
 }
 .draft-option-row .input {
   flex: 1;
-  height: 34px;
 }
 .icon-btn {
   width: 34px;
@@ -391,15 +379,11 @@ input[type="datetime-local"].input::-webkit-date-and-time-value {
   background: var(--field);
   color: var(--text-2);
   font: inherit;
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 1;
   cursor: default;
   transition: background-color 70ms, color 70ms;
 }
 @media (max-width: 640px) {
-  .draft-option-row .input { height: 40px; }
-  .icon-btn { width: 40px; height: 40px; font-size: 22px; }
+  .icon-btn { width: 40px; height: 40px; }
 }
 .icon-btn:hover { background: var(--field-hover); color: var(--text); }
 
@@ -537,13 +521,6 @@ tfoot td { padding-top: 8px; padding-bottom: 0; font-size: 12px; color: var(--te
   align-items: center;
   gap: var(--space-10);
 }
-.page-footer-link {
-  color: var(--text-2);
-  text-decoration: none;
-  cursor: default;
-  transition: color 70ms;
-}
-.page-footer-link:hover { color: var(--text); }
 .app-store-badge {
   display: inline-flex;
   align-items: center;

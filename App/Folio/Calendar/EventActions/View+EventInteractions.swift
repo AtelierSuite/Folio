@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// How an event view sits in its screen.
 enum EventInteractionPlacement {
     /// A card or row of its own: a tap follows the setting.
     case standalone
@@ -11,7 +10,6 @@ enum EventInteractionPlacement {
 }
 
 extension View {
-    /// Tap, double-click, context menu and VoiceOver actions for an event card.
     @ViewBuilder
     func eventInteractions(
         _ event: CalendarEvent,

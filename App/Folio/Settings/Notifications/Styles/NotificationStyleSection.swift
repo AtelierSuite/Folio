@@ -14,11 +14,7 @@ struct NotificationStyleSection: View {
                     kind: kind,
                     selection: style,
                     inheritedStyle: scheduler.defaultStyle(forCalendar: calendarIdentifier)
-                ) { newValue in
-                    style = newValue
-                } label: {
-                    Text(String(localized: "Row.Title", table: "NotificationStyles"))
-                }
+                ) { style = $0 }
                 .accessibilityIdentifier("NotificationStyleOverride")
                 TimeSensitiveToggle(style: style) { newValue in
                     style = newValue

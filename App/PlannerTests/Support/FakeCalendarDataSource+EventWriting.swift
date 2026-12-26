@@ -24,6 +24,21 @@ extension FakeCalendarDataSource {
         state.withLock { $0.events }.sorted { $0.startDate < $1.startDate }
     }
 
+    func seed(_ events: [CalendarEvent]) {
+        replaceEvents(events)
+        state.withLock { state in
+            for event in events {
+                state.eventWriting.drafts[event.reference.localIdentifier] = EventDraft(
+                    title: event.title,
+                    calendarIdentifier: event.calendarIdentifier,
+                    startDate: event.startDate,
+                    endDate: event.endDate,
+                    isAllDay: event.isAllDay
+                )
+            }
+        }
+    }
+
     func setDefaultEventCalendarIdentifier(_ identifier: String?) {
         state.withLock { $0.eventWriting.defaultCalendarIdentifier = identifier }
     }

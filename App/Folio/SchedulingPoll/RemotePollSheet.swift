@@ -62,7 +62,7 @@ struct RemotePollSheet: View {
             }
             .alert(
                 String(localized: "Alert.AddTime.Title", table: "SchedulingPoll"),
-                isPresented: Binding(get: { optionToAdd != nil }, set: { if !$0 { optionToAdd = nil } }),
+                isPresented: isPresented($optionToAdd),
                 presenting: optionToAdd
             ) { option in
                 Button(role: .cancel) {}
@@ -73,6 +73,17 @@ struct RemotePollSheet: View {
                 }
             } message: { option in
                 Text(option.startDate.formatted(date: .complete, time: .shortened))
+            }
+            .alert(
+                String(localized: "Alert.ActionFailed", table: "SchedulingPoll"),
+                isPresented: Binding(
+                    get: { remotePoll != nil && errorMessage != nil },
+                    set: { if !$0 { errorMessage = nil } }
+                )
+            ) {
+                Button(role: .cancel) {}
+            } message: {
+                Text(errorMessage ?? "")
             }
         }
         .task(id: link) {
@@ -150,17 +161,7 @@ struct RemotePollSheet: View {
 
     private func confirmedSection(poll: DecryptedRemotePoll, confirmed: RemotePollOption) -> some View {
         Section {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "Confirmed.Title", table: "SchedulingPoll"))
-                        .font(.headline)
-                    Text(confirmed.startDate.formatted(date: .complete, time: .shortened))
-                        .foregroundStyle(.secondary)
-                }
-            } icon: {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
-            }
+            PollConfirmedLabel(date: confirmed.startDate)
 
             Button {
                 Task { await addConfirmedEvent(poll: poll, option: confirmed) }
@@ -175,21 +176,10 @@ struct RemotePollSheet: View {
     }
 
     private func responsesSection(for poll: DecryptedRemotePoll) -> some View {
-        let bestIndex = bestOptionIndex(in: poll)
-        return Section {
+        Section {
             PollResponsesMatrixCard(
-                optionDates: poll.payload.options.map(\.startDate),
-                bestOptionIndex: bestIndex,
-                rows: poll.responses.map { response in
-                    PollResponseMatrixRow(
-                        id: response.id,
-                        name: response.name,
-                        answers: poll.payload.options.map { response.answers[$0.id] }
-                    )
-                },
-                totals: poll.payload.options.map { yesCount(for: $0, in: poll) },
+                remotePoll: poll,
                 onConfirmOption: poll.payload.confirmedOptionId == nil ? { index in
-                    guard poll.payload.options.indices.contains(index) else { return }
                     optionToAdd = poll.payload.options[index]
                 } : nil
             )
@@ -345,30 +335,5 @@ private extension RemotePollSheet {
         } catch {
             errorMessage = error.localizedDescription
         }
-    }
-
-    func yesCount(for option: RemotePollOption, in poll: DecryptedRemotePoll) -> Int {
-        poll.responses.filter { $0.answers[option.id] == .available }.count
-    }
-
-    func bestOptionIndex(in poll: DecryptedRemotePoll) -> Int? {
-        guard !poll.responses.isEmpty else { return nil }
-        var bestIndex: Int?
-        var bestScore = 0
-        for (index, option) in poll.payload.options.enumerated() {
-            let score = poll.responses.reduce(0) { sum, response in
-                switch response.answers[option.id] {
-                case .available: sum + 2
-                case .maybe: sum + 1
-                case .unavailable: sum - 3
-                case nil: sum
-                }
-            }
-            if score > bestScore {
-                bestScore = score
-                bestIndex = index
-            }
-        }
-        return bestIndex
     }
 }

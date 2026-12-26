@@ -12,6 +12,11 @@ extension MarkdownTextCoordinator {
             restyle()
             return
         }
+        applyStyle(in: lastExpandedRevealed.map { [$0] } ?? [], host: host, highlights: highlights)
+    }
+
+    /// Styles the given ranges and the blocks around the selection, whose symbols are shown while editing.
+    func applyStyle(in ranges: [NSRange], host: MarkdownTextHost, highlights: [MarkdownHighlight]) {
         revealedLines = currentRevealedLines()
         let selection = host.markdownSelection
         let storage = host.markdownStorage
@@ -20,19 +25,14 @@ extension MarkdownTextCoordinator {
         let newExpanded = revealedSelection.map {
             MarkdownTextStyler.expanded($0, toBlocksIn: highlights, of: string)
         }
-        var dirtyRanges: [NSRange] = []
-        if let previous = lastExpandedRevealed {
-            dirtyRanges.append(previous)
-        }
-        if let newExpanded {
-            dirtyRanges.append(newExpanded)
-        }
         let decorations = MarkdownTextStyler.style(
             storage,
-            in: dirtyRanges,
+            in: ranges + (newExpanded.map { [$0] } ?? []),
             highlights: highlights,
             revealing: revealedSelection
         )
+        cachedHighlights = highlights
+        lastStyledLength = storage.length
         lastExpandedRevealed = newExpanded
         if host.markdownSelection != selection {
             host.markdownSelection = selection
@@ -66,13 +66,12 @@ extension MarkdownTextCoordinator {
             with: updatedLineHighlights,
             delta: delta
         )
-        applyIncrementalStyle(
-            in: storage,
-            host: host,
-            ranges: ranges,
-            delta: delta,
-            highlights: updatedHighlights
-        )
+        var dirtyRanges = [ranges.newRange]
+        if let previous = lastExpandedRevealed {
+            let shiftedPrevious = Self.shiftRange(previous, after: ranges.oldRange, by: delta)
+            dirtyRanges.append(Self.clamped(shiftedPrevious, to: storage.length))
+        }
+        applyStyle(in: dirtyRanges, host: host, highlights: updatedHighlights)
     }
 
     private func incrementalParagraphRanges(
@@ -98,44 +97,6 @@ extension MarkdownTextCoordinator {
             return nil
         }
         return (oldRange, newRange)
-    }
-
-    private func applyIncrementalStyle(
-        in storage: NSTextStorage,
-        host: MarkdownTextHost,
-        ranges: (oldRange: NSRange, newRange: NSRange),
-        delta: Int,
-        highlights: [MarkdownHighlight]
-    ) {
-        let string = storage.string as NSString
-        revealedLines = currentRevealedLines()
-        let selection = host.markdownSelection
-        let revealedSelection = controller.isEditing ? selection : nil
-        let newExpanded = revealedSelection.map {
-            MarkdownTextStyler.expanded($0, toBlocksIn: highlights, of: string)
-        }
-        var dirtyRanges = [ranges.newRange]
-        if let previous = lastExpandedRevealed {
-            let shiftedPrevious = Self.shiftRange(previous, after: ranges.oldRange, by: delta)
-            dirtyRanges.append(Self.clamped(shiftedPrevious, to: storage.length))
-        }
-        if let newExpanded {
-            dirtyRanges.append(newExpanded)
-        }
-
-        let decorations = MarkdownTextStyler.style(
-            storage,
-            in: dirtyRanges,
-            highlights: highlights,
-            revealing: revealedSelection
-        )
-        cachedHighlights = highlights
-        lastStyledLength = storage.length
-        lastExpandedRevealed = newExpanded
-        if host.markdownSelection != selection {
-            host.markdownSelection = selection
-        }
-        host.showListDecorations(decorations)
     }
 
     private static func spliceHighlights(

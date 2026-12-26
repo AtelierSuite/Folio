@@ -76,28 +76,12 @@ final class MarkdownTextCoordinator: NSObject {
     func restyle() {
         guard let host else { return }
         pendingEdit = nil
-        revealedLines = currentRevealedLines()
-        let selection = host.markdownSelection
         let storage = host.markdownStorage
-        let highlights = MarkdownHighlighter.highlights(in: storage.string)
-        let revealedSelection = controller.isEditing ? selection : nil
-        let string = storage.string as NSString
-        let fullRange = NSRange(location: 0, length: storage.length)
-        let decorations = MarkdownTextStyler.style(
-            storage,
-            in: [fullRange],
-            highlights: highlights,
-            revealing: revealedSelection
+        applyStyle(
+            in: [NSRange(location: 0, length: storage.length)],
+            host: host,
+            highlights: MarkdownHighlighter.highlights(in: storage.string)
         )
-        cachedHighlights = highlights
-        lastStyledLength = storage.length
-        lastExpandedRevealed = revealedSelection.map {
-            MarkdownTextStyler.expanded($0, toBlocksIn: highlights, of: string)
-        }
-        if host.markdownSelection != selection {
-            host.markdownSelection = selection
-        }
-        host.showListDecorations(decorations)
     }
 
     func currentRevealedLines() -> NSRange? {

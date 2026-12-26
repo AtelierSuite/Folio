@@ -62,7 +62,7 @@ struct InteractiveReminderSnoozeTests {
     }
 
     @Test func snoozedNotificationIsTimeSensitiveWithSoundAndActions() async throws {
-        let client = CapturingSnoozeClient()
+        let client = FakeSnoozeClient()
         let snoozer = snoozer([NotificationFixtures.reminder("one", due: due)], client: client)
         _ = try await snoozer.snooze(reminderIdentifier: "one", due: due, minutes: 10)
         let content = try #require(client.scheduledContents.first)

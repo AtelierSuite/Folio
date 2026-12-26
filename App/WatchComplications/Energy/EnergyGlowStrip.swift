@@ -1,9 +1,6 @@
 import Planner
 import SwiftUI
 
-/// Today's energy glow, laid on its side: the app's orange peak glow rises from the bottom edge and
-/// the indigo stripes mark the dip and wind-down. The rest of the day is dimmed. It spans from waking
-/// to midnight unless given a window of hours.
 struct EnergyGlowStrip: View {
     private static let futureOpacity = 0.45
     private static let peakReach = 0.85
@@ -43,7 +40,6 @@ struct EnergyGlowStrip: View {
         }
     }
 
-    /// A hairline that fades out upwards, rising from a dot on the baseline.
     private func drawNowMarker(in graphics: GraphicsContext, x nowX: CGFloat, height: CGFloat) {
         let dotSize: CGFloat = showsBaseline ? 5 : 0
         let lineBottom = height - dotSize / 2

@@ -2,7 +2,6 @@ import Planner
 import SwiftUI
 
 extension View {
-    /// Opens the tab, note, day or countdown the requested screenshot shows. Does nothing outside Debug builds.
     @ViewBuilder
     func stagesScreenshot(selectedTab: Binding<AppTab>, router: AppRouter) -> some View {
         #if DEBUG
@@ -16,7 +15,6 @@ extension View {
         #endif
     }
 
-    /// Selects the reminder list the Lists screenshot shows.
     @ViewBuilder
     func selectsScreenshotList(_ selection: Binding<String?>) -> some View {
         #if DEBUG

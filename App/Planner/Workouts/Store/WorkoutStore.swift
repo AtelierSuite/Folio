@@ -9,7 +9,6 @@ public final class WorkoutStore {
 
     @ObservationIgnored private let source: (any WorkoutDataSource)?
     @ObservationIgnored private let preferences: WorkoutPreferences
-    @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private var cachedWorkouts: [DateInterval: [Workout]] = [:]
     @ObservationIgnored private var isObserving = false
     private static let cacheLimit = 12
@@ -17,12 +16,10 @@ public final class WorkoutStore {
     public init(
         source: (any WorkoutDataSource)?,
         capabilities: PlatformCapabilities,
-        preferences: WorkoutPreferences = WorkoutPreferences(),
-        now: @escaping @Sendable () -> Date = { Date() }
+        preferences: WorkoutPreferences = WorkoutPreferences()
     ) {
         self.source = capabilities.supports(.workouts) ? source : nil
         self.preferences = preferences
-        self.now = now
         isShownOnTimeline = preferences.showsOnTimeline
     }
 
@@ -55,11 +52,6 @@ public final class WorkoutStore {
         await fetchedWorkouts(in: span)
             .filter { $0.interval.intersects(span) }
             .sorted { $0.interval.start < $1.interval.start }
-    }
-
-    public func recentWorkouts(days: Int = 30) async -> [Workout] {
-        let end = now()
-        return await workouts(in: DateInterval(start: end.addingTimeInterval(-Double(days) * 86400), end: end))
     }
 
     public func startObservingChanges() {

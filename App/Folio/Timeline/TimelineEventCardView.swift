@@ -63,10 +63,9 @@ struct TimelineEventCardView: View {
     }
 
     private var accessibilityTitle: String {
-        guard entry.kind == .reminder else {
-            var parts = [entry.title]
-            if entry.hasDuplicates {
-                parts.append(DuplicateCountBadge.accessibilityDescription(count: entry.duplicateCount))
+        var parts = [entry.title]
+        if entry.hasDuplicates {
+            parts.append(DuplicateCountBadge.accessibilityDescription(count: entry.duplicateCount))
             }
             if entry.associatedReminderCount > 0 {
                 parts.append(String(localized: "Title", table: "AssociatedReminders"))
@@ -79,13 +78,10 @@ struct TimelineEventCardView: View {
                 parts.append(String(localized: "Event.OpenNote", table: "LinkedNotes"))
             }
             return parts.joined(separator: ", ")
-        }
-        return "\(String(localized: "Accessibility.Reminder", table: "Timeline")), \(entry.title)"
     }
 
     private var timeDescription: String {
         let style = Date.FormatStyle(date: .omitted, time: .shortened, timeZone: timeZone)
-        guard entry.kind == .event else { return placement.interval.start.formatted(style) }
         return "\(placement.interval.start.formatted(style)) – \(placement.interval.end.formatted(style))"
     }
 }

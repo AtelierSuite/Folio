@@ -2,7 +2,6 @@ import Planner
 import SwiftUI
 
 extension View {
-    /// Lets reminder checkboxes in this view toggle the reminders behind their timeline entries, with undo.
     func reminderCompletion(
         undoCoordinator: UndoCoordinator,
         remindersByEntryIdentifier: [String: ReminderItem]

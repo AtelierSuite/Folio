@@ -23,8 +23,6 @@ struct TodayAgendaIntent: AppIntent {
         Summary("Get the agenda for \(\.$day)", table: "AppIntents")
     }
 
-    init() {}
-
     func perform() async throws -> some ReturnsValue<AgendaEntity> & ProvidesDialog & ShowsSnippetView {
         guard EventKitDataSource.shared.authorizationStatus(for: .event).allowsReading else {
             throw PlannerIntentError.noCalendarAccess

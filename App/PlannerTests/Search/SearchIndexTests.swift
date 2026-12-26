@@ -35,6 +35,16 @@ struct SearchIndexTests {
         #expect(titles("travel", in: index) == ["Trip"])
     }
 
+    @Test func findsWordsAndNumbersInsideUnspacedText() {
+        let index = SearchFixtures.index([
+            SearchDocument(event: SearchFixtures.event("定例Zoom会議")),
+            SearchDocument(event: SearchFixtures.event("6月15日の予定"))
+        ])
+        #expect(titles("zoom", in: index) == ["定例Zoom会議"])
+        #expect(titles("定例Zoom", in: index) == ["定例Zoom会議"])
+        #expect(titles("15", in: index) == ["6月15日の予定"])
+    }
+
     @Test func emptyTextOnlyMatchesWithANarrowingFilter() {
         let index = SearchFixtures.index(documents)
         #expect(index.search(SearchQuery()).isEmpty)

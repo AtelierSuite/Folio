@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The quick action sections as a UIKit or AppKit menu, for menus opened at a tap point.
 @MainActor
 struct EventPlatformMenu {
     let event: CalendarEvent

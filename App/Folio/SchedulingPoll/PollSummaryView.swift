@@ -47,38 +47,13 @@ struct PollSummaryView: View {
         .task {
             await syncRemoteResponses()
         }
-        .onChange(of: poll) { _, newValue in
-            SchedulingPollStore.shared.save(newValue)
-        }
         .sheet(isPresented: $isAddingResponse) {
             AddPollResponseSheet(holds: poll.holds) { respondent in
                 Task { await addResponse(respondent) }
             }
         }
-        .alert(
-            String(localized: "Alert.Confirm.Title", table: "SchedulingPoll"),
-            isPresented: Binding(get: { holdToConfirm != nil }, set: { if !$0 { holdToConfirm = nil } }),
-            presenting: holdToConfirm
-        ) { hold in
-            Button(role: .cancel) {}
-            Button(String(localized: "Action.Confirm", table: "SchedulingPoll")) {
-                Task { await confirm(hold) }
-            }
-        } message: { hold in
-            let formatted = hold.startDate.formatted(date: .complete, time: .shortened)
-            Text(String(
-                localized: "Alert.Confirm.Message",
-                defaultValue: "\(formatted)\nThe other tentative holds will be removed from your calendar.",
-                table: "SchedulingPoll"
-            ))
-        }
-        .alert(
-            String(localized: "Alert.ConfirmFailed", table: "SchedulingPoll"),
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button(role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
+        .pollConfirmAlerts(holdToConfirm: $holdToConfirm, errorMessage: $errorMessage) { hold in
+            Task { await confirm(hold) }
         }
         .alert(
             String(localized: "Alert.DeletePoll.Title", table: "SchedulingPoll"),
@@ -95,21 +70,8 @@ struct PollSummaryView: View {
 
     private var responsesSection: some View {
         Section {
-            PollResponsesMatrixCard(
-                optionDates: poll.holds.map(\.startDate),
-                bestOptionIndex: poll.holds.firstIndex { $0.id == poll.bestHoldID },
-                rows: poll.respondents.map { respondent in
-                    PollResponseMatrixRow(
-                        id: respondent.id.uuidString,
-                        name: respondent.name,
-                        answers: poll.holds.map { respondent.answers[$0.id] }
-                    )
-                },
-                totals: poll.holds.map { poll.count(of: .available, for: $0) },
-                isConfirmDisabled: isConfirming || isOfflineForRemote
-            ) { index in
-                guard !isConfirming, !isOfflineForRemote, poll.holds.indices.contains(index) else { return }
-                holdToConfirm = poll.holds[index]
+            PollResponsesMatrixCard(poll: poll, isConfirmDisabled: isConfirming || isOfflineForRemote) { hold in
+                holdToConfirm = hold
             }
             .listRowInsets(EdgeInsets())
         } header: {
@@ -144,17 +106,7 @@ struct PollSummaryView: View {
 
     private func confirmedSection(_ hold: PollHold) -> some View {
         Section {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "Confirmed.Title", table: "SchedulingPoll"))
-                        .font(.headline)
-                    Text(hold.startDate.formatted(date: .complete, time: .shortened))
-                        .foregroundStyle(.secondary)
-                }
-            } icon: {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
-            }
+            PollConfirmedLabel(date: hold.startDate)
 
             ShareLink(item: PollShareText.confirmation(for: poll, hold: hold)) {
                 Label(
@@ -174,6 +126,9 @@ struct PollSummaryView: View {
         do {
             poll = try await PollHoldWriter.confirm(hold, in: poll, store: store)
         } catch {
+            if let saved = SchedulingPollStore.shared.poll(withID: poll.id) {
+                poll = saved
+            }
             errorMessage = error.localizedDescription
         }
     }
@@ -207,8 +162,6 @@ struct PollSummaryView: View {
             break
         case let .updated(updated):
             poll = updated
-        case .deletedRemotely:
-            dismiss()
         }
     }
 }

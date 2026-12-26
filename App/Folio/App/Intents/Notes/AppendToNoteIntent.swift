@@ -22,12 +22,6 @@ struct AppendToNoteIntent: AppIntent {
         Summary("Add \(\.$text) to \(\.$note)", table: "AppIntents")
     }
 
-    init() {}
-
-    init(note: NoteEntity) {
-        self.note = note
-    }
-
     @MainActor
     func perform() async throws -> some ReturnsValue<NoteEntity> & ProvidesDialog {
         let updated = try await NoteIntentActions(library: library).append(text, to: note)

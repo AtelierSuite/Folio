@@ -23,14 +23,4 @@ extension NotesLibrary {
             }
         }
     }
-
-    /// Waits until indexing settles, including runs rescheduled by refreshes that arrive meanwhile.
-    public func waitForIndexing() async {
-        while let task = indexingTask {
-            await task.value
-            if indexingTask == task {
-                return
-            }
-        }
-    }
 }

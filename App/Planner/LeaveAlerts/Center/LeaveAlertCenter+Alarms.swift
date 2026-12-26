@@ -10,7 +10,11 @@ extension LeaveAlertCenter {
             alarmAuthorization = await alarmClient.authorization()
         }
         let usesAlarms = ringsAsAlarm && alarmAuthorization.allowsScheduling
-        let alarmAlerts = usesAlarms ? alerts.filter { $0.fireDate > now.addingTimeInterval(Self.alarmLeadTime) } : []
+        let scheduled = alarmLedger.identifiers
+        let alarmAlerts = usesAlarms ? alerts.filter { alert in
+            let isScheduled = scheduled.contains(alarmSound.alarmIdentifier(fromNotificationIdentifier: alert.id))
+            return alert.fireDate > now.addingTimeInterval(isScheduled ? 0 : Self.alarmLeadTime)
+        } : []
         guard usesAlarms || !alarmLedger.identifiers.isEmpty else { return alerts }
         let requests = alarmAlerts.map { $0.alarmRequest(formatter: formatter, sound: alarmSound) }
         let outcome = await AlarmSynchronizer(client: alarmClient, ledger: alarmLedger).synchronize(requests)

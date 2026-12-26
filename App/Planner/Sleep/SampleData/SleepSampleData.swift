@@ -1,6 +1,5 @@
 import Foundation
 
-/// A believable set of nights for testing and screenshots. Used by the Debug launch argument.
 public enum SleepSampleData {
     public static let launchArgument = "-FolioSeedSleepData"
 

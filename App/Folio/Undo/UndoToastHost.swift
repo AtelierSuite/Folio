@@ -2,7 +2,6 @@ import Planner
 import SwiftUI
 
 extension View {
-    /// Shows the undo toast over this view while it's the frontmost toast host.
     func undoToastHost() -> some View {
         modifier(UndoToastHost())
     }

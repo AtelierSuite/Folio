@@ -10,7 +10,7 @@ public struct MarkdownNoteFile: Sendable, Equatable {
     }
 
     public init(contents: String) {
-        let lines = contents.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        let lines = contents.components(separatedBy: "\n")
         guard lines.count > 1, lines[0].trimmingSuffix("\r") == Self.openingDelimiter,
               let closingIndex = lines.indices.dropFirst().first(where: {
                   Self.closingDelimiters.contains(lines[$0].trimmingSuffix("\r"))
@@ -29,7 +29,8 @@ public struct MarkdownNoteFile: Sendable, Equatable {
 
     public var contents: String {
         guard !frontMatter.isEmpty else { return body }
-        return ([Self.openingDelimiter] + frontMatter.lines + [frontMatter.closingDelimiter, body])
+        let openingDelimiter = Self.openingDelimiter + (frontMatter.closingDelimiter.hasSuffix("\r") ? "\r" : "")
+        return ([openingDelimiter] + frontMatter.lines + [frontMatter.closingDelimiter, body])
             .joined(separator: "\n")
     }
 

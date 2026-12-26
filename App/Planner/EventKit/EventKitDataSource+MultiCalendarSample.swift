@@ -11,26 +11,13 @@ extension EventKitDataSource {
         }
         let hourStart = calendar.dateInterval(of: .hour, for: .now)?.start ?? .now
         for sample in MultiCalendarSample.all {
-            guard let eventCalendar = try makeMultiCalendar(sample) else { continue }
+            guard let eventCalendar = try makeSampleCalendar(for: .event, titled: sample.title, color: sample.color)
+            else { continue }
             for event in sample.events {
                 try save(event, in: eventCalendar, from: hourStart, calendar: calendar)
             }
         }
         try eventStore.commit()
-    }
-
-    private func makeMultiCalendar(_ sample: MultiCalendarSample) throws -> EKCalendar? {
-        for existing in eventStore.calendars(for: .event) where existing.title == sample.title {
-            try eventStore.removeCalendar(existing, commit: false)
-        }
-        guard let source = eventStore.defaultCalendarForNewEvents?.source
-            ?? eventStore.sources.first(where: { $0.sourceType == .local }) else { return nil }
-        let eventCalendar = EKCalendar(for: .event, eventStore: eventStore)
-        eventCalendar.title = sample.title
-        eventCalendar.source = source
-        eventCalendar.cgColor = sample.color
-        try eventStore.saveCalendar(eventCalendar, commit: false)
-        return eventCalendar
     }
 
     private func save(

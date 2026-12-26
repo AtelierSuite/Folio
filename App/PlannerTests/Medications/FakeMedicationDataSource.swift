@@ -6,7 +6,6 @@ final class FakeMedicationDataSource: MedicationDataSource, @unchecked Sendable 
     private var storedMedications: [Medication]
     private var storedRecords: [MedicationDoseRecord]
     private var storedFailsReads = false
-    private var storedRequestCount = 0
     private var storedReadCount = 0
     private var storedOnChange: (@Sendable () async -> Void)?
 
@@ -30,13 +29,10 @@ final class FakeMedicationDataSource: MedicationDataSource, @unchecked Sendable 
         set { lock.withLock { storedRecords = newValue } }
     }
 
-    var requestCount: Int { lock.withLock { storedRequestCount } }
     var readCount: Int { lock.withLock { storedReadCount } }
     var isObserving: Bool { lock.withLock { storedOnChange != nil } }
 
-    func requestAuthorization() async throws {
-        lock.withLock { storedRequestCount += 1 }
-    }
+    func requestAuthorization() async throws {}
 
     func scheduledMedications() async throws -> [Medication] {
         try lock.withLock {

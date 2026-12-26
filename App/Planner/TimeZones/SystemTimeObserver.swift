@@ -45,12 +45,6 @@ public final class SystemTimeObserver {
         }
     }
 
-    public func stopObserving() {
-        observation?.cancel()
-        observation = nil
-        onChange = nil
-    }
-
     func systemTimeDidChange() async {
         calendar = currentCalendar()
         changeCount += 1

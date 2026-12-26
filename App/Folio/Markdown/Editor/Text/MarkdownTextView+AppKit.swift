@@ -27,6 +27,9 @@ extension MarkdownTextView: NSViewRepresentable {
         textView.onToggleTask = { [weak coordinator = context.coordinator] range in
             coordinator?.toggleTask(markerRange: range)
         }
+        textView.onPasteMarkdown = { [weak coordinator = context.coordinator] markdown in
+            coordinator?.pasteImages(inMarkdown: markdown) ?? false
+        }
         textView.onImageWidthChange = { [weak coordinator = context.coordinator] in
             coordinator?.loadImages()
         }
@@ -59,6 +62,7 @@ final class MarkdownNSTextView: NSTextView, MarkdownTextHost {
     var onFocusChange: ((Bool) -> Void)?
     var onToggleTask: ((NSRange) -> Void)?
     var onPasteImage: ((MarkdownPastedImage) -> Void)?
+    var onPasteMarkdown: ((String) -> Bool)?
     var onImageWidthChange: (() -> Void)?
     var listDecorations: [MarkdownListDecoration] = []
     var displayedDecorations: [MarkdownListDecoration] = []
@@ -155,9 +159,22 @@ final class MarkdownNSTextView: NSTextView, MarkdownTextHost {
     override func paste(_ sender: Any?) {
         if let onPasteImage, let image = MarkdownPastedImage.fromPasteboard() {
             onPasteImage(image)
+        } else if let markdown = NSPasteboard.general.string(forType: .string), onPasteMarkdown?(markdown) == true {
+            return
         } else {
             pasteAsPlainText(sender)
         }
+    }
+
+    override func writeSelection(to pasteboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool {
+        guard let markdown = MarkdownAttributedText.markdownWithImages(
+            from: markdownStorage,
+            selection: selectedRange()
+        ) else {
+            return super.writeSelection(to: pasteboard, types: types)
+        }
+        pasteboard.clearContents()
+        return pasteboard.setString(markdown, forType: .string)
     }
 
     var markdownStorage: NSTextStorage {

@@ -23,8 +23,6 @@ struct RecapDayIntent: AppIntent {
         Summary("Recap \(\.$day)", table: "AppIntents")
     }
 
-    init() {}
-
     @MainActor
     func perform() async throws -> some IntentResult {
         requests.open(.recap(IntentDay.date(from: day)))

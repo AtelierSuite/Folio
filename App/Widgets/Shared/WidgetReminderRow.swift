@@ -5,6 +5,7 @@ import WidgetKit
 
 struct WidgetReminderRow: View {
     let reminder: ReminderItem
+    let date: Date
 
     var body: some View {
         HStack(spacing: 6) {
@@ -21,19 +22,24 @@ struct WidgetReminderRow: View {
                 Text(reminder.title)
                     .font(.caption)
                     .lineLimit(1)
-                if let dueDate = reminder.dueDate, let dueText {
+                if let dueText {
                     Text(verbatim: dueText)
                         .font(.caption2)
-                        .foregroundStyle(dueDate < .now ? .red : .secondary)
+                        .foregroundStyle(isOverdue ? .red : .secondary)
                 }
             }
             Spacer(minLength: 0)
         }
     }
 
+    private var isOverdue: Bool {
+        guard let dueDate = reminder.dueDate else { return false }
+        return reminder.hasDueTime ? dueDate <= date : dueDate < Calendar.current.startOfDay(for: date)
+    }
+
     private var dueText: String? {
         guard let dueDate = reminder.dueDate else { return nil }
-        let isToday = Calendar.current.isDateInToday(dueDate)
+        let isToday = Calendar.current.isDate(dueDate, inSameDayAs: date)
         let day = isToday ? nil : dueDate.formatted(.dateTime.weekday(.abbreviated))
         let time = reminder.hasDueTime ? WidgetEventTimeText.time(dueDate) : nil
         let parts = [day, time].compactMap(\.self)

@@ -4,7 +4,7 @@ import SwiftUI
 
 enum MapSnapshotImage {
     static func make(
-        at coordinate: EventCoordinate,
+        at coordinate: PlannerCoordinate,
         size: CGSize,
         colorScheme: ColorScheme,
         spanMeters: CLLocationDistance = 500

@@ -17,7 +17,7 @@ struct TodayAgendaList: View {
             } else {
                 ViewThatFits(in: .vertical) {
                     ForEach((1...largestRowCount).reversed(), id: \.self) { rowCount in
-                        TodayAgendaRows(events: events, reminders: reminders, rowLimit: rowCount)
+                        TodayAgendaRows(events: events, reminders: reminders, rowLimit: rowCount, date: entry.date)
                     }
                 }
             }

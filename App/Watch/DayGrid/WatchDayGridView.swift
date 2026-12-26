@@ -31,7 +31,6 @@ struct WatchDayGridView: View {
         Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
-    /// An hour before now on today's page, otherwise the first event's hour, or the start of a working day.
     private var firstVisibleHour: Int {
         if let position = days.position(of: now) {
             return max(Int(position.hour) - 1, 0)

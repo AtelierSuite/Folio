@@ -14,7 +14,7 @@ public struct EnergyCurve: Sendable, Equatable {
     public let levels: [Double?]
     public let peakStrengths: [Double]
     public let lowStrengths: [Double]
-    public let markers: [EnergyMarker]
+    private let peakHours: [Double]
 
     public init(_ inputs: EnergyInputs) {
         let model = EnergyModel(inputs)
@@ -29,7 +29,7 @@ public struct EnergyCurve: Sendable, Equatable {
             guard levels[index] != nil else { return 0 }
             return max(model.dipStrength(at: hour), model.windDownStrength(at: hour))
         }
-        markers = model.markers(hours: hours, levels: levels)
+        peakHours = model.peakHours(hours: hours, levels: levels)
     }
 
     /// The filled segments of an energy gauge for the hour starting at `hour`, read at its middle,
@@ -44,7 +44,6 @@ public struct EnergyCurve: Sendable, Equatable {
         gaugeThresholds.filter { level >= $0 }.count
     }
 
-    /// The level at any moment of the day, or nil before waking.
     public func level(atHour hour: Double) -> Double? {
         let position = min(max(hour, 0), 24) / Self.sampleStep
         let lower = Int(position.rounded(.down))
@@ -62,7 +61,7 @@ public struct EnergyCurve: Sendable, Equatable {
     private static let gaugeThresholds = [0.5, 0.78, 0.88]
 
     public var peakGaugeHours: [Int] {
-        Array(Set(markers.filter { $0.kind == .peak }.map { Int($0.hour) })).sorted()
+        Array(Set(peakHours.map { Int($0) })).sorted()
     }
 
     /// The first hour after each peak where energy starts to dip.
@@ -85,7 +84,7 @@ public struct EnergyCurve: Sendable, Equatable {
         Self.interpolate(lowStrengths, atHour: hour)
     }
 
-    private static func interpolate(_ values: [Double], atHour hour: Double) -> Double {
+    public static func interpolate(_ values: [Double], atHour hour: Double) -> Double {
         let position = min(max(hour, 0), 24) / sampleStep
         let lower = Int(position.rounded(.down))
         let upper = min(lower + 1, values.count - 1)

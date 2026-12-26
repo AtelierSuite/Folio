@@ -37,18 +37,11 @@ public final class CoreLocationHomeMonitor: NSObject, RecapHomeMonitoring {
     }
 
     public var lastKnownCoordinate: PlannerCoordinate? {
-        manager.location.map {
-            PlannerCoordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)
-        }
+        manager.location.map(PlannerCoordinate.init)
     }
 
     public func requestAuthorization() {
-        switch manager.authorizationStatus {
-        case .notDetermined, .authorizedWhenInUse:
-            manager.requestAlwaysAuthorization()
-        default:
-            break
-        }
+        manager.requestAlwaysAuthorizationIfUndecided()
     }
 
     #if os(watchOS)

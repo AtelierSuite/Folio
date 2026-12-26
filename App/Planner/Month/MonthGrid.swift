@@ -14,8 +14,7 @@ public struct MonthGrid: Sendable, Equatable {
         self.month = month
         let firstWeekday = calendar.component(.weekday, from: month.start)
         let leadingDayCount = (firstWeekday - calendar.firstWeekday + Self.daysPerWeek) % Self.daysPerWeek
-        let monthDayCount = calendar.range(of: .day, in: .month, for: month.start)?.count ?? 0
-        let weekCount = (leadingDayCount + monthDayCount + Self.daysPerWeek - 1) / Self.daysPerWeek
+        let weekCount = Self.weekCount(containing: date, calendar: calendar)
         let monthNoon = Self.noon(of: month.start, calendar: calendar)
         let gridStart = calendar.date(byAdding: .day, value: -leadingDayCount, to: monthNoon)
         let timelineDays = TimelineDays(
@@ -56,16 +55,6 @@ public struct MonthGrid: Sendable, Equatable {
     public var span: DateInterval? {
         guard let first = weeks.first?.interval, let last = weeks.last?.interval else { return nil }
         return DateInterval(start: first.start, end: last.end)
-    }
-
-    public var orderedWeekdays: [Int] {
-        (0..<Self.daysPerWeek).map { offset in
-            (calendar.firstWeekday - 1 + offset) % Self.daysPerWeek + 1
-        }
-    }
-
-    public func day(containing date: Date) -> MonthDay? {
-        days.first { $0.interval.start <= date && date < $0.interval.end }
     }
 
     static func monthInterval(containing date: Date, calendar: Calendar) -> DateInterval {

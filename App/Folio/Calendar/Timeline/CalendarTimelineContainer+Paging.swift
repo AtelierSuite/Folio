@@ -1,13 +1,7 @@
 import Planner
 import SwiftUI
 
-/// Keeps the horizontal scroll position and `CalendarNavigation` in step: scrolling moves the
-/// selected date (and with it the title), and the toolbar, Today and edge paging scroll the pages.
 extension CalendarTimelineContainer {
-    var columnsOnScreen: Int {
-        requestedColumnsOnScreen ?? max(strip.daysPerPage, 1)
-    }
-
     var scrolledPage: Date? {
         position.viewID(type: Date.self)
     }
@@ -16,7 +10,7 @@ extension CalendarTimelineContainer {
         TimelineScrollSyncModifier(
             position: $position,
             unit: unit,
-            columnsOnScreen: requestedColumnsOnScreen,
+            columnsOnScreen: columnsOnScreen,
             onSelectedDateChange: scrollToSelectedDate,
             onScrolledPageChange: followScrollWhileScrolling,
             onStripKeyChange: rebuildStrip
@@ -24,9 +18,9 @@ extension CalendarTimelineContainer {
     }
 
     static func strip(
-        unit: TimelineStrip.Unit, columnsOnScreen: Int?, around date: Date, calendar: Calendar, isPinned: Bool
+        unit: TimelineStrip.Unit, columnsOnScreen: Int, around date: Date, calendar: Calendar
     ) -> TimelineStrip {
-        let radius = isPinned ? 0 : unit.pagesByDay ? 21 * max(columnsOnScreen ?? 1, 1) : 8
+        let radius = unit.pagesByDay ? 21 * max(columnsOnScreen, 1) : 8
         return TimelineStrip(unit: unit, around: date, window: SlidingPageWindow(radius: radius), calendar: calendar)
     }
 
@@ -81,8 +75,7 @@ extension CalendarTimelineContainer {
     private func rebuildStrip() {
         let date = navigation.selectedDate
         strip = Self.strip(
-            unit: unit, columnsOnScreen: requestedColumnsOnScreen, around: date, calendar: navigation.calendar,
-            isPinned: isPinned
+            unit: unit, columnsOnScreen: columnsOnScreen, around: date, calendar: navigation.calendar
         )
         relayout()
         let page = pageToShow(date)

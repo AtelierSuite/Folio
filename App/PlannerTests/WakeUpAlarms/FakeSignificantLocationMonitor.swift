@@ -1,5 +1,4 @@
 import Foundation
-import Synchronization
 @testable import Planner
 
 @MainActor
@@ -20,21 +19,5 @@ final class FakeSignificantLocationMonitor: SignificantLocationMonitoring {
 
     func setMonitoring(_ isMonitoring: Bool) {
         self.isMonitoring = isMonitoring
-    }
-}
-
-final class WakeUpTestClock: Sendable {
-    private let time: Mutex<Date>
-
-    init(_ date: Date) {
-        time = Mutex(date)
-    }
-
-    var now: Date {
-        time.withLock { $0 }
-    }
-
-    func advance(by interval: TimeInterval) {
-        time.withLock { $0 = $0.addingTimeInterval(interval) }
     }
 }

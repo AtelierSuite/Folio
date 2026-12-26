@@ -4,7 +4,6 @@ extension FocusedValues {
     @Entry var timelineZoom: TimelineZoomController?
 }
 
-/// View menu items with ⌘+, ⌘− and ⌘0 for the timeline that's on screen.
 struct TimelineZoomCommands: Commands {
     @FocusedValue(\.timelineZoom) private var zoom
 

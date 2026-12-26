@@ -2,8 +2,6 @@ import Planner
 import SwiftUI
 
 extension View {
-    /// Gives the cards inside quick actions for `events`, and presents what they open:
-    /// details, the editor, span and error dialogs and the menu a tap opens.
     func eventActionsHost(
         events: [CalendarEvent],
         controller: EventActionsController? = nil,
@@ -119,9 +117,5 @@ private struct EventActionsHostModifier: ViewModifier {
 
     private func spanDialogAnchor(_ actions: EventActions) -> CGRect? {
         (controller.pendingDelete ?? controller.pendingMove?.event).flatMap(actions.dialogAnchor(for:))
-    }
-
-    private func isPresented<Value>(_ value: Binding<Value?>) -> Binding<Bool> {
-        Binding(get: { value.wrappedValue != nil }, set: { if !$0 { value.wrappedValue = nil } })
     }
 }

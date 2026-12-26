@@ -18,7 +18,7 @@ struct UpNextWidgetView: View {
     @ViewBuilder
     private var content: some View {
         if !entry.snapshot.canReadEvents {
-            UpNextAccessRequiredView(family: family)
+            WidgetAccessRequiredView(kind: .event)
         } else {
             switch family {
             #if os(iOS)
@@ -30,9 +30,9 @@ struct UpNextWidgetView: View {
                 UpNextRectangularView(upNext: upNext, date: entry.date, showsDetails: entry.showsDetails)
             #endif
             case .systemMedium:
-                UpNextMediumView(upNext: upNext)
+                UpNextMediumView(upNext: upNext, date: entry.date)
             default:
-                UpNextSmallView(upNext: upNext)
+                UpNextSmallView(upNext: upNext, date: entry.date)
             }
         }
     }

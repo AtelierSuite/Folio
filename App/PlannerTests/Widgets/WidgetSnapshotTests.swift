@@ -114,7 +114,6 @@ struct WidgetSnapshotTests {
             completed
         ])
         #expect(snapshot.todayReminders(at: now, calendar: Fixtures.calendar).map(\.title) == ["overdue", "today"])
-        #expect(snapshot.remainingReminderCount(at: now, calendar: Fixtures.calendar) == 2)
     }
 
     @Test func checklistListsDatedRemindersFirstThenByPriority() {

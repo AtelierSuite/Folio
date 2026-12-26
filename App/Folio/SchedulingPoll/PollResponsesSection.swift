@@ -279,7 +279,6 @@ struct AddPollResponseSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .confirm) {
                         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                        guard !trimmed.isEmpty else { return }
                         var resolved = answers
                         for hold in holds where resolved[hold.id] == nil {
                             resolved[hold.id] = .available

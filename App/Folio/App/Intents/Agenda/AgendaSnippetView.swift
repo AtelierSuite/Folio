@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The list Siri and Shortcuts show under "What's next?" and "What's on my calendar today?".
 struct AgendaSnippetView: View {
     let briefing: AgendaBriefing
 

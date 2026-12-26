@@ -37,7 +37,6 @@ final class AppStoreScreenshots: XCTestCase {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
-    /// Seeds the samples, then captures every shot but the countdown.
     @MainActor
     func testScreens() throws {
         seed()

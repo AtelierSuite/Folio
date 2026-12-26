@@ -23,8 +23,7 @@ final class OpenNoteSessions {
 
     func flushBeforeSuspension() {
         #if os(iOS)
-        let backgroundTask = UndoBackgroundTask()
-        backgroundTask.begin()
+        let backgroundTask = BackgroundTask(name: "Save Notes")
         Task {
             await flushAll()
             backgroundTask.end()

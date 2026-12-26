@@ -36,7 +36,6 @@ private struct RecapDueTracking: ViewModifier {
 }
 
 extension View {
-    /// Sets `isDue` while today's recap is due and not yet reviewed.
     func tracksRecapDue(into isDue: Binding<Bool>) -> some View {
         modifier(RecapDueTracking(isDue: isDue))
     }

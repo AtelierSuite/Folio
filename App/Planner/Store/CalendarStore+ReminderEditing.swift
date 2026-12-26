@@ -19,10 +19,6 @@ extension CalendarStore {
         return writableIdentifiers.first
     }
 
-    public func newReminderDraft(dueOn date: Date?) -> ReminderDraft {
-        ReminderDraft(listIdentifier: defaultReminderListIdentifier ?? "", dueDate: date)
-    }
-
     @discardableResult
     public func createReminder(_ draft: ReminderDraft) async throws -> String {
         try validate(draft)

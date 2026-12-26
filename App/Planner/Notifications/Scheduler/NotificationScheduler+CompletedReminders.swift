@@ -4,9 +4,14 @@ extension NotificationScheduler {
     func dismissCompletedReminderNotifications() async {
         guard source.authorizationStatus(for: .reminder).allowsReading else { return }
         let delivered = await center.deliveredReminderReferences()
-        guard !delivered.isEmpty else { return }
+        let snoozed = await center.snoozedReminderReferences()
+        guard !delivered.isEmpty || !snoozed.isEmpty else { return }
         let incomplete = await source.incompleteReminders()
-        let stale = StaleReminderAlerts.identifiers(delivered: delivered, incomplete: incomplete)
-        await center.removeDelivered(withIdentifiers: stale)
+        await center.removeDelivered(
+            withIdentifiers: StaleReminderAlerts.identifiers(among: delivered, incomplete: incomplete)
+        )
+        await center.removePending(
+            withIdentifiers: StaleReminderAlerts.identifiers(among: snoozed, incomplete: incomplete)
+        )
     }
 }

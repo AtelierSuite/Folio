@@ -27,10 +27,7 @@ public struct SystemContactBadgeReader: ContactBadgeReading {
     }
 
     private static var canReadContacts: Bool {
-        switch CNContactStore.authorizationStatus(for: .contacts) {
-        case .notDetermined, .restricted, .denied: false
-        default: true
-        }
+        PermissionStatus(CNContactStore.authorizationStatus(for: .contacts)).allowsAccess
     }
 
     private func contact(matching email: String) -> CNContact? {

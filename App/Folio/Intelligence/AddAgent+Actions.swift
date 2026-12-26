@@ -29,23 +29,29 @@ extension AddAgent {
         var lines: [String] = []
         await store.loadCalendarsIfNeeded()
         if store.eventAuthorization.allowsReading {
-            for event in await store.backgroundEvents(in: interval)
-            where query.isEmpty || event.title.localizedStandardContains(query) {
+            let matches = await store.backgroundEvents(in: interval)
+                .filter { query.isEmpty || $0.title.localizedStandardContains(query) }
+            for event in matches.prefix(8) {
                 let number = events.count + 1
                 events[number] = event
                 lines.append("\(event.title.prefix(60)) | \(span(of: event)) | eventNumber=\(number)")
-                if lines.count == 8 { break }
             }
+            if matches.count > 8 { lines.append(Self.omissionNote(matches.count - 8, "events")) }
         } else { lines.append("Calendar access unavailable") }
         if store.reminderAuthorization.allowsReading {
-            for reminder in await store.backgroundReminders(in: interval)
-            where query.isEmpty || reminder.title.localizedStandardContains(query) {
+            let matches = await store.backgroundReminders(in: interval)
+                .filter { query.isEmpty || $0.title.localizedStandardContains(query) }
+            for reminder in matches.prefix(4) {
                 let date = reminder.dueDate.map(clock.string(from:)) ?? ""
                 lines.append("Reminder \(date) \(reminder.title.prefix(60))")
-                if lines.count >= 12 { break }
             }
+            if matches.count > 4 { lines.append(Self.omissionNote(matches.count - 4, "reminders")) }
         } else { lines.append("Reminders access unavailable") }
         return lines.isEmpty ? "No matches" : lines.joined(separator: "\n")
+    }
+
+    private static func omissionNote(_ count: Int, _ kind: String) -> String {
+        "\(count) more \(kind) not listed. Tell the user the list is incomplete, or search fewer days."
     }
 
     private func span(of event: CalendarEvent) -> String {
@@ -80,6 +86,7 @@ extension AddAgent {
             return
         }
         #endif
+        guard alarms.isSupported else { return showFailure(LookupError.finished) }
         let known = Set(alarms.alarms.map(\.id))
         switch await alarms.add(at: date, label: label) {
         case .scheduled:

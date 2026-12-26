@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The part of the glow behind the hour labels. It shows today, and fades as today scrolls away.
 struct EnergyHourLabelGlowView: View {
     let context: TimelineLayerContext
 

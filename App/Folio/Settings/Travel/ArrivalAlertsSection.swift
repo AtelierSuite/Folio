@@ -24,7 +24,7 @@ struct ArrivalAlertsSection: View {
                     }
                 }
             ))
-            .disabled(!arrivalAlerts.isSupported || !scheduler.isEnabled || isMissingLocationAccess)
+            .disabled(!arrivalAlerts.isSupported || !scheduler.isEnabled || permissionCenter.isBlocked(.location))
             .accessibilityIdentifier("ArrivalAlertsToggle")
         } header: {
             Text(String(localized: "Settings.Section", table: "ArrivalAlerts"))
@@ -36,9 +36,5 @@ struct ArrivalAlertsSection: View {
         .onChange(of: permissionCenter.status(of: .location), initial: true) {
             arrivalAlerts.refreshAuthorization()
         }
-    }
-
-    private var isMissingLocationAccess: Bool {
-        permissionCenter.isBlocked(.location)
     }
 }

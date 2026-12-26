@@ -32,10 +32,6 @@ public struct DirectionsSettings: @unchecked Sendable {
         DirectionsApp.app(id: defaults.string(forKey: Self.appKey(for: role)), for: role)
     }
 
-    public func setApp(_ app: DirectionsApp, for role: DirectionsAppRole) {
-        defaults.set(app.id, forKey: Self.appKey(for: role))
-    }
-
     public func appIsInstalled(for role: DirectionsAppRole) -> Bool {
         defaults.bool(forKey: Self.isInstalledKey(for: role))
     }
@@ -47,14 +43,12 @@ public struct DirectionsSettings: @unchecked Sendable {
     public var mapsApp: DirectionsApp { app(for: .maps) }
     public var navigationApp: DirectionsApp { app(for: .navigation) }
 
-    /// Directions in the navigation app, then the maps app, then Apple Maps.
     public func url(for request: DirectionsRequest) -> URL? {
         navigationApp.url(for: request, isInstalled: appIsInstalled(for: .navigation))
             ?? mapsApp.url(for: request, isInstalled: appIsInstalled(for: .maps))
             ?? DirectionsApp.appleMaps.url(for: request, isInstalled: true)
     }
 
-    /// The place in the maps app, or in Apple Maps when it can't show it.
     public func placeURL(for destination: DirectionsDestination) -> URL? {
         DirectionsApp.placeURL(for: destination, preferring: mapsApp, isInstalled: appIsInstalled(for: .maps))
     }

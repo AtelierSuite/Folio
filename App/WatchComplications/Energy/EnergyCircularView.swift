@@ -2,8 +2,6 @@ import Planner
 import SwiftUI
 import WidgetKit
 
-/// Today from waking to midnight as a ring in the app's glow colors, open at the top, with a dot at now
-/// and the bolt filled to the current level in the middle.
 struct EnergyCircularView: View {
     private static let ringWidth: CGFloat = 5
     private static let dotSize: CGFloat = 7
@@ -38,7 +36,6 @@ struct EnergyCircularView: View {
         (360 - gapDegrees) / 360
     }
 
-    /// The angle from the top for a fraction of the waking day along the arc.
     private static func angle(atFraction fraction: Double) -> Angle {
         .degrees(-90 + gapDegrees / 2 + fraction * (360 - gapDegrees))
     }

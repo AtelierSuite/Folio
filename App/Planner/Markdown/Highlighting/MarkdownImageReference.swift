@@ -6,7 +6,9 @@ public struct MarkdownImageReference: Hashable, Sendable {
     public let altText: String
     public let source: String
 
-    private static let pattern = MarkdownHighlighter.expression(#"!\[([^\]\n]*)\]\(([^)\s]+)(?:[ \t]+"[^"\n]*")?\)"#)
+    private static let pattern = MarkdownHighlighter.expression(
+        #"!\[((?:\[[^\[\]\n]*\]|(?!!\[)[^\]\n])*)\]\(((?:\([^()\s]*\)|[^)\s])+)(?:[ \t]+"[^"\n]*")?\)"#
+    )
 
     public static func references(in text: String) -> [MarkdownImageReference] {
         let nsText = text as NSString
@@ -23,6 +25,15 @@ public struct MarkdownImageReference: Hashable, Sendable {
                 source: nsText.substring(with: match.range(at: 2))
             )
         }
+    }
+
+    public static func encodedPath(_ path: String) -> String {
+        let allowed = CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "()"))
+        return path.addingPercentEncoding(withAllowedCharacters: allowed) ?? path
+    }
+
+    public static func label(_ text: String) -> String {
+        text.replacing("[", with: "(").replacing("]", with: ")")
     }
 
     public var markdown: String {

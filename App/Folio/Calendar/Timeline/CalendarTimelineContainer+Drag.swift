@@ -59,7 +59,6 @@ extension CalendarTimelineContainer {
     }
 }
 
-/// Haptics, edge paging and the drop for a timeline drag.
 struct TimelineDropHandlingModifier: ViewModifier {
     let drag: TimelineDragController
     let dropHandler: CalendarDropHandler

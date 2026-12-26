@@ -1,6 +1,5 @@
 import Foundation
 
-/// Finds the reminders App Intents refer to among the open ones and those completed in the last month.
 public struct ReminderLookup: Sendable {
     static let completedLookback: TimeInterval = 30 * 86_400
     static let suggestedLimit = 20

@@ -22,14 +22,6 @@ public enum PollAnswer: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    public var symbol: String {
-        switch self {
-        case .available: "◯"
-        case .maybe: "△"
-        case .unavailable: "×"
-        }
-    }
-
     public var next: PollAnswer? {
         switch self {
         case .available: .maybe

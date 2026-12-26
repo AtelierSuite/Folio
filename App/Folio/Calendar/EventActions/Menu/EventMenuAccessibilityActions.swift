@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The quick actions as a flat list, for VoiceOver's actions rotor.
 struct EventMenuAccessibilityActions: View {
     let event: CalendarEvent
     let actions: EventActions

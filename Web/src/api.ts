@@ -1,7 +1,6 @@
 import { LIMITS, type Env } from "./env.ts";
 
 const BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-const POLL_ID_PATTERN = /^[0-9A-Za-z]{8,32}$/;
 
 interface PollRow {
   id: string;
@@ -17,13 +16,12 @@ interface ResponseRow {
   updated_at: number;
 }
 
-export function jsonResponse(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
+export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
-      ...extraHeaders,
     },
   });
 }
@@ -106,14 +104,9 @@ export async function handleCreatePoll(request: Request, env: Env, nowSeconds = 
 
 export async function handleGetPoll(
   pollId: string,
-  request: Request,
   env: Env,
   nowSeconds = Math.floor(Date.now() / 1000)
 ): Promise<Response> {
-  if (!POLL_ID_PATTERN.test(pollId)) {
-    return jsonResponse({ e: "not_found" }, 404);
-  }
-
   const poll = await env.DB.prepare(
     "SELECT id, host_token_hash, ciphertext, expires_at, updated_at FROM polls WHERE id = ?"
   )
@@ -134,12 +127,6 @@ export async function handleGetPoll(
     .all<ResponseRow>();
 
   const responses = responsesResult.results ?? [];
-  const latestResponseUpdate = responses.reduce((max, row) => Math.max(max, row.updated_at), 0);
-  const etag = `W/"${poll.updated_at}-${responses.length}-${latestResponseUpdate}"`;
-
-  if (request.headers.get("if-none-match") === etag) {
-    return new Response(null, { status: 304, headers: { etag, "cache-control": "no-cache" } });
-  }
 
   return jsonResponse(
     {
@@ -153,8 +140,6 @@ export async function handleGetPoll(
         up: row.updated_at,
       })),
     },
-    200,
-    { etag, "cache-control": "no-cache" }
   );
 }
 
@@ -164,10 +149,6 @@ export async function handleSubmitResponse(
   env: Env,
   nowSeconds = Math.floor(Date.now() / 1000)
 ): Promise<Response> {
-  if (!POLL_ID_PATTERN.test(pollId)) {
-    return jsonResponse({ e: "not_found" }, 404);
-  }
-
   let payload: Record<string, unknown>;
   try {
     payload = (await request.json()) as Record<string, unknown>;
@@ -232,16 +213,7 @@ export async function handleSubmitResponse(
   return jsonResponse({ id: responseId, up: nowSeconds }, 201);
 }
 
-export async function handleUpdatePoll(
-  pollId: string,
-  request: Request,
-  env: Env,
-  nowSeconds = Math.floor(Date.now() / 1000)
-): Promise<Response> {
-  if (!POLL_ID_PATTERN.test(pollId)) {
-    return jsonResponse({ e: "not_found" }, 404);
-  }
-
+async function authorizeHost(pollId: string, request: Request, env: Env): Promise<PollRow | Response> {
   const token = bearerToken(request);
   if (!token) {
     return jsonResponse({ e: "unauthorized" }, 401);
@@ -260,6 +232,20 @@ export async function handleUpdatePoll(
   const tokenHash = await sha256Hex(token);
   if (!timingSafeEqual(tokenHash, poll.host_token_hash)) {
     return jsonResponse({ e: "forbidden" }, 403);
+  }
+
+  return poll;
+}
+
+export async function handleUpdatePoll(
+  pollId: string,
+  request: Request,
+  env: Env,
+  nowSeconds = Math.floor(Date.now() / 1000)
+): Promise<Response> {
+  const poll = await authorizeHost(pollId, request, env);
+  if (poll instanceof Response) {
+    return poll;
   }
 
   let payload: Record<string, unknown>;
@@ -292,26 +278,9 @@ export async function handleUpdatePoll(
 }
 
 export async function handleDeletePoll(pollId: string, request: Request, env: Env): Promise<Response> {
-  if (!POLL_ID_PATTERN.test(pollId)) {
-    return jsonResponse({ e: "not_found" }, 404);
-  }
-
-  const token = bearerToken(request);
-  if (!token) {
-    return jsonResponse({ e: "unauthorized" }, 401);
-  }
-
-  const poll = await env.DB.prepare("SELECT id, host_token_hash FROM polls WHERE id = ?")
-    .bind(pollId)
-    .first<{ id: string; host_token_hash: string }>();
-
-  if (!poll) {
-    return jsonResponse({ e: "not_found" }, 404);
-  }
-
-  const tokenHash = await sha256Hex(token);
-  if (!timingSafeEqual(tokenHash, poll.host_token_hash)) {
-    return jsonResponse({ e: "forbidden" }, 403);
+  const poll = await authorizeHost(pollId, request, env);
+  if (poll instanceof Response) {
+    return poll;
   }
 
   await env.DB.prepare("DELETE FROM polls WHERE id = ?").bind(pollId).run();

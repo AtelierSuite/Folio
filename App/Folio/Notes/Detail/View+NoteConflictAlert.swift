@@ -3,16 +3,10 @@ import SwiftUI
 
 extension View {
     func noteConflictAlert(for session: NoteEditingSession) -> some View {
-        alert(
+        @Bindable var session = session
+        return alert(
             String(localized: "Conflict.Title", table: "Notes"),
-            isPresented: Binding(
-                get: { session.conflictedCopyURL != nil },
-                set: { isPresented in
-                    if !isPresented {
-                        session.conflictedCopyURL = nil
-                    }
-                }
-            )
+            isPresented: isPresented($session.conflictedCopyURL)
         ) {
             Button(String(localized: "Action.OK", table: "Notes")) {}
         } message: {

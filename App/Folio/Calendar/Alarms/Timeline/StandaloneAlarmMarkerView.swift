@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// A line across the day at the alarm's time, with a badge that opens the alarm to edit or delete it.
 struct StandaloneAlarmMarkerView: View {
     static let height: CGFloat = 20
 

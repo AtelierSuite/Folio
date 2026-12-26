@@ -13,11 +13,6 @@ extension ArrivalAlertCenter {
         }
     }
 
-    public func stop() {
-        arrivalObservation?.cancel()
-        arrivalObservation = nil
-    }
-
     func handle(_ arrival: RegionArrival) async {
         arrivalLog.info("Arrived in \(arrival.identifier)")
         let isKnownRegion = monitoredRegions.contains { $0.id == arrival.identifier }

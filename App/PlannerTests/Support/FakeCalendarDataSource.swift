@@ -8,14 +8,12 @@ final class FakeCalendarDataSource: CalendarDataSource {
         var reminders: [ReminderItem] = []
         var calendars: [PlannerCalendar] = []
         var eventFetchIntervals: [DateInterval] = []
-        var reminderFetchCount = 0
         var incompleteReminderFetchCount = 0
         var completedReminderFetchIntervals: [DateInterval] = []
         var fetchDelay: Duration?
         var completedReminderIdentifiers: [String: Bool] = [:]
         var changeContinuation: AsyncStream<Void>.Continuation?
         var authorization: [CalendarItemKind: CalendarAuthorizationStatus] = [:]
-        var requestedKinds: [CalendarItemKind] = []
         var eventWriting = FakeEventWriting()
     }
 
@@ -37,14 +35,6 @@ final class FakeCalendarDataSource: CalendarDataSource {
         state.withLock { $0.completedReminderIdentifiers }
     }
 
-    var reminderFetchCount: Int {
-        state.withLock { $0.reminderFetchCount }
-    }
-
-    var requestedKinds: [CalendarItemKind] {
-        state.withLock { $0.requestedKinds }
-    }
-
     func authorizationStatus(for kind: CalendarItemKind) -> CalendarAuthorizationStatus {
         state.withLock { $0.authorization[kind] ?? .fullAccess }
     }
@@ -55,7 +45,6 @@ final class FakeCalendarDataSource: CalendarDataSource {
 
     func requestFullAccess(to kind: CalendarItemKind) async throws -> Bool {
         state.withLock {
-            $0.requestedKinds.append(kind)
             $0.authorization[kind] = .fullAccess
         }
         return true
@@ -74,10 +63,7 @@ final class FakeCalendarDataSource: CalendarDataSource {
     }
 
     @concurrent func reminders(completedIn interval: DateInterval) async -> [ReminderItem] {
-        state.withLock { state in
-            state.reminderFetchCount += 1
-            return state.reminders
-        }
+        state.withLock { $0.reminders }
     }
 
     @concurrent func setCompleted(_ isCompleted: Bool, reminderIdentifier: String) async throws {
@@ -101,11 +87,5 @@ final class FakeCalendarDataSource: CalendarDataSource {
 
     func postChange() {
         _ = state.withLock { $0.changeContinuation?.yield() }
-    }
-}
-
-extension FakeCalendarDataSource {
-    func replaceReminders(_ reminders: [ReminderItem]) {
-        state.withLock { $0.reminders = reminders }
     }
 }

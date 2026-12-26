@@ -28,10 +28,7 @@ struct WorkoutStoreTests {
     ) -> WorkoutStore {
         let preferences = WorkoutPreferences(suiteName: "WorkoutStoreTests.\(UUID().uuidString)")
         preferences.showsOnTimeline = isShown
-        let now = reference
-        return WorkoutStore(
-            source: source, capabilities: capabilities ?? iPhone, preferences: preferences, now: { now }
-        )
+        return WorkoutStore(source: source, capabilities: capabilities ?? iPhone, preferences: preferences)
     }
 
     @Test func hiddenByDefault() {
@@ -68,12 +65,6 @@ struct WorkoutStoreTests {
         #expect(await store.workouts(in: day) == [morningRun])
         #expect(await store.workouts(in: day) == [morningRun])
         #expect(source.fetchCount == 1)
-    }
-
-    @Test func recentWorkoutsEndAtNow() async {
-        let source = FakeWorkoutDataSource(workouts: [morningRun])
-        let store = makeStore(source: source)
-        #expect(await store.recentWorkouts() == [morningRun])
     }
 
     @Test func requestsAccessOnlyOnce() async {

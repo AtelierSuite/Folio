@@ -5,6 +5,7 @@ struct TodayAgendaRows: View {
     let events: [CalendarEvent]
     let reminders: [ReminderItem]
     let rowLimit: Int
+    let date: Date
 
     var body: some View {
         let shownEvents = Array(events.prefix(rowLimit))
@@ -13,10 +14,10 @@ struct TodayAgendaRows: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(shownEvents) { event in
-                    WidgetEventRow(event: event)
+                    WidgetEventRow(event: event, date: date)
                 }
                 ForEach(shownReminders) { reminder in
-                    WidgetReminderRow(reminder: reminder)
+                    WidgetReminderRow(reminder: reminder, date: date)
                 }
             }
             if hiddenCount > 0 {

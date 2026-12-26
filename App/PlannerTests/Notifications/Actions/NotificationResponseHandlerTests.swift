@@ -22,7 +22,7 @@ struct NotificationResponseHandlerTests {
 
     private func reminderContent() throws -> (PlannedNotification, UNNotificationContent) {
         let notification = try #require(NotificationActionFixtures.plannedReminder())
-        return (notification, NotificationActionFixtures.content(notification))
+        return (notification, UNNotificationContent.make(notification))
     }
 
     @Test func markDoneCompletesTheReminderAndReplans() async throws {
@@ -48,7 +48,7 @@ struct NotificationResponseHandlerTests {
         let handler = makeHandler()
         for index in 0..<6 {
             let event = NotificationActionFixtures.event("event-\(index)")
-            let content = NotificationActionFixtures.content(try #require(NotificationActionFixtures.planned(event)))
+            let content = UNNotificationContent.make(try #require(NotificationActionFixtures.planned(event)))
             await handler.handle(actionIdentifier: NotificationAction.snoozeShort.identifier, content: content)
         }
         #expect(snoozes.snoozes.count == NotificationPlanner.defaultReservedSlots)

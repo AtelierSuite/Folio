@@ -3,27 +3,14 @@ import Synchronization
 @testable import Planner
 
 final class FakeGeocoder: LocationGeocoding {
-    struct Failure: Error {}
-
     private let results: Mutex<[String: PlannerCoordinate]>
-    private let failing: Bool
-    private let queries = Mutex<[String]>([])
 
-    init(results: [String: PlannerCoordinate] = [:], failing: Bool = false) {
+    init(results: [String: PlannerCoordinate] = [:]) {
         self.results = Mutex(results)
-        self.failing = failing
-    }
-
-    var requestedQueries: [String] {
-        queries.withLock { $0 }
     }
 
     func coordinate(for address: String) async throws -> PlannerCoordinate? {
-        queries.withLock { $0.append(address) }
-        if failing {
-            throw Failure()
-        }
-        return results.withLock { $0[address] }
+        results.withLock { $0[address] }
     }
 }
 

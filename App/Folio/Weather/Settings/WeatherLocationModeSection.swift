@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The current location and the last chosen place, shown above the search in the weather location picker.
 struct WeatherLocationModeSection: View {
     @Environment(WeatherStore.self) private var weather
     @Environment(PermissionCenter.self) private var permissions

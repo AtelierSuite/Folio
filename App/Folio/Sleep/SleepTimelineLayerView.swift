@@ -33,12 +33,9 @@ struct SleepTimelineLayerView: View {
 
     private var blocks: [SleepBlock] {
         sessions.flatMap { session in
-            let daySegments = session.stretches.flatMap { stretch in
+            session.stretches.flatMap { stretch in
                 context.days.segments(from: stretch.interval.start, to: stretch.interval.end)
-                    .map { (isAsleep: stretch.isAsleep, daySegment: $0) }
-            }
-            return daySegments.map { item in
-                SleepBlock(isAsleep: item.isAsleep, segment: item.daySegment)
+                    .map { SleepBlock(isAsleep: stretch.isAsleep, segment: $0) }
             }
         }
     }

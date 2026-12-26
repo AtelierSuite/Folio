@@ -32,7 +32,6 @@ public enum BirthdayContactLookup: Sendable, Hashable {
     case noAccess
 }
 
-/// Finds the person a Birthdays calendar event was made for. Needs Contacts access.
 public struct BirthdayContactReader: Sendable {
     private let canReadContacts: @Sendable () -> Bool
     private let fetch: @Sendable (String) -> CNContact?
@@ -40,10 +39,7 @@ public struct BirthdayContactReader: Sendable {
     public init() {
         self.init(
             canReadContacts: {
-                switch CNContactStore.authorizationStatus(for: .contacts) {
-                case .notDetermined, .restricted, .denied: false
-                default: true
-                }
+                PermissionStatus(CNContactStore.authorizationStatus(for: .contacts)).allowsAccess
             },
             fetch: { identifier in
                 let keys = [

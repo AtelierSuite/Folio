@@ -6,7 +6,6 @@ extension CalendarStore {
         await delayedEvents(in: interval).filter(isShown)
     }
 
-    /// Finds the event a deep link or intent refers to among the events on the day it starts.
     public func event(
         matching reference: CalendarItemReference,
         on date: Date,

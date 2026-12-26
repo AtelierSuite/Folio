@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The app's segmented bolt filled to the current level, or a moon before waking.
 struct EnergyLevelIcon: View {
     let filledSegments: Int?
     let size: CGFloat

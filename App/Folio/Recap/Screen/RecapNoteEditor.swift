@@ -29,34 +29,10 @@ struct RecapNoteEditor: View {
     @ViewBuilder
     private var content: some View {
         if let session {
-            RecapNoteSessionContent(session: session)
+            NoteSessionContent(session: session, focusesOnAppear: false)
                 .noteConflictAlert(for: session)
         } else {
             ProgressView()
-        }
-    }
-}
-
-private struct RecapNoteSessionContent: View {
-    @Bindable var session: NoteEditingSession
-
-    var body: some View {
-        switch session.state {
-        case .loading:
-            ProgressView()
-        case .ready:
-            NoteEditorView(session: session, focusesOnAppear: false)
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    if let message = session.saveFailureMessage {
-                        NoteSaveFailedBanner(message: message, onRetry: session.retrySave)
-                    }
-                }
-        case .failed(let message):
-            ContentUnavailableView(
-                String(localized: "Detail.LoadFailed.Title", table: "Notes"),
-                systemImage: "exclamationmark.triangle",
-                description: Text(message)
-            )
         }
     }
 }

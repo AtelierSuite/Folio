@@ -51,10 +51,6 @@ function createFakeD1(): { db: D1Database; polls: Map<string, StoredPoll>; respo
       const poll = polls.get(params[0] as string);
       return { rows: poll ? [{ id: poll.id, expires_at: poll.expires_at }] : [] };
     }
-    if (sql.startsWith("SELECT id, host_token_hash FROM polls WHERE id = ?")) {
-      const poll = polls.get(params[0] as string);
-      return { rows: poll ? [{ id: poll.id, host_token_hash: poll.host_token_hash }] : [] };
-    }
     if (sql.startsWith("SELECT id, ciphertext, updated_at FROM responses WHERE poll_id = ?")) {
       const pollId = params[0] as string;
       const matched = Array.from(responses.values())
@@ -111,9 +107,6 @@ function createFakeD1(): { db: D1Database; polls: Map<string, StoredPoll>; respo
     if (sql.startsWith("DELETE FROM polls WHERE id = ?")) {
       const id = params[0] as string;
       polls.delete(id);
-      for (const [respId, resp] of responses) {
-        if (resp.poll_id === id) responses.delete(respId);
-      }
       return { rows: [] };
     }
     if (sql.startsWith("DELETE FROM polls WHERE expires_at <= ?")) {
@@ -121,9 +114,6 @@ function createFakeD1(): { db: D1Database; polls: Map<string, StoredPoll>; respo
       for (const [id, poll] of polls) {
         if (poll.expires_at <= cutoff) {
           polls.delete(id);
-          for (const [respId, resp] of responses) {
-            if (resp.poll_id === id) responses.delete(respId);
-          }
         }
       }
       return { rows: [] };
@@ -148,8 +138,6 @@ function createFakeD1(): { db: D1Database; polls: Map<string, StoredPoll>; respo
         execute(sql, bound);
         return { success: true, meta: {}, results: [] };
       },
-      _sql: sql,
-      _bound: bound,
     };
     return stmt as unknown as D1PreparedStatement;
   }
@@ -170,7 +158,7 @@ function createFakeD1(): { db: D1Database; polls: Map<string, StoredPoll>; respo
   return { db, polls, responses };
 }
 
-test("poll lifecycle: create, get with ETag, vote upsert, confirm, expiry, purge", async () => {
+test("poll lifecycle: create, get, vote upsert, confirm, expiry, purge", async () => {
   const { db, polls, responses } = createFakeD1();
   const env: Env = { DB: db };
   const now = 1_800_000_000;
@@ -195,21 +183,11 @@ test("poll lifecycle: create, get with ETag, vote upsert, confirm, expiry, purge
   assert.equal(created.ex, now + 7200);
   assert.equal(polls.size, 1);
 
-  const getRes = await handleGetPoll(created.id, new Request(`https://poll.example/api/polls/${created.id}`), env, now);
+  const getRes = await handleGetPoll(created.id, env, now);
   assert.equal(getRes.status, 200);
-  const etag = getRes.headers.get("etag");
-  assert.ok(etag);
   const body = (await getRes.json()) as { ct: string; rs: unknown[] };
   assert.equal(body.ct, "v1.encrypted-poll-payload");
   assert.equal(body.rs.length, 0);
-
-  const notModified = await handleGetPoll(
-    created.id,
-    new Request(`https://poll.example/api/polls/${created.id}`, { headers: { "if-none-match": etag } }),
-    env,
-    now
-  );
-  assert.equal(notModified.status, 304);
 
   const vote1 = await handleSubmitResponse(
     created.id,
@@ -263,7 +241,6 @@ test("poll lifecycle: create, get with ETag, vote upsert, confirm, expiry, purge
 
   const expiredGet = await handleGetPoll(
     created.id,
-    new Request(`https://poll.example/api/polls/${created.id}`),
     env,
     now + 4000
   );
@@ -271,10 +248,9 @@ test("poll lifecycle: create, get with ETag, vote upsert, confirm, expiry, purge
 
   await purgeExpiredPolls(db, now + 4000);
   assert.equal(polls.size, 0);
-  assert.equal(responses.size, 0);
 });
 
-test("delete requires valid host token and cascades", async () => {
+test("delete requires valid host token", async () => {
   const { db, polls } = createFakeD1();
   const env: Env = { DB: db };
   const now = 1_800_000_000;
@@ -326,4 +302,20 @@ test("worker serves Atelier Folio favicon and create/poll HTML pages", async () 
   const pollHtml = await pollPage.text();
   assert.ok(pollHtml.includes('data-mode="poll"'));
   assert.ok(pollHtml.includes('data-poll-id="AbCd1234EfGh"'));
+});
+
+test("polls for dates months away keep the requested expiry", async () => {
+  const { db } = createFakeD1();
+  const now = 1_800_000_000;
+  const expiresAt = now + 130 * 24 * 60 * 60;
+  const created = await handleCreatePoll(
+    new Request("https://poll.example/api/polls", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ciphertext: "v1.poll", hostToken: "host-secret-token-1234567890", expiresAt }),
+    }),
+    { DB: db },
+    now
+  );
+  assert.equal(((await created.json()) as { ex: number }).ex, expiresAt);
 });

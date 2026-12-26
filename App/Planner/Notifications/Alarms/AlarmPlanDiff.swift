@@ -33,8 +33,4 @@ public struct AlarmPlanDiff: Sendable, Equatable {
         self.plannedIdentifiers = plannedIdentifiers
         self.changedIdentifiers = changedIdentifiers
     }
-
-    public var isEmpty: Bool {
-        identifiersToCancel.isEmpty && alarmsToSchedule.isEmpty
-    }
 }

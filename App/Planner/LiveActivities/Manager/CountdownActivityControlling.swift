@@ -1,6 +1,5 @@
 import Foundation
 
-/// Starts, updates and ends the system activities behind event countdowns.
 @MainActor
 public protocol CountdownActivityControlling: AnyObject {
     var runningCountdowns: [RunningCountdown] { get }

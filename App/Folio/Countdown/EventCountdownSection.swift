@@ -1,8 +1,6 @@
 import Planner
 import SwiftUI
 
-/// Starts or stops the event's Live Activity countdown. Hidden where Live Activities aren't
-/// available and for events that can't be counted down to at all.
 struct EventCountdownSection: View {
     let event: CalendarEvent
     @Environment(EventCountdownManager.self) private var countdowns

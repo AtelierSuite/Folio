@@ -3,7 +3,6 @@ import Foundation
 import Observation
 import Planner
 
-/// Keeps the next event for the menu bar item and today's date, refreshing on calendar changes and every minute.
 @MainActor
 @Observable
 final class MenuBarAgenda {
@@ -11,11 +10,11 @@ final class MenuBarAgenda {
     private(set) var today: Date
     @ObservationIgnored private var events: [CalendarEvent] = []
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
-    @ObservationIgnored private let calendar: Calendar
 
-    init(calendar: Calendar = .current) {
-        self.calendar = calendar
-        today = calendar.startOfDay(for: .now)
+    private var calendar: Calendar { .current }
+
+    init() {
+        today = Calendar.current.startOfDay(for: .now)
     }
 
     static func started(with store: CalendarStore) -> MenuBarAgenda {

@@ -17,7 +17,7 @@ struct InboxRow: View {
                 destination: CalendarDeepLink.url(forDay: dose.date)
             )
         case .reminder(let reminder):
-            WidgetReminderRow(reminder: reminder)
+            WidgetReminderRow(reminder: reminder, date: date)
         case .conflict(let first, let second):
             InboxLinkRow(
                 symbol: "exclamationmark.triangle.fill",

@@ -17,10 +17,6 @@ public struct SlidingPageWindow: Sendable, Hashable {
         -radius...radius
     }
 
-    public var pageCount: Int {
-        radius * 2 + 1
-    }
-
     public func needsRecentering(atIndex index: Int) -> Bool {
         abs(index - radius) > recenteringDistance
     }

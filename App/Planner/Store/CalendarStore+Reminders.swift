@@ -1,7 +1,6 @@
 import Foundation
 
 extension CalendarStore {
-    /// Reminders shown in `interval`, with overdue ones moved to today when `overdueReminderPolicy` says so.
     public func reminders(in interval: DateInterval, calendar: Calendar = .current) async -> [ReminderItem] {
         visibleInterval = interval
         return await backgroundReminders(in: interval, calendar: calendar)

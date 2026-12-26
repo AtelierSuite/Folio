@@ -12,6 +12,7 @@ struct EventEditorView: View {
     private let originalDraft: EventDraft?
     private let onSave: (CalendarItemReference, EventDraft) -> Void
     @State private var draft: EventDraft
+    @State private var unfilledDraft: EventDraft?
     @State private var urlText: String
     @State private var styleDraft: NotificationStyleDraft
     @State private var arrivalAlert = EventLocationAlertChoice()
@@ -28,17 +29,12 @@ struct EventEditorView: View {
         isSchedulingPollEnabled && editedEvent == nil ? $poll : nil
     }
 
-    init(initialDate: Date, onSave: @escaping (CalendarItemReference, EventDraft) -> Void = { _, _ in }) {
-        editedEvent = nil
-        originalDraft = nil
-        self.onSave = onSave
-        _draft = State(initialValue: .newEvent(
+    init(initialDate: Date) {
+        self.init(newDraft: .newEvent(
             on: initialDate,
             calendarIdentifier: "",
             location: EventLocationSettings().defaultLocation
         ))
-        _urlText = State(initialValue: "")
-        _styleDraft = State(initialValue: NotificationStyleDraft(reference: nil))
     }
 
     init(newDraft: EventDraft, onSave: @escaping (CalendarItemReference, EventDraft) -> Void = { _, _ in }) {
@@ -69,6 +65,13 @@ struct EventEditorView: View {
     private var hasChanges: Bool {
         styleDraft.hasChanges || arrivalAlert.hasChanges || leaveAlert.hasChanges
             || originalDraft.map { finalDraft != $0 } ?? true
+    }
+
+    private var hasUnsavedInput: Bool {
+        guard createdPoll == nil else { return false }
+        guard editedEvent == nil else { return hasChanges }
+        return poll.isPolling || styleDraft.hasChanges || arrivalAlert.hasChanges || leaveAlert.hasChanges
+            || unfilledDraft.map { finalDraft != $0 } ?? false
     }
 
     private var canSave: Bool {
@@ -128,13 +131,16 @@ struct EventEditorView: View {
                 Text(errorMessage ?? "")
             }
         }
-        .interactiveDismissDisabled(editedEvent != nil && hasChanges)
+        .interactiveDismissDisabled(hasUnsavedInput)
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 620)
         #endif
         .onAppear {
             if draft.calendarIdentifier.isEmpty {
                 draft.calendarIdentifier = store.defaultEventCalendarIdentifier ?? ""
+            }
+            if unfilledDraft == nil {
+                unfilledDraft = finalDraft
             }
         }
     }

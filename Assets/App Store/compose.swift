@@ -198,7 +198,6 @@ func displayFont(ofSize size: CGFloat, weight: NSFont.Weight) -> NSFont {
 struct Line {
     let text: String
     let attributes: [NSAttributedString.Key: Any]
-    let font: NSFont
     let size: NSSize
 
     init(_ text: String, size: CGFloat, weight: NSFont.Weight, color: NSColor, maxWidth: CGFloat) {
@@ -215,7 +214,6 @@ struct Line {
         }
         self.text = text
         self.attributes = attributes
-        self.font = font
         self.size = lineSize
         (inkTop, inkBottom) = Line.inkInsets(of: text, attributes: attributes, size: lineSize)
     }

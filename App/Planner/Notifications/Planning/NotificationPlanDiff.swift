@@ -10,8 +10,4 @@ public struct NotificationPlanDiff: Sendable, Equatable {
         identifiersToRemove = ownedPending.subtracting(plannedIdentifiers).sorted()
         notificationsToAdd = planned.filter { !ownedPending.contains($0.id) }
     }
-
-    public var isEmpty: Bool {
-        identifiersToRemove.isEmpty && notificationsToAdd.isEmpty
-    }
 }

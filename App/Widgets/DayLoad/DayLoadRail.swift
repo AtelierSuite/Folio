@@ -2,7 +2,6 @@ import Planner
 import SwiftUI
 import WidgetKit
 
-/// The day's window as one bar: open time in green, busy time in grey and a mark for now.
 struct DayLoadRail: View {
     let dayLoad: WidgetDayLoad
     let date: Date

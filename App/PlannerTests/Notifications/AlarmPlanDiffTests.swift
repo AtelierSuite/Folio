@@ -46,7 +46,8 @@ struct AlarmPlanDiffTests {
         let diff = AlarmPlanDiff(
             planned: planned, scheduledIdentifiers: identifiers, ownedIdentifiers: Set(identifiers)
         )
-        #expect(diff.isEmpty)
+        #expect(diff.identifiersToCancel.isEmpty)
+        #expect(diff.alarmsToSchedule.isEmpty)
     }
 
     @Test func synchronizerReportsRefusedAlarmsAndOnlyRecordsLiveOnes() async {

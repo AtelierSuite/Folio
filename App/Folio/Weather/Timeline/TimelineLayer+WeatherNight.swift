@@ -2,7 +2,6 @@ import Planner
 import SwiftUI
 
 extension TimelineLayer {
-    /// Shades the hours before sunrise and after sunset, fading across each.
     static func weatherNight(_ snapshot: WeatherSnapshot) -> TimelineLayer {
         TimelineLayer(id: "weather.night", placement: .belowEntries) { context in
             WeatherNightView(

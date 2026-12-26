@@ -51,12 +51,15 @@ public final class NotesLibrary {
     /// Which notes the index's links belong to. iCloud Drive links are shared by every device; links to notes
     /// that live only on this device carry its identifier.
     public var indexLocation: String? {
-        guard let store else { return nil }
-        return switch mode {
+        store.map { Self.indexLocation(for: mode, rootURL: $0.rootURL) }
+    }
+
+    static func indexLocation(for mode: NotesStorageMode, rootURL: URL) -> String {
+        switch mode {
         case .iCloudDrive: mode.rawValue
         case .onMyDevice: "\(mode.rawValue):\(NoteIndexDevice.identifier())"
         case .customFolder:
-            "\(mode.rawValue):\(NoteIndexDevice.identifier()):\(store.rootURL.path(percentEncoded: false))"
+            "\(mode.rawValue):\(NoteIndexDevice.identifier()):\(rootURL.path(percentEncoded: false))"
         }
     }
 
@@ -179,7 +182,7 @@ public final class NotesLibrary {
         }
         for file in files where file.hasUnresolvedConflicts && file.isDownloaded {
             Task {
-                _ = try? await store.resolveConflicts(of: file.url)
+                _ = try? await store.preserveConflictVersions(of: file.url)
             }
         }
     }

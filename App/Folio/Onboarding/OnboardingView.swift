@@ -8,6 +8,7 @@ struct OnboardingView: View {
     @State private var step: OnboardingStep = .welcome
     @State private var plannedSteps: [OnboardingSetupStep] = []
     @State private var remainingSteps: [OnboardingSetupStep] = []
+    @State private var isSettingUp = false
     let onFinish: () -> Void
 
     var body: some View {
@@ -51,8 +52,11 @@ struct OnboardingView: View {
             remainingSteps = plannedSteps
             advance()
         case .setup(let setupStep):
+            guard !isSettingUp else { return }
+            isSettingUp = true
             Task {
                 await setup.setUp(setupStep)
+                isSettingUp = false
                 advance()
             }
         }

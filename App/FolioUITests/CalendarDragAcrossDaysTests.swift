@@ -72,12 +72,4 @@ final class CalendarDragAcrossDaysTests: XCTestCase {
         app.launch()
         return app
     }
-
-    @MainActor
-    private func screenshotAttachment(named name: String, of app: XCUIApplication) -> XCTAttachment {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        return attachment
-    }
 }

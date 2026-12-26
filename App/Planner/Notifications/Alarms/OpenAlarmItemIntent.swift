@@ -2,7 +2,6 @@
 import AppIntents
 import Foundation
 
-/// The Open button on an alarm, which brings Folio forward to the event or reminder it rang for.
 public struct OpenAlarmItemIntent: LiveActivityIntent {
     public static let title = LocalizedStringResource("Intent.OpenItem", table: "Alarms", bundle: #bundle)
     public static let supportedModes: IntentModes = .foreground

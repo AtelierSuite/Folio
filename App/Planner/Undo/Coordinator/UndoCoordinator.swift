@@ -46,7 +46,6 @@ public final class UndoCoordinator {
         await settle()
     }
 
-    /// Undoes the change the toast is showing.
     public func undoToast() {
         guard let step = toastStep else { return }
         if let undoManager, undoManager.canUndo,

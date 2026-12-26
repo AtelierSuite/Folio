@@ -87,6 +87,7 @@ struct AgendaReminderRow: View {
     }
 
     private func isOverdue(_ dueDate: Date) -> Bool {
-        showsDueDay && !isCompleted && dueDate < .now
+        let limit = reminder.hasDueTime ? .now : Calendar.current.startOfDay(for: .now)
+        return showsDueDay && !isCompleted && dueDate < limit
     }
 }

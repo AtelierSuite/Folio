@@ -9,7 +9,9 @@ struct MiniMonthWidgetView: View {
     var body: some View {
         let grid = MonthGrid(containing: entry.date, calendar: .current)
         Group {
-            if family == .systemMedium {
+            if !entry.snapshot.canReadEvents {
+                WidgetAccessRequiredView(kind: .event)
+            } else if family == .systemMedium {
                 HStack(alignment: .top, spacing: 12) {
                     MiniMonthGridView(grid: grid, today: entry.date, eventDays: entry.snapshot.daysWithEvents(in: grid))
                     TodayAgendaList(entry: entry, rowLimit: 4)

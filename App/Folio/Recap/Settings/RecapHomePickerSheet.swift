@@ -5,15 +5,13 @@ struct RecapHomePickerSheet: View {
     @Environment(RecapCenter.self) private var recap
     @Environment(\.dismiss) private var dismiss
     @State private var isLocating = false
+    @State private var hasLocatingFailed = false
 
     private var currentSelection: EventLocation? {
         recap.place.map { place in
             EventLocation(
                 title: place.name,
-                coordinate: EventCoordinate(
-                    latitude: place.coordinate.latitude,
-                    longitude: place.coordinate.longitude
-                )
+                coordinate: place.coordinate
             )
         }
     }
@@ -49,6 +47,11 @@ struct RecapHomePickerSheet: View {
                 .accessibilityIdentifier("RecapHomeCurrentLocation")
             }
         }
+        .alert(String(localized: "Settings.Home.LocatingFailed", table: "Recap"), isPresented: $hasLocatingFailed) {
+            Button(role: .close) {}
+        } message: {
+            Text(String(localized: "Settings.Home.LocatingFailedMessage", table: "Recap"))
+        }
     }
 
     private func choose(_ location: EventLocation?) async {
@@ -59,7 +62,7 @@ struct RecapHomePickerSheet: View {
         guard let coordinate = location.coordinate else { return }
         await recap.setPlace(RecapPlace(
             name: location.title,
-            coordinate: PlannerCoordinate(latitude: coordinate.latitude, longitude: coordinate.longitude)
+            coordinate: coordinate
         ))
     }
 
@@ -67,7 +70,10 @@ struct RecapHomePickerSheet: View {
         isLocating = true
         defer { isLocating = false }
         let coordinate = await CurrentLocationProvider.shared.currentCoordinate() ?? recap.lastKnownCoordinate
-        guard let coordinate else { return }
+        guard let coordinate else {
+            hasLocatingFailed = true
+            return
+        }
         await recap.setPlace(RecapPlace(
             name: String(localized: "Settings.Home.Here", table: "Recap"),
             coordinate: coordinate

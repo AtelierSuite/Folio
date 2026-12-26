@@ -7,7 +7,6 @@ public struct ReminderInboxSection: Identifiable, Sendable, Hashable {
 }
 
 extension ReminderInbox {
-    /// Groups inbox reminders by list, in the order of `lists`. Reminders in lists Folio no longer knows go last.
     public static func sections(
         from reminders: [ReminderItem], lists: [PlannerCalendar]
     ) -> [ReminderInboxSection] {

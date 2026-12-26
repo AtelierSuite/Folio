@@ -17,7 +17,7 @@ public enum AlarmIdentifier {
         ))
     }
 
-    private static func digest(of text: String, seed: UInt64) -> UInt64 {
+    static func digest(of text: String, seed: UInt64) -> UInt64 {
         var hash = seed
         for byte in text.utf8 {
             hash ^= UInt64(byte)

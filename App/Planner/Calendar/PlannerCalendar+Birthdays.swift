@@ -11,6 +11,5 @@ public extension Array where Element == PlannerCalendar {
 }
 
 public extension Array where Element == CalendarEvent {
-    /// Birthdays first, keeping the order within each group.
     var birthdaysFirst: [CalendarEvent] { filter(\.isBirthday) + filter { !$0.isBirthday } }
 }

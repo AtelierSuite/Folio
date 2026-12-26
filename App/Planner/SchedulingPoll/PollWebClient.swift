@@ -80,39 +80,34 @@ public struct DecryptedRemotePoll: Hashable, Sendable {
     public let link: PollLink
     public let payload: RemotePollPayload
     public let responses: [RemotePollResponse]
-    public let expiresAt: Date
 
     public init(
         link: PollLink,
         payload: RemotePollPayload,
-        responses: [RemotePollResponse],
-        expiresAt: Date
+        responses: [RemotePollResponse]
     ) {
         self.link = link
         self.payload = payload
         self.responses = responses
-        self.expiresAt = expiresAt
     }
 }
 
 public enum PollWebClientError: LocalizedError, Equatable, Sendable {
-    case notConfigured
     case expired
     case notFound
     case serverError(Int)
 
     public var errorDescription: String? {
         switch self {
-        case .notConfigured: "No poll server URL is configured."
-        case .expired: "This poll has expired."
-        case .notFound: "This poll could not be found."
-        case let .serverError(code): "Server returned status \(code)."
+        case .expired: String(localized: "Error.Expired", table: "SchedulingPoll", bundle: #bundle)
+        case .notFound: String(localized: "Error.NotFound", table: "SchedulingPoll", bundle: #bundle)
+        case let .serverError(code):
+            String(localized: "Error.Server \(code)", table: "SchedulingPoll", bundle: #bundle)
         }
     }
 }
 
 public enum PollWebClient {
-    public static let baseURLDefaultsKey = "SchedulingPoll.BaseURL"
     public static let baseURLLaunchArgument = "-FolioPollBaseURL"
     public static let defaultLocalBaseURL = URL(string: "http://127.0.0.1:8787")!
 
@@ -121,10 +116,6 @@ public enum PollWebClient {
         if let flagIndex = arguments.firstIndex(of: baseURLLaunchArgument),
            arguments.indices.contains(flagIndex + 1),
            let url = normalizedURL(from: arguments[flagIndex + 1]) {
-            return url
-        }
-        if let stored = UserDefaults.standard.string(forKey: baseURLDefaultsKey),
-           let url = normalizedURL(from: stored) {
             return url
         }
         if let infoValue = Bundle.main.object(forInfoDictionaryKey: "FolioPollBaseURL") as? String,
@@ -182,11 +173,7 @@ public enum PollWebClient {
             expiresAt: expiresAt
         ))
 
-        let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse else { throw PollWebClientError.serverError(0) }
-        guard (200...299).contains(httpResponse.statusCode) else {
-            throw PollWebClientError.serverError(httpResponse.statusCode)
-        }
+        let data = try await send(request, session: session)
         let created = try JSONDecoder().decode(CreatePollResponse.self, from: data)
         return (PollLink(id: created.id, key: key), hostToken)
     }
@@ -199,11 +186,7 @@ public enum PollWebClient {
         let resolvedBaseURL = baseURL ?? Self.baseURL
         let url = resolvedBaseURL.appending(path: "api/polls/\(link.id)")
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
-        let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse else { throw PollWebClientError.serverError(0) }
-        if httpResponse.statusCode == 410 { throw PollWebClientError.expired }
-        if httpResponse.statusCode == 404 { throw PollWebClientError.notFound }
-        guard httpResponse.statusCode == 200 else { throw PollWebClientError.serverError(httpResponse.statusCode) }
+        let data = try await send(request, session: session)
 
         let wire = try JSONDecoder().decode(GetPollResponse.self, from: data)
         let payload = try PollCrypto.decrypt(RemotePollPayload.self, from: wire.ciphertext, key: link.key)
@@ -216,8 +199,7 @@ public enum PollWebClient {
         return DecryptedRemotePoll(
             link: link,
             payload: payload,
-            responses: decodedResponses,
-            expiresAt: Date(timeIntervalSince1970: TimeInterval(wire.expiresAt))
+            responses: decodedResponses
         )
     }
 
@@ -243,13 +225,7 @@ public enum PollWebClient {
             voterToken: voterToken
         ))
 
-        let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse else { throw PollWebClientError.serverError(0) }
-        if httpResponse.statusCode == 410 { throw PollWebClientError.expired }
-        if httpResponse.statusCode == 404 { throw PollWebClientError.notFound }
-        guard (200...299).contains(httpResponse.statusCode) else {
-            throw PollWebClientError.serverError(httpResponse.statusCode)
-        }
+        let data = try await send(request, session: session)
         let submitted = try JSONDecoder().decode(SubmitResponseResult.self, from: data)
         return submitted.id
     }
@@ -282,14 +258,17 @@ public enum PollWebClient {
             expiresAt: shortExpiry
         ))
 
-        let (_, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw PollWebClientError.serverError(0)
-        }
-        if httpResponse.statusCode == 410 { throw PollWebClientError.expired }
-        if httpResponse.statusCode == 404 { throw PollWebClientError.notFound }
-        guard (200...299).contains(httpResponse.statusCode) else {
-            throw PollWebClientError.serverError(httpResponse.statusCode)
+        _ = try await send(request, session: session)
+    }
+
+    private static func send(_ request: URLRequest, session: URLSession) async throws -> Data {
+        let (data, response) = try await session.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse else { throw PollWebClientError.serverError(0) }
+        switch httpResponse.statusCode {
+        case 200...299: return data
+        case 404: throw PollWebClientError.notFound
+        case 410: throw PollWebClientError.expired
+        default: throw PollWebClientError.serverError(httpResponse.statusCode)
         }
     }
 
@@ -337,12 +316,6 @@ private struct SubmitResponseResult: Decodable {
 
 private struct CreatePollResponse: Decodable {
     let id: String
-    let expiresAt: Int
-
-    enum CodingKeys: String, CodingKey {
-        case id
-        case expiresAt = "ex"
-    }
 }
 
 private struct GetPollResponseItem: Decodable {
@@ -356,15 +329,11 @@ private struct GetPollResponseItem: Decodable {
 }
 
 private struct GetPollResponse: Decodable {
-    let id: String
     let ciphertext: String
-    let expiresAt: Int
     let responses: [GetPollResponseItem]
 
     enum CodingKeys: String, CodingKey {
-        case id
         case ciphertext = "ct"
-        case expiresAt = "ex"
         case responses = "rs"
     }
 }

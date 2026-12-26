@@ -1,7 +1,6 @@
 import Foundation
 
 extension SearchDocument {
-    /// A single line of the body around the first query term, or the start of the body when no term is found.
     public func snippet(matching queryText: String, length: Int = 120) -> String? {
         let text = body.replacing(/\s+/, with: " ").trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return nil }

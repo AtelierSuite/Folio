@@ -59,11 +59,11 @@ final class AppBackgroundObserver {
                 },
                 action: { _ in await recapCenter.reschedule() }
             ),
-            observeLatest(
+            observeDebounced(
                 read: { calendarStore.eventKitRevision },
                 action: { _ in await countdowns.reconcile() }
             ),
-            observeLatest(
+            observeDebounced(
                 read: { calendarStore.eventKitRevision },
                 action: { _ in await noteLinkMaintenance.checkLinkedEvents() }
             )
@@ -71,7 +71,7 @@ final class AppBackgroundObserver {
     }
 
     private func observeDebounced<Value: Equatable & Sendable>(
-        delay: Duration,
+        delay: Duration = .zero,
         read: @escaping @MainActor () -> Value,
         action: @escaping @MainActor (Value) async -> Void
     ) -> Task<Void, Never> {
@@ -86,26 +86,6 @@ final class AppBackgroundObserver {
                 pending = Task {
                     try? await Task.sleep(for: delay)
                     guard !Task.isCancelled else { return }
-                    await action(value)
-                }
-            }
-            pending?.cancel()
-        }
-    }
-
-    private func observeLatest<Value: Equatable & Sendable>(
-        read: @escaping @MainActor () -> Value,
-        action: @escaping @MainActor (Value) async -> Void
-    ) -> Task<Void, Never> {
-        let stream = Observations(read)
-        return Task {
-            var pending: Task<Void, Never>?
-            var previousValue: Value?
-            for await value in stream {
-                if previousValue == value { continue }
-                previousValue = value
-                pending?.cancel()
-                pending = Task {
                     await action(value)
                 }
             }

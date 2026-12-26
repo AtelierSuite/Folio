@@ -42,6 +42,9 @@ public final class SearchIndexer {
         guard !isActive else { return }
         isActive = true
         await reindexCalendar()
+        if Task.isCancelled {
+            isActive = false
+        }
     }
 
     public func setRange(_ newRange: SearchRange) async {

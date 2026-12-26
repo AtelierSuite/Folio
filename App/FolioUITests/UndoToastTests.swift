@@ -29,6 +29,7 @@ final class UndoToastTests: XCTestCase {
         app.terminate()
         let relaunched = launch(seeding: false)
         XCTAssertTrue(relaunched.staticTexts["Lunch with Aiko"].waitForExistence(timeout: 10))
+        reveal(relaunched.staticTexts[eventTitle], in: relaunched)
         XCTAssertFalse(relaunched.staticTexts[eventTitle].exists)
     }
 
@@ -80,13 +81,5 @@ final class UndoToastTests: XCTestCase {
             + (toastSeconds.map { ["-UndoToastSeconds", "\($0)"] } ?? [])
         app.launch()
         return app
-    }
-
-    @MainActor
-    private func screenshotAttachment(named name: String, of app: XCUIApplication) -> XCTAttachment {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        return attachment
     }
 }

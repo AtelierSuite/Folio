@@ -19,6 +19,9 @@ extension MarkdownTextView: UIViewRepresentable {
         textView.onToggleTask = { [weak coordinator = context.coordinator] range in
             coordinator?.toggleTask(markerRange: range)
         }
+        textView.onPasteMarkdown = { [weak coordinator = context.coordinator] markdown in
+            coordinator?.pasteImages(inMarkdown: markdown) ?? false
+        }
         textView.onImageWidthChange = { [weak coordinator = context.coordinator] in
             coordinator?.loadImages()
         }
@@ -45,6 +48,7 @@ final class MarkdownUITextView: UITextView, MarkdownTextHost {
     private let textUndoManager = UndoManager()
     var onToggleTask: ((NSRange) -> Void)?
     var onPasteImage: ((MarkdownPastedImage) -> Void)?
+    var onPasteMarkdown: ((String) -> Bool)?
     var onImageWidthChange: (() -> Void)?
     var listDecorations: [MarkdownListDecoration] = []
     var displayedDecorations: [MarkdownListDecoration] = []
@@ -69,8 +73,26 @@ final class MarkdownUITextView: UITextView, MarkdownTextHost {
     override func paste(_ sender: Any?) {
         if let onPasteImage, let image = MarkdownPastedImage.fromPasteboard() {
             onPasteImage(image)
+        } else if let markdown = UIPasteboard.general.string, onPasteMarkdown?(markdown) == true {
+            return
         } else {
             super.paste(sender)
+        }
+    }
+
+    override func copy(_ sender: Any?) {
+        let markdown = MarkdownAttributedText.markdownWithImages(from: textStorage, selection: selectedRange)
+        super.copy(sender)
+        if let markdown {
+            UIPasteboard.general.string = markdown
+        }
+    }
+
+    override func cut(_ sender: Any?) {
+        let markdown = MarkdownAttributedText.markdownWithImages(from: textStorage, selection: selectedRange)
+        super.cut(sender)
+        if let markdown {
+            UIPasteboard.general.string = markdown
         }
     }
 

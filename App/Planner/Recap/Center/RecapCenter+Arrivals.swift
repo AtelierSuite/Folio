@@ -16,11 +16,6 @@ extension RecapCenter {
         }
     }
 
-    public func stop() {
-        arrivalObservation?.cancel()
-        arrivalObservation = nil
-    }
-
     func handleArrival(at arrival: Date) async {
         let now = clock()
         guard isWatchingHome,
@@ -41,10 +36,4 @@ extension RecapCenter {
             isArrival: true
         ))
     }
-
-    #if DEBUG
-    public func simulateArrival() async {
-        await handleArrival(at: clock())
-    }
-    #endif
 }

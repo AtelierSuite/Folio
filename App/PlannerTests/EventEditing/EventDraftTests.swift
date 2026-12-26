@@ -140,7 +140,7 @@ struct EventDraftTests {
         let location = EventLocation(
             title: "Apple Park",
             address: "One Apple Park Way, Cupertino",
-            coordinate: EventCoordinate(latitude: 37.33, longitude: -122.01)
+            coordinate: PlannerCoordinate(latitude: 37.33, longitude: -122.01)
         )
         #expect(location.text == "Apple Park\nOne Apple Park Way, Cupertino")
         let parsed = EventLocation(text: location.text, coordinate: location.coordinate)

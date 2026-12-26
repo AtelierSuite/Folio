@@ -2,7 +2,6 @@
 import Synchronization
 import UIKit
 
-/// The picture shown on the right of a birthday alert: a tiered cake with lit candles.
 enum NotificationBirthdayArtwork {
     private static let side = NotificationThumbnailArtwork.side
     private static let cache = Mutex<Data?>(nil)

@@ -29,7 +29,9 @@ extension EventKitDataSource {
         let days = -dayRadius...dayRadius
         var generator = StressRandomGenerator(seed: 42)
         let eventCalendars = try Self.stressEventCalendarNames.enumerated().compactMap { index, name in
-            try makeStressCalendar(named: name, for: .event, hue: Double(index) / 10)
+            try makeSampleCalendar(
+                for: .event, titled: Self.stressTitle(name), color: Self.stressColor(hue: Double(index) / 10)
+            )
         }
         for day in days {
             let date = calendar.date(byAdding: .day, value: day, to: today) ?? today
@@ -37,31 +39,15 @@ extension EventKitDataSource {
         }
         try eventStore.commit()
         let reminderLists = try Self.stressReminderListNames.enumerated().compactMap { index, name in
-            try makeStressCalendar(named: name, for: .reminder, hue: 0.05 + Double(index) / 4)
+            try makeSampleCalendar(
+                for: .reminder, titled: Self.stressTitle(name), color: Self.stressColor(hue: 0.05 + Double(index) / 4)
+            )
         }
         for day in days {
             let date = calendar.date(byAdding: .day, value: day, to: today) ?? today
             try seedStressReminders(on: date, into: reminderLists, generator: &generator, calendar: calendar)
         }
         try eventStore.commit()
-    }
-
-    private func makeStressCalendar(named name: String, for kind: CalendarItemKind, hue: Double) throws -> EKCalendar? {
-        let title = "\(Self.stressCalendarPrefix) \(name)"
-        for existing in eventStore.calendars(for: kind.entityType) where existing.title == title {
-            try eventStore.removeCalendar(existing, commit: false)
-        }
-        let defaultCalendar = kind == .event
-            ? eventStore.defaultCalendarForNewEvents
-            : eventStore.defaultCalendarForNewReminders()
-        guard let source = defaultCalendar?.source
-            ?? eventStore.sources.first(where: { $0.sourceType == .local }) else { return nil }
-        let stressCalendar = EKCalendar(for: kind.entityType, eventStore: eventStore)
-        stressCalendar.title = title
-        stressCalendar.source = source
-        stressCalendar.cgColor = Self.stressColor(hue: hue)
-        try eventStore.saveCalendar(stressCalendar, commit: false)
-        return stressCalendar
     }
 
     private func seedStressEvents(
@@ -118,6 +104,10 @@ extension EventKitDataSource {
             reminder.isCompleted = day < calendar.startOfDay(for: .now) && Bool.random(using: &generator)
             try eventStore.save(reminder, commit: false)
         }
+    }
+
+    private static func stressTitle(_ name: String) -> String {
+        "\(stressCalendarPrefix) \(name)"
     }
 
     private static func stressColor(hue: Double) -> CGColor {

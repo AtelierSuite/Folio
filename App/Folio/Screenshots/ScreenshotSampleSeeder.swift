@@ -2,7 +2,6 @@
 import OSLog
 import Planner
 
-/// Fills a screenshot device with `ScreenshotSamples`, in the language the app runs in.
 @MainActor
 enum ScreenshotSampleSeeder {
     static func seedIfRequested(

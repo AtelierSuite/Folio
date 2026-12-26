@@ -12,10 +12,10 @@ struct MarkdownImageAttacher {
         }
         let baseName = name.map { ($0 as NSString).deletingPathExtension } ?? Self.timestampedName()
         let path = try await saveAsset(file.data, "\(baseName).\(file.fileExtension)")
-        let encodedPath = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path
+        let encodedPath = MarkdownImageReference.encodedPath(path)
         let altText = name.map { ($0 as NSString).deletingPathExtension }
             ?? String(localized: "Image.AltText", table: "Markdown")
-        return "![\(altText)](\(encodedPath))"
+        return "![\(MarkdownImageReference.label(altText))](\(encodedPath))"
     }
 
     private static func timestampedName() -> String {

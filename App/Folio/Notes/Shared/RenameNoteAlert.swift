@@ -10,7 +10,7 @@ struct RenameNoteAlert: ViewModifier {
         content
             .alert(
                 String(localized: "Rename.Title", table: "Notes"),
-                isPresented: isPresented
+                isPresented: isPresented($url)
             ) {
                 TextField(String(localized: "Rename.Placeholder", table: "Notes"), text: $title)
                 Button(String(localized: "Action.Cancel", table: "Notes"), role: .cancel) {}
@@ -23,17 +23,6 @@ struct RenameNoteAlert: ViewModifier {
             .onChange(of: url) { _, newURL in
                 title = newURL?.deletingPathExtension().lastPathComponent ?? ""
             }
-    }
-
-    private var isPresented: Binding<Bool> {
-        Binding(
-            get: { url != nil },
-            set: { isPresented in
-                if !isPresented {
-                    url = nil
-                }
-            }
-        )
     }
 }
 

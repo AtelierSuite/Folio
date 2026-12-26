@@ -4,6 +4,10 @@ import SwiftUI
 struct EventLocationsSettingsSection: View {
     @State private var defaultLocation = EventLocationSettings().defaultLocation
     @State private var savedLocations = EventLocationSettings().savedLocations
+    @AppStorage(EventLocationSettings.defaultLocationKey, store: AppGroup.userDefaults)
+    private var storedDefaultLocation: Data?
+    @AppStorage(EventLocationSettings.savedLocationsKey, store: AppGroup.userDefaults)
+    private var storedSavedLocations: Data?
     @State private var isChoosingDefault = false
     @State private var isAddingSavedLocation = false
 
@@ -41,6 +45,12 @@ struct EventLocationsSettingsSection: View {
         }
         .onChange(of: savedLocations) { _, locations in
             EventLocationSettings().savedLocations = locations
+        }
+        .onChange(of: storedDefaultLocation) {
+            defaultLocation = EventLocationSettings().defaultLocation
+        }
+        .onChange(of: storedSavedLocations) {
+            savedLocations = EventLocationSettings().savedLocations
         }
     }
 

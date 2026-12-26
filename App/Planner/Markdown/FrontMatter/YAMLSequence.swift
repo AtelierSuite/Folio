@@ -3,7 +3,7 @@ import Foundation
 enum YAMLSequence {
     static func values(of lines: [String]) -> [String] {
         guard let firstLine = lines.first, let colon = firstLine.firstIndex(of: ":") else { return [] }
-        let inlineValue = firstLine[firstLine.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+        let inlineValue = firstLine[firstLine.index(after: colon)...].trimmingCharacters(in: .whitespacesAndNewlines)
         if inlineValue.hasPrefix("[") {
             return flowValues(of: inlineValue)
         }
@@ -14,7 +14,7 @@ enum YAMLSequence {
                 .filter { !$0.isEmpty }
         }
         return lines.dropFirst().compactMap { line in
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
             guard trimmed.hasPrefix("-") else { return nil }
             let value = YAMLScalar.value(of: String(trimmed.dropFirst()))
             return value.isEmpty ? nil : value

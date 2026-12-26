@@ -4,11 +4,10 @@ import SwiftUI
 struct PermissionActionButton: View {
     let kind: PermissionKind
     let status: PermissionStatus
-    var requestTitle: String?
 
     var body: some View {
         if status.canRequest {
-            PermissionRequestButton(kind: kind, title: requestTitle)
+            PermissionRequestButton(kind: kind)
         } else if status.canBeFixedInSettings {
             PermissionSettingsButton(kind: kind)
         } else if status.mayHideMissingAccess {

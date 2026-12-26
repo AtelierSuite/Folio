@@ -3,11 +3,7 @@ import Foundation
 /// Picks where to show weather for each day: home, unless the day has an event far enough
 /// away to mean the user is travelling, in which case the longest such event wins.
 public struct WeatherDayLocations: Sendable {
-    public var travelDistance: Double
-
-    public init(travelDistance: Double = 100_000) {
-        self.travelDistance = travelDistance
-    }
+    let travelDistance: Double = 100_000
 
     public func locations(
         for days: [DateInterval],

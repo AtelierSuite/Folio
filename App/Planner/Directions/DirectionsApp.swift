@@ -54,16 +54,6 @@ public struct DirectionsApp: Sendable, Identifiable {
         return webLink?(request)
     }
 
-    /// Directions in the preferred app, or in Apple Maps when that app can't take this request.
-    public static func url(
-        for request: DirectionsRequest,
-        preferring preferred: DirectionsApp,
-        isInstalled: Bool
-    ) -> URL? {
-        preferred.url(for: request, isInstalled: isInstalled)
-            ?? appleMaps.url(for: request, isInstalled: true)
-    }
-
     public func placeURL(for destination: DirectionsDestination, isInstalled: Bool) -> URL? {
         if isInstalled || queryScheme == nil, let url = appPlaceLink?(destination) {
             return url
@@ -71,7 +61,6 @@ public struct DirectionsApp: Sendable, Identifiable {
         return webPlaceLink?(destination)
     }
 
-    /// The place in the preferred app, or in Apple Maps when that app can't show it.
     public static func placeURL(
         for destination: DirectionsDestination,
         preferring preferred: DirectionsApp,

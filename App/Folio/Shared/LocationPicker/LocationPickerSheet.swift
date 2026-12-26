@@ -1,8 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The sheet every location choice in the app goes through: saved locations, MapKit search,
-/// and optionally free text or removal, with room for options of its own above the results.
 struct LocationPickerSheet<Header: View>: View {
     var title = String(localized: "Field.Location", table: "EventEditor")
     var prompt = String(localized: "Location.SearchPrompt", table: "EventEditor")
@@ -20,6 +18,7 @@ struct LocationPickerSheet<Header: View>: View {
     @Environment(\.dismiss) private var dismiss
     @State private var search = LocationSearch()
     @State private var isResolving = false
+    @State private var hasResolvingFailed = false
     @State private var savedLocations = EventLocationSettings().savedLocations
     @FocusState private var isSearchFocused: Bool
 
@@ -72,6 +71,11 @@ struct LocationPickerSheet<Header: View>: View {
         }
         .task {
             isSearchFocused = true
+        }
+        .alert(String(localized: "Location.NotFound.Title", table: "EventEditor"), isPresented: $hasResolvingFailed) {
+            Button(role: .close) {}
+        } message: {
+            Text(String(localized: "Location.NotFound.Message", table: "EventEditor"))
         }
     }
 
@@ -144,7 +148,10 @@ struct LocationPickerSheet<Header: View>: View {
         isResolving = true
         defer { isResolving = false }
         let resolved = try? await search.location(for: suggestion)
-        if requiresCoordinate && resolved?.coordinate == nil { return }
+        if requiresCoordinate && resolved?.coordinate == nil {
+            hasResolvingFailed = true
+            return
+        }
         finish(with: resolved ?? EventLocation(title: suggestion.title, address: suggestion.subtitle))
     }
 

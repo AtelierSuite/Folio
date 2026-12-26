@@ -1,7 +1,6 @@
 import Foundation
 
 extension CalendarStore {
-    /// Only fills an empty URL field of an event that can be edited; returns whether it wrote the link.
     @discardableResult
     public func addNoteLink(_ link: URL, to event: CalendarEvent) async throws -> Bool {
         guard canEditURL(of: event), event.url == nil else {

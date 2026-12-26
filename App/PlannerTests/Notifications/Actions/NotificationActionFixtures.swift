@@ -45,8 +45,4 @@ enum NotificationActionFixtures {
             )
             .first
     }
-
-    static func content(_ notification: PlannedNotification) -> UNNotificationContent {
-        UNNotificationContent.make(notification)
-    }
 }

@@ -6,7 +6,7 @@ final class LinkedNotesTests: XCTestCase {
         let app = launch()
         openDailyNoteFromAddMenu(in: app)
         XCTAssertTrue(app.buttons["DailyNote.Open"].waitForExistence(timeout: 10))
-        attachScreenshot(named: "day-view-daily-note", app: app)
+        add(screenshotAttachment(named: "day-view-daily-note", of: app))
     }
 
     @MainActor
@@ -21,7 +21,7 @@ final class LinkedNotesTests: XCTestCase {
         app.open(link)
         confirmOpeningInFolio()
         XCTAssertTrue(app.staticTexts[dayKey].waitForExistence(timeout: 10))
-        attachScreenshot(named: "deep-link", app: app)
+        add(screenshotAttachment(named: "deep-link", of: app))
     }
 
     @MainActor
@@ -32,7 +32,7 @@ final class LinkedNotesTests: XCTestCase {
         let dailyNote = app.buttons
             .matching(NSPredicate(format: "label IN %@", ["Create Daily Note", "Open Daily Note"])).firstMatch
         XCTAssertTrue(dailyNote.waitForExistence(timeout: 10))
-        attachScreenshot(named: "add-menu-daily-note", app: app)
+        add(screenshotAttachment(named: "add-menu-daily-note", of: app))
         dailyNote.tap()
         XCTAssertTrue(app.textViews.firstMatch.waitForExistence(timeout: 10))
         app.tabBars.buttons["Schedule"].firstMatch.tap()
@@ -46,14 +46,6 @@ final class LinkedNotesTests: XCTestCase {
         if openButton.waitForExistence(timeout: 5) {
             openButton.tap()
         }
-    }
-
-    @MainActor
-    private func attachScreenshot(named name: String, app: XCUIApplication) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 
     @MainActor

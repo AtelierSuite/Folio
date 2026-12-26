@@ -34,6 +34,15 @@ struct NoteIndexStoreTests {
         #expect(store.links(in: "icloud").count == 2)
     }
 
+    @Test func copiesLinksToANewLocation() {
+        let store = NoteIndexStore.inMemory()
+        store.link(notePath: "a.md", in: "device", to: event, at: .distantPast)
+        store.link(notePath: "gone.md", in: "device", to: other)
+        store.copyLinks(from: "device", to: "icloud", paths: ["a.md": "a 2.md"])
+        #expect(store.links(in: "icloud") == [NoteLink(notePath: "a 2.md", event: event, linkedAt: .distantPast)])
+        #expect(store.links(in: "device").count == 2)
+    }
+
     @Test func unlinksANoteFromOneEvent() {
         let store = NoteIndexStore.inMemory()
         store.link(notePath: "a.md", in: "icloud", to: event)
@@ -54,8 +63,8 @@ struct NoteIndexStoreTests {
     @Test func remembersFilesAndForgetsMissingOnes() {
         let store = NoteIndexStore.inMemory()
         let state = NoteFileState(modifiedDate: .now, isTrashed: false, referencedNames: ["cat.png"])
-        store.recordFile("a.md", in: "icloud", state: state)
-        store.recordFile("b.md", in: "icloud", state: state)
+        store.recordFiles(["a.md": state], in: "icloud")
+        store.recordFiles(["b.md": state], in: "icloud")
         store.keepFiles(["a.md"], in: "icloud")
         #expect(store.fileStates(in: "icloud") == ["a.md": state])
     }

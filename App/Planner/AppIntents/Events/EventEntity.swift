@@ -11,8 +11,6 @@ public struct EventEntity: AppEntity, Identifiable, Sendable {
     public let id: String
     public let reference: CalendarItemReference
     public let calendarIdentifier: String
-    public let isReadOnly: Bool
-    public let isRecurring: Bool
 
     @Property(title: LocalizedStringResource("EventEntity.Title", table: "AppIntents", bundle: #bundle))
     public var title: String
@@ -39,8 +37,6 @@ public struct EventEntity: AppEntity, Identifiable, Sendable {
         id = event.reference.storageKey
         reference = event.reference
         calendarIdentifier = event.calendarIdentifier
-        isReadOnly = event.isReadOnly
-        isRecurring = event.isRecurring
         title = event.title
         startDate = event.startDate
         endDate = event.endDate

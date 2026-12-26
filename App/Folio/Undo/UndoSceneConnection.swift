@@ -2,8 +2,6 @@ import Planner
 import SwiftUI
 
 extension View {
-    /// Connects the window's `UndoManager` to the undo coordinator and writes staged deletes
-    /// when the app goes to the background.
     func connectsUndo() -> some View {
         modifier(UndoSceneConnection())
     }
@@ -46,8 +44,7 @@ private struct UndoSceneConnection: ViewModifier {
     private func commitPending() {
         guard coordinator.hasPendingCommit else { return }
         #if os(iOS)
-        let backgroundTask = UndoBackgroundTask()
-        backgroundTask.begin()
+        let backgroundTask = BackgroundTask(name: "Undo")
         Task {
             await coordinator.commitPending()
             backgroundTask.end()

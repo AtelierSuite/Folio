@@ -14,12 +14,10 @@ struct EventDetailDeleteButton: View {
                 onDelete(.thisEvent)
             }
         }
-        .eventSpanDialog(isPresented: $isConfirmingDelete, action: .delete, spans: spans) { span in
+        .eventSpanDialog(
+            isPresented: $isConfirmingDelete, action: .delete, spans: EventEditSpan.allCases
+        ) { span in
             onDelete(span)
         }
-    }
-
-    private var spans: [EventEditSpan] {
-        event.isRecurring ? EventEditSpan.allCases : [.thisEvent]
     }
 }

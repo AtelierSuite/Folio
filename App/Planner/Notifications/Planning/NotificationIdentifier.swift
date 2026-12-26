@@ -34,11 +34,6 @@ public enum NotificationIdentifier {
 
     // Swift's Hasher is seeded per launch, so identifiers use FNV-1a to stay stable across launches.
     static func stableDigest(of text: String) -> String {
-        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
-        for byte in text.utf8 {
-            hash ^= UInt64(byte)
-            hash = hash &* 0x0000_0100_0000_01b3
-        }
-        return String(hash, radix: 16)
+        String(AlarmIdentifier.digest(of: text, seed: 0xcbf2_9ce4_8422_2325), radix: 16)
     }
 }

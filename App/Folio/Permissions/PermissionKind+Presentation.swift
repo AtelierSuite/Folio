@@ -2,10 +2,6 @@ import Planner
 import SwiftUI
 
 extension PermissionKind {
-    var name: String {
-        localized("Name")
-    }
-
     var systemImage: String {
         switch self {
         case .calendar: "calendar"

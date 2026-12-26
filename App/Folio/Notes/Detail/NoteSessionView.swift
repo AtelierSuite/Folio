@@ -8,7 +8,11 @@ struct NoteSessionView: View {
     let onTrash: (URL) -> Void
 
     var body: some View {
-        content
+        NoteSessionContent(
+            session: session,
+            focusesOnAppear: session.focusesEditorOnOpen,
+            loadingLabel: String(localized: "Detail.Loading", table: "Notes")
+        )
             .onScreenNote(at: session.url, in: library)
             #if os(iOS)
             .navigationTitle(session.title)
@@ -32,26 +36,5 @@ struct NoteSessionView: View {
                 }
             }
             .noteConflictAlert(for: session)
-    }
-
-    @ViewBuilder
-    private var content: some View {
-        switch session.state {
-        case .loading:
-            ProgressView(String(localized: "Detail.Loading", table: "Notes"))
-        case .ready:
-            NoteEditorView(session: session, focusesOnAppear: session.focusesEditorOnOpen)
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    if let message = session.saveFailureMessage {
-                        NoteSaveFailedBanner(message: message, onRetry: session.retrySave)
-                    }
-                }
-        case .failed(let message):
-            ContentUnavailableView(
-                String(localized: "Detail.LoadFailed.Title", table: "Notes"),
-                systemImage: "exclamationmark.triangle",
-                description: Text(message)
-            )
-        }
     }
 }

@@ -5,9 +5,14 @@ import UserNotifications
 
 final class FakeSnoozeClient: NotificationSnoozeClient {
     let pending = Mutex<[NotificationSnooze]>([])
+    private let contents = Mutex<[UNNotificationContentBox]>([])
 
     var snoozes: [NotificationSnooze] {
         pending.withLock { $0 }
+    }
+
+    var scheduledContents: [UNNotificationContent] {
+        contents.withLock { $0.map(\.content) }
     }
 
     func pendingSnoozes() async -> [NotificationSnooze] {
@@ -19,6 +24,7 @@ final class FakeSnoozeClient: NotificationSnoozeClient {
             pending.removeAll { $0.identifier == snooze.identifier }
             pending.append(snooze)
         }
+        contents.withLock { $0.append(UNNotificationContentBox(content: content)) }
     }
 
     func removeSnoozes(withIdentifiers identifiers: [String]) async {
@@ -41,24 +47,6 @@ final class FakeKeepClient: NotificationKeepClient {
     func keep(_ content: UNNotificationContent, identifier: String) async throws {
         storage.withLock { $0.append(KeptAlert(identifier: identifier, content: content)) }
     }
-}
-
-final class CapturingSnoozeClient: NotificationSnoozeClient {
-    let storage = Mutex<[UNNotificationContentBox]>([])
-
-    var scheduledContents: [UNNotificationContent] {
-        storage.withLock { $0.map(\.content) }
-    }
-
-    func pendingSnoozes() async -> [NotificationSnooze] {
-        []
-    }
-
-    func schedule(_ snooze: NotificationSnooze, content: UNNotificationContent, now: Date) async throws {
-        storage.withLock { $0.append(UNNotificationContentBox(content: content)) }
-    }
-
-    func removeSnoozes(withIdentifiers identifiers: [String]) async {}
 }
 
 struct UNNotificationContentBox: @unchecked Sendable {

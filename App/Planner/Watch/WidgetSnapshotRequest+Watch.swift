@@ -1,7 +1,6 @@
 import Foundation
 
 extension WidgetSnapshotRequest {
-    /// Events for the days a watch view shows, starting on the day of `date`.
     public static func days(
         startingOn date: Date,
         count: Int,

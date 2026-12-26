@@ -65,22 +65,13 @@ struct EnergyModel {
         min(max((hour - (bodyClockPeakHour + 4)) / 1.2, 0), 1)
     }
 
-    func markers(hours: [Double], levels: [Double?]) -> [EnergyMarker] {
-        var peaks: [EnergyMarker] = []
-        for index in hours.indices.dropFirst().dropLast() {
+    func peakHours(hours: [Double], levels: [Double?]) -> [Double] {
+        hours.indices.dropFirst().dropLast().filter { index in
             guard hours[index] >= inputs.wakeHour + Self.groggyHours,
                   let level = levels[index], let previous = levels[index - 1], let next = levels[index + 1],
-                  level >= Self.peakThreshold, level >= previous, level > next else { continue }
-            peaks.append(EnergyMarker(kind: .peak, hour: hours[index]))
+                  level >= Self.peakThreshold, level >= previous, level > next else { return false }
+            return true
         }
-        var markers = peaks
-        if dipHour > inputs.wakeHour + Self.groggyHours {
-            markers.append(EnergyMarker(kind: .dip, hour: dipHour))
-        }
-        let windDownHour = bodyClockPeakHour + 4.6
-        if windDownHour < 24 {
-            markers.append(EnergyMarker(kind: .windDown, hour: windDownHour))
-        }
-        return markers.sorted { $0.hour < $1.hour }
+        .map { hours[$0] }
     }
 }

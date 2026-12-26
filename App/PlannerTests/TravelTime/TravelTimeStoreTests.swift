@@ -42,7 +42,6 @@ struct TravelTimeStoreTests {
         let estimate = try #require(estimates[event.id])
         #expect(estimate.travelTime == 1500)
         #expect(estimate.transport == .walking)
-        #expect(estimate.departureDate == event.startDate.addingTimeInterval(-1500))
     }
 
     @Test func skipsEverythingWhileTurnedOffOrWithoutLocationAccess() async throws {
@@ -135,7 +134,7 @@ struct TravelTimeStoreTests {
         let station = ArrivalFixtures.coordinate(4)
         harness.store.setFirstEventOrigin(.specificLocation)
         harness.store.setStartingLocation(EventLocation(
-            title: "Station", coordinate: EventCoordinate(latitude: station.latitude, longitude: station.longitude)
+            title: "Station", coordinate: PlannerCoordinate(latitude: station.latitude, longitude: station.longitude)
         ))
         let lunch = ArrivalFixtures.event("Lunch", start: ArrivalFixtures.hours(3))
         #expect(await harness.store.estimates(for: [lunch])[lunch.id] != nil)
@@ -165,7 +164,7 @@ struct TravelTimeStoreTests {
         let harness = try makeStore()
         harness.store.setFirstEventOrigin(.specificLocation)
         harness.store.setStartingLocation(EventLocation(
-            title: "Station", coordinate: EventCoordinate(latitude: 35, longitude: 139)
+            title: "Station", coordinate: PlannerCoordinate(latitude: 35, longitude: 139)
         ))
         harness.store.setFirstEventOrigin(.currentLocation)
         let lunch = ArrivalFixtures.event("Lunch", start: ArrivalFixtures.hours(3))

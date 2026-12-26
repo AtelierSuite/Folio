@@ -19,7 +19,7 @@ struct DayLoadWidgetView: View {
     private var content: some View {
         if !entry.snapshot.canReadEvents {
             WidgetAccessRequiredView(kind: .event)
-                .padding()
+                .padding(family.isSystem ? .all : [])
         } else {
             switch family {
             #if os(iOS)

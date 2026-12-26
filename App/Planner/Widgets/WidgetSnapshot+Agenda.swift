@@ -23,10 +23,6 @@ extension WidgetSnapshot {
         Array(reminders.sorted(by: Self.isOrderedBefore).prefix(limit))
     }
 
-    public func remainingReminderCount(at date: Date, calendar: Calendar) -> Int {
-        todayReminders(at: date, calendar: calendar).count
-    }
-
     static func isOrderedBefore(_ first: ReminderItem, _ second: ReminderItem) -> Bool {
         switch (first.dueDate, second.dueDate) {
         case let (.some(firstDue), .some(secondDue)) where firstDue != secondDue:

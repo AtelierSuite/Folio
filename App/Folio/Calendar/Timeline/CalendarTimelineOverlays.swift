@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// Extra timeline layers (sleep, workouts, weather, alarms), each gated on `capabilities`.
 struct CalendarTimelineOverlays {
     let capabilities: PlatformCapabilities
     var weather: WeatherSnapshot = .empty

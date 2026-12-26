@@ -29,7 +29,9 @@ struct NotificationPlanDiffTests {
 
     @Test func replanningAnUnchangedPlanIsANoOp() {
         let planned = plan([NotificationFixtures.event("meeting", start: NotificationFixtures.hours(2))])
-        #expect(NotificationPlanDiff(planned: planned, pendingIdentifiers: planned.map(\.id)).isEmpty)
+        let diff = NotificationPlanDiff(planned: planned, pendingIdentifiers: planned.map(\.id))
+        #expect(diff.identifiersToRemove.isEmpty)
+        #expect(diff.notificationsToAdd.isEmpty)
     }
 
     @Test func movedEventReplacesItsRequest() {

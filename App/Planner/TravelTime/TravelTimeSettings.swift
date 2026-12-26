@@ -30,16 +30,7 @@ public struct TravelTimeSettings: @unchecked Sendable {
     }
 
     public var startingLocation: EventLocation? {
-        get {
-            defaults.data(forKey: Self.startingLocationKey)
-                .flatMap { try? JSONDecoder().decode(EventLocation.self, from: $0) }
-        }
-        nonmutating set {
-            if let newValue, let data = try? JSONEncoder().encode(newValue) {
-                defaults.set(data, forKey: Self.startingLocationKey)
-            } else {
-                defaults.removeObject(forKey: Self.startingLocationKey)
-            }
-        }
+        get { defaults.decoded(EventLocation.self, forKey: Self.startingLocationKey) }
+        nonmutating set { defaults.encode(newValue, forKey: Self.startingLocationKey) }
     }
 }

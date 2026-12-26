@@ -2,9 +2,7 @@ import Planner
 import SwiftUI
 
 extension View {
-    /// Brings running countdowns in line with the calendar at launch, on every change and
-    /// when the app comes back, so a moved event is followed and a deleted one ends. Finished
-    /// countdowns end on the way to the background, as the finish timer stops once suspended.
+    /// Finished countdowns end on the way to the background, as the finish timer stops once suspended.
     func reconcilesCountdowns(_ countdowns: EventCountdownManager) -> some View {
         modifier(CountdownReconciliationModifier(countdowns: countdowns))
     }

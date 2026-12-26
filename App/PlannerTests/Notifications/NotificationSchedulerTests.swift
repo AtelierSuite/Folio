@@ -25,6 +25,7 @@ struct NotificationSchedulerTests {
             styleSettings: NotificationStyleSettings(defaults: defaults),
             capabilities: PlatformCapabilities(platform: .iPhone, areLiveActivitiesSupported: true),
             visibilityStorage: CalendarVisibilityStorage(defaults: defaults),
+            flexTimeStorage: FlexTimeStorage(defaults: defaults),
             planner: NotificationFixtures.planner(),
             clock: { NotificationFixtures.now }
         )
@@ -65,6 +66,23 @@ struct NotificationSchedulerTests {
         #expect(center.pendingCount == 0)
         await scheduler.setEnabled(true)
         #expect(center.authorizationRequestCount == 1)
+    }
+
+    @Test func removesSnoozesOfRemindersCompletedElsewhere() async throws {
+        let open = CalendarItemReference(
+            externalIdentifier: "open", localIdentifier: "open", calendarIdentifier: "list-1", title: "Open"
+        )
+        let done = CalendarItemReference(
+            externalIdentifier: "done", localIdentifier: "done", calendarIdentifier: "list-1", title: "Done"
+        )
+        let center = FakeNotificationCenter()
+        center.snoozeReminder("folio.snooze.open", reference: open)
+        center.snoozeReminder("folio.snooze.done", reference: done)
+        let source = FakeCalendarDataSource(
+            reminders: [ReminderItem(reference: open, listIdentifier: "list-1", title: "Open")]
+        )
+        await makeScheduler(source: source, center: center, defaults: try makeDefaults()).replan()
+        #expect(await center.pendingIdentifiers() == ["folio.snooze.open"])
     }
 
     @Test func deniedPermissionLeavesNotificationsOff() async throws {
@@ -231,24 +249,14 @@ extension NotificationSchedulerTests {
         let defaults = try makeDefaults()
         let storage = FlexTimeStorage(defaults: defaults)
         storage.setDelay(3 * 3600, on: HolidayDay(date: NotificationFixtures.now, timeZone: Fixtures.calendar.timeZone))
-        let settings = NotificationSettings(defaults: defaults)
-        settings.isEnabled = true
         let center = FakeNotificationCenter(authorization: .authorized)
-        let scheduler = NotificationScheduler(
+        let scheduler = makeScheduler(
             source: FakeCalendarDataSource(events: [
                 NotificationFixtures.event("missed", start: NotificationFixtures.hours(-1)),
                 NotificationFixtures.event("tomorrow", start: NotificationFixtures.hours(24))
             ]),
             center: center,
-            alarmClient: FakeAlarmClient(),
-            alarmLedger: AlarmLedger(defaults: defaults),
-            settings: settings,
-            styleSettings: NotificationStyleSettings(defaults: defaults),
-            capabilities: PlatformCapabilities(platform: .iPhone, areLiveActivitiesSupported: true),
-            visibilityStorage: CalendarVisibilityStorage(defaults: defaults),
-            flexTimeStorage: storage,
-            planner: NotificationFixtures.planner(),
-            clock: { NotificationFixtures.now }
+            defaults: defaults
         )
         await scheduler.replan()
         #expect(center.pendingNotifications.map(\.fireDate).sorted() == [

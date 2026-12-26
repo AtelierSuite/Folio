@@ -10,9 +10,7 @@ public struct ReminderEntity: AppEntity, Identifiable, Sendable {
     /// The reminder's `CalendarItemReference.storageKey`, which survives sync.
     public let id: String
     public let reference: CalendarItemReference
-    public let listIdentifier: String
     public let hasDueTime: Bool
-    public let isReadOnly: Bool
 
     @Property(title: LocalizedStringResource("ReminderEntity.Title", table: "AppIntents", bundle: #bundle))
     public var title: String
@@ -29,9 +27,7 @@ public struct ReminderEntity: AppEntity, Identifiable, Sendable {
     public init(_ reminder: ReminderItem) {
         id = reminder.reference.storageKey
         reference = reminder.reference
-        listIdentifier = reminder.listIdentifier
         hasDueTime = reminder.hasDueTime
-        isReadOnly = reminder.isReadOnly
         title = reminder.title
         dueDate = reminder.dueDate
         isCompleted = reminder.isCompleted

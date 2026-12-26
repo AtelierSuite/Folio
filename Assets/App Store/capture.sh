@@ -88,6 +88,7 @@ run_test_once() {
 
 # MARK: - Capture
 
+exit_status=0
 for device in $DEVICES; do
   udid=$(simulator $device)
   for language in $LANGUAGES; do
@@ -102,6 +103,7 @@ for device in $DEVICES; do
       echo "captured $device/$language"
     else
       echo "failed to capture $device/$language"
+      exit_status=1
     fi
     # The App Store shows the countdown only on the iPhone, where Live Activities are always on.
     [[ $device == iPhone ]] || continue
@@ -113,7 +115,10 @@ for device in $DEVICES; do
       echo "captured $device/$language countdown"
     else
       echo "failed to capture $device/$language countdown"
+      exit_status=1
     fi
   done
   xcrun simctl shutdown $udid
 done
+
+exit $exit_status

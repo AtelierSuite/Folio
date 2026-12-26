@@ -59,12 +59,21 @@ public struct UserNotificationCenterClient: NotificationCenterClient {
     }
 
     public func deliveredReminderReferences() async -> [String: CalendarItemReference] {
+        reminderReferences(in: await center.deliveredNotifications().map(\.request))
+    }
+
+    public func snoozedReminderReferences() async -> [String: CalendarItemReference] {
+        let pending = await center.pendingNotificationRequests()
+        return reminderReferences(in: pending.filter { NotificationSnooze.isSnooze($0.identifier) })
+    }
+
+    private func reminderReferences(in requests: [UNNotificationRequest]) -> [String: CalendarItemReference] {
         var references: [String: CalendarItemReference] = [:]
-        for notification in await center.deliveredNotifications() {
-            let userInfo = notification.request.content.userInfo
+        for request in requests {
+            let userInfo = request.content.userInfo
             if NotificationUserInfo.kind(from: userInfo) == .reminder,
                let reference = NotificationUserInfo.reference(from: userInfo) {
-                references[notification.request.identifier] = reference
+                references[request.identifier] = reference
             }
         }
         return references

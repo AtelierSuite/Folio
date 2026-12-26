@@ -23,12 +23,7 @@ public final class CoreLocationLeaveLocator: NSObject, LeaveLocating {
     }
 
     public func requestAuthorization() {
-        switch manager.authorizationStatus {
-        case .notDetermined, .authorizedWhenInUse:
-            manager.requestAlwaysAuthorization()
-        default:
-            break
-        }
+        manager.requestAlwaysAuthorizationIfUndecided()
     }
 
     public func currentCoordinate() async -> PlannerCoordinate? {

@@ -11,7 +11,7 @@ public struct WidgetWeatherReader: Sendable {
     }
 
     public func dailyWeather(forDaysStarting dayStarts: [Date], calendar: Calendar) -> [Date: DailyWeather] {
-        guard settings.isEnabled, let home = homeCoordinate else { return [:] }
+        guard settings.isEnabled, let home = settings.homeCoordinate else { return [:] }
         let location = WeatherLocationKey(home)
         var weather: [Date: DailyWeather] = [:]
         for dayStart in dayStarts {
@@ -21,22 +21,15 @@ public struct WidgetWeatherReader: Sendable {
     }
 
     public func hourlyWeather(forDaysStarting dayStarts: [Date], calendar: Calendar) -> [HourlyWeather] {
-        guard settings.isEnabled, let home = homeCoordinate else { return [] }
+        guard settings.isEnabled, let home = settings.homeCoordinate else { return [] }
         let location = WeatherLocationKey(home)
         return dayStarts.flatMap { cache.entry(for: location, dayStart: $0, calendar: calendar)?.day.hourly ?? [] }
     }
 
     public func hourlyWeather(at date: Date, calendar: Calendar) -> HourlyWeather? {
-        guard settings.isEnabled, let home = homeCoordinate else { return nil }
+        guard settings.isEnabled, let home = settings.homeCoordinate else { return nil }
         let dayStart = calendar.startOfDay(for: date)
         let entry = cache.entry(for: WeatherLocationKey(home), dayStart: dayStart, calendar: calendar)
         return entry?.day.hour(containing: date)
-    }
-
-    private var homeCoordinate: PlannerCoordinate? {
-        switch settings.locationMode {
-        case .chosen: settings.chosenPlace?.coordinate
-        case .current: settings.lastLocationFix?.coordinate
-        }
     }
 }

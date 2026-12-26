@@ -33,26 +33,20 @@ public struct WeatherSettings: @unchecked Sendable {
     }
 
     public var chosenPlace: WeatherPlace? {
-        get { decoded(WeatherPlace.self, forKey: Self.chosenPlaceKey) }
-        nonmutating set { encode(newValue, forKey: Self.chosenPlaceKey) }
+        get { defaults.decoded(WeatherPlace.self, forKey: Self.chosenPlaceKey) }
+        nonmutating set { defaults.encode(newValue, forKey: Self.chosenPlaceKey) }
     }
 
     /// The last current location the app saw, for widgets that can't ask for one.
     public var lastLocationFix: WeatherLocationFix? {
-        get { decoded(WeatherLocationFix.self, forKey: Self.lastLocationFixKey) }
-        nonmutating set { encode(newValue, forKey: Self.lastLocationFixKey) }
+        get { defaults.decoded(WeatherLocationFix.self, forKey: Self.lastLocationFixKey) }
+        nonmutating set { defaults.encode(newValue, forKey: Self.lastLocationFixKey) }
     }
 
-    private func decoded<Value: Decodable>(_ type: Value.Type, forKey key: String) -> Value? {
-        guard let data = defaults.data(forKey: key) else { return nil }
-        return try? JSONDecoder().decode(type, from: data)
-    }
-
-    private func encode(_ value: (some Encodable)?, forKey key: String) {
-        if let value, let data = try? JSONEncoder().encode(value) {
-            defaults.set(data, forKey: key)
-        } else {
-            defaults.removeObject(forKey: key)
+    public var homeCoordinate: PlannerCoordinate? {
+        switch locationMode {
+        case .chosen: chosenPlace?.coordinate
+        case .current: lastLocationFix?.coordinate
         }
     }
 }

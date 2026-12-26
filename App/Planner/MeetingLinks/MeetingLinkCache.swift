@@ -5,12 +5,8 @@ import Synchronization
 final class MeetingLinkCache: Sendable {
     static let shared = MeetingLinkCache()
 
-    private let entryLimit: Int
+    private static let entryLimit = 1000
     private let entries = Mutex<[MeetingLinkSource: MeetingLink?]>([:])
-
-    init(entryLimit: Int = 1000) {
-        self.entryLimit = entryLimit
-    }
 
     func link(for source: MeetingLinkSource) -> MeetingLink? {
         if let cached = entries.withLock({ $0[source] }) {
@@ -18,15 +14,11 @@ final class MeetingLinkCache: Sendable {
         }
         let detected = MeetingLinkDetector.link(url: source.url, texts: [source.location, source.notes])
         entries.withLock { entries in
-            if entries.count >= entryLimit {
+            if entries.count >= Self.entryLimit {
                 entries.removeAll(keepingCapacity: true)
             }
             entries[source] = .some(detected)
         }
         return detected
-    }
-
-    var count: Int {
-        entries.withLock { $0.count }
     }
 }

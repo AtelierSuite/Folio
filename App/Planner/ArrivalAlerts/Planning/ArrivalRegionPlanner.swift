@@ -4,15 +4,10 @@ import Foundation
 public struct ArrivalRegionPlanner: Sendable {
     public static let regionLimit = 20
 
-    public var limit: Int
-    public var radius: Double
-    public var window: ArrivalWindow
+    public let radius: Double = 150
+    public let window = ArrivalWindow()
 
-    public init(limit: Int = regionLimit, radius: Double = 150, window: ArrivalWindow = ArrivalWindow()) {
-        self.limit = min(limit, Self.regionLimit)
-        self.radius = radius
-        self.window = window
-    }
+    public init() {}
 
     public func candidate(for event: CalendarEvent, at coordinate: PlannerCoordinate) -> ArrivalCandidate? {
         window.interval(for: event).map { ArrivalCandidate(event: event, coordinate: coordinate, window: $0) }
@@ -37,7 +32,7 @@ public struct ArrivalRegionPlanner: Sendable {
                 distance: currentCoordinate.map(region.coordinate.distance(to:)) ?? 0
             )
         }
-        return ranked.sorted().prefix(limit).map(\.region)
+        return ranked.sorted().prefix(Self.regionLimit).map(\.region)
     }
 }
 

@@ -29,12 +29,6 @@ struct EditNoteIntent: AppIntent {
         }
     }
 
-    init() {}
-
-    init(note: NoteEntity) {
-        self.note = note
-    }
-
     @MainActor
     func perform() async throws -> some ReturnsValue<NoteEntity> & ProvidesDialog {
         let edited = try await NoteIntentActions(library: library).edit(note, newTitle: newTitle, newText: newText)

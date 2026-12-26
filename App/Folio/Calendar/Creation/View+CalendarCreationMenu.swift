@@ -2,7 +2,6 @@ import Planner
 import SwiftUI
 
 extension View {
-    /// Lets a double tap on an empty part of the calendar open a menu there to add an event or reminder.
     func calendarCreationMenu(calendar: Calendar) -> some View {
         modifier(CalendarCreationMenuModifier(calendar: calendar))
     }

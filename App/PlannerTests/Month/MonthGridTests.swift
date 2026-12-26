@@ -10,20 +10,20 @@ struct MonthGridTests {
         #expect(grid.days.first?.date == Support.date(2026, 9, 27))
         #expect(grid.days.last?.date == Support.date(2026, 10, 31))
         #expect(grid.weeks.count == 5)
-        #expect(grid.orderedWeekdays == [1, 2, 3, 4, 5, 6, 7])
+        #expect(grid.calendar.orderedWeekdays == [1, 2, 3, 4, 5, 6, 7])
     }
 
     @Test func mondayFirstLocaleStartsRowsOnMonday() {
         let grid = Support.grid(2026, 10, calendar: Support.calendar(locale: "de_DE"))
         #expect(grid.days.first?.date == Support.date(2026, 9, 28))
         #expect(grid.days.last?.date == Support.date(2026, 11, 1))
-        #expect(grid.orderedWeekdays == [2, 3, 4, 5, 6, 7, 1])
+        #expect(grid.calendar.orderedWeekdays == [2, 3, 4, 5, 6, 7, 1])
     }
 
     @Test func saturdayFirstWeekdayStartsRowsOnSaturday() {
         let grid = Support.grid(2026, 10, calendar: Support.calendar(locale: "en_US", firstWeekday: 7))
         #expect(grid.days.first?.date == Support.date(2026, 9, 26))
-        #expect(grid.orderedWeekdays == [7, 1, 2, 3, 4, 5, 6])
+        #expect(grid.calendar.orderedWeekdays == [7, 1, 2, 3, 4, 5, 6])
         #expect(grid.weeks.count == 6)
     }
 
@@ -60,7 +60,6 @@ struct MonthGridTests {
     @Test func daysFollowEachOtherAcrossDaylightSavingChanges() {
         let grid = Support.grid(2026, 11, calendar: Support.calendar(locale: "en_US"))
         #expect(zip(grid.days, grid.days.dropFirst()).allSatisfy { $0.interval.end == $1.interval.start })
-        #expect(grid.day(containing: Support.date(2026, 11, 1, 23))?.dayOfMonth == 1)
         #expect(grid.span?.end == Support.date(2026, 12, 6))
     }
 

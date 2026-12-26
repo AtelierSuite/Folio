@@ -3,15 +3,15 @@ import Foundation
 public struct EventLocation: Codable, Sendable, Hashable {
     public var title: String
     public var address: String?
-    public var coordinate: EventCoordinate?
+    public var coordinate: PlannerCoordinate?
 
-    public init(title: String, address: String? = nil, coordinate: EventCoordinate? = nil) {
+    public init(title: String, address: String? = nil, coordinate: PlannerCoordinate? = nil) {
         self.title = title
         self.address = address.flatMap { $0.isEmpty ? nil : $0 }
         self.coordinate = coordinate
     }
 
-    public init?(text: String?, coordinate: EventCoordinate? = nil) {
+    public init?(text: String?, coordinate: PlannerCoordinate? = nil) {
         let lines = (text ?? "")
             .split(separator: "\n", maxSplits: 1)
             .map { $0.trimmingCharacters(in: .whitespaces) }
@@ -21,15 +21,5 @@ public struct EventLocation: Codable, Sendable, Hashable {
 
     public var text: String {
         [title, address].compactMap(\.self).joined(separator: "\n")
-    }
-}
-
-public struct EventCoordinate: Codable, Sendable, Hashable {
-    public var latitude: Double
-    public var longitude: Double
-
-    public init(latitude: Double, longitude: Double) {
-        self.latitude = latitude
-        self.longitude = longitude
     }
 }

@@ -47,7 +47,7 @@ extension WidgetSnapshot {
             event: event,
             leaveDate: leaveByPlan.leaveDate(for: event),
             travelTime: leaveByPlan.travelTime,
-            transport: leaveByPlan.travelTransport,
+            transport: leaveByPlan.transport,
             needsUmbrella: (leaveByRainChance ?? 0) >= WidgetLeaveBy.rainThreshold
         )
     }

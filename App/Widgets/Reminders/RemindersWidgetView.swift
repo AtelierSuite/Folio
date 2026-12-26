@@ -14,7 +14,7 @@ struct RemindersWidgetView: View {
             WidgetTitleBarLayout {
                 RemindersHeader(count: entry.snapshot.reminders.count)
             } content: {
-                RemindersChecklist(reminders: entry.snapshot.checklist(limit: rowLimit))
+                RemindersChecklist(reminders: entry.snapshot.checklist(limit: rowLimit), date: entry.date)
             }
         }
     }
@@ -29,6 +29,7 @@ struct RemindersWidgetView: View {
 
 struct RemindersChecklist: View {
     let reminders: [ReminderItem]
+    let date: Date
 
     var body: some View {
         if reminders.isEmpty {
@@ -36,7 +37,7 @@ struct RemindersChecklist: View {
         } else {
             ViewThatFits(in: .vertical) {
                 ForEach((1...reminders.count).reversed(), id: \.self) { rowCount in
-                    RemindersChecklistRows(reminders: reminders.prefix(rowCount))
+                    RemindersChecklistRows(reminders: reminders.prefix(rowCount), date: date)
                 }
             }
         }
@@ -45,11 +46,12 @@ struct RemindersChecklist: View {
 
 struct RemindersChecklistRows: View {
     let reminders: ArraySlice<ReminderItem>
+    let date: Date
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(reminders) { reminder in
-                WidgetReminderRow(reminder: reminder)
+                WidgetReminderRow(reminder: reminder, date: date)
             }
         }
     }

@@ -1,9 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The part of the glow that runs under events, from the leading edge of today's column.
-/// Its width follows the curve, so it reaches furthest at the peaks, and it fades as today's
-/// column scrolls out of view.
 struct EnergyBleedView: View {
     let context: TimelineLayerContext
 
@@ -25,7 +22,6 @@ struct EnergyBleedView: View {
         }
     }
 
-    /// How much of the view is inside the horizontal scroll view's visible bounds, from 0 to 1.
     private nonisolated static func onScreenFraction(of proxy: GeometryProxy) -> Double {
         guard let viewport = proxy.bounds(of: .scrollView(axis: .horizontal)), proxy.size.width > 0 else {
             return 1
@@ -35,7 +31,6 @@ struct EnergyBleedView: View {
     }
 }
 
-/// The glow for one day column, drawn from its leading edge.
 private struct EnergyDayBleedView: View {
     let curve: EnergyCurve
     let hourHeight: CGFloat

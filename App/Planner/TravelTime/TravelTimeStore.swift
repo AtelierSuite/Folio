@@ -77,8 +77,4 @@ public final class TravelTimeStore {
         startingLocation = settings.startingLocation
         revision += 1
     }
-
-    public var hasLocationAccess: Bool {
-        locator?.authorizationStatus == .granted
-    }
 }

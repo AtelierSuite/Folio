@@ -25,10 +25,6 @@ extension NotificationScheduler {
         await replan()
     }
 
-    public func refreshAuthorization() async {
-        authorization = await center.authorization()
-    }
-
     private func requestAuthorizationIfNeeded() async -> NotificationAuthorization {
         let current = await center.authorization()
         guard current == .notDetermined else { return current }

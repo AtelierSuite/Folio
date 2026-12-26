@@ -1,7 +1,6 @@
 import Planner
 import SwiftUI
 
-/// The hour grid, layers and cards of one page.
 struct TimelinePageGridView: View {
     @Environment(TimelineDragController.self) private var drag: TimelineDragController?
     let layout: TimelineLayout

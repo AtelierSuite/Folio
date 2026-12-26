@@ -7,8 +7,7 @@ struct OpenMeteoAirQualityResponse: Decodable {
         hourly.time.indices.map { index in
             AirQualityHour(
                 date: Date(timeIntervalSince1970: hourly.time[index]),
-                usAQI: hourly.usAQI.flatMap { value(at: index, in: $0) }.map { Int($0.rounded()) },
-                fineParticles: hourly.fineParticles.flatMap { value(at: index, in: $0) }
+                usAQI: hourly.usAQI.flatMap { value(at: index, in: $0) }.map { Int($0.rounded()) }
             )
         }
     }
@@ -21,11 +20,9 @@ struct OpenMeteoAirQualityResponse: Decodable {
 struct OpenMeteoAirQualityHourly: Decodable {
     let time: [TimeInterval]
     let usAQI: [Double?]?
-    let fineParticles: [Double?]?
 
     enum CodingKeys: String, CodingKey {
         case time
         case usAQI = "us_aqi"
-        case fineParticles = "pm2_5"
     }
 }
