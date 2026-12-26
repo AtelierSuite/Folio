@@ -13,6 +13,8 @@ public enum MarkdownFileNames {
         #"\s+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\))\s*$"#
     )
     private static let asciiPunctuation = CharacterSet(charactersIn: ##"!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~"##)
+    private static let maxFallbackTargets = 8
+    private static let maxParenDepth = 32
 
     public static func names(in text: String) -> Set<String> {
         var names = Set<String>()
@@ -34,13 +36,16 @@ public enum MarkdownFileNames {
         return names
     }
 
-    private static func inlineLinkTargets(in text: String) -> [String] {
+    static func inlineLinkTargets(in text: String) -> [String] {
         var targets: [String] = []
         var searchStart = text.startIndex
+        var lineEnd = text.startIndex
         while let marker = text.range(of: "](", range: searchStart..<text.endIndex) {
             let contentStart = marker.upperBound
             searchStart = contentStart
-            let lineEnd = text[contentStart...].firstIndex(of: "\n") ?? text.endIndex
+            if contentStart >= lineEnd {
+                lineEnd = text[contentStart...].firstIndex(of: "\n") ?? text.endIndex
+            }
             targets.append(contentsOf: extractInlineTargets(from: text[contentStart..<lineEnd]))
         }
         return targets
@@ -48,7 +53,7 @@ public enum MarkdownFileNames {
 
     private static func extractInlineTargets(from lineSlice: Substring) -> [String] {
         var start = lineSlice.startIndex
-        while start < lineSlice.endIndex && (lineSlice[start] == " " || lineSlice[start] == "\t") {
+        while start < lineSlice.endIndex && isHorizontalWhitespace(lineSlice[start]) {
             start = lineSlice.index(after: start)
         }
         guard start < lineSlice.endIndex else { return [] }
@@ -83,9 +88,11 @@ public enum MarkdownFileNames {
         var activeQuote: Character?
         var isEscaped = false
         var previousWasWhitespace = false
+        var fallbackClosers: [Substring.Index] = []
 
         while cursor < remaining.endIndex {
             let character = remaining[cursor]
+            recordFallbackCloser(character, at: cursor, into: &fallbackClosers)
             if isEscaped {
                 isEscaped = false
                 previousWasWhitespace = false
@@ -95,29 +102,45 @@ public enum MarkdownFileNames {
             } else if let quote = activeQuote {
                 if character == quote { activeQuote = nil }
                 previousWasWhitespace = false
-            } else if (character == "\"" || character == "'") && previousWasWhitespace {
+            } else if isQuote(character) && previousWasWhitespace {
                 activeQuote = character
                 previousWasWhitespace = false
             } else if character == "(" {
                 parenDepth += 1
+                if parenDepth > maxParenDepth { break }
                 previousWasWhitespace = false
             } else if character == ")" {
                 if parenDepth == 0 {
-                    var targets = [String(remaining[..<cursor])]
-                    targets.append(contentsOf: trailingUnbalancedTargets(in: remaining, after: cursor))
-                    return targets
+                    return [String(remaining[..<cursor])]
+                        + trailingUnbalancedTargets(in: remaining, after: cursor)
                 }
                 parenDepth -= 1
                 previousWasWhitespace = false
             } else {
-                previousWasWhitespace = character == " " || character == "\t"
+                previousWasWhitespace = isHorizontalWhitespace(character)
             }
             cursor = remaining.index(after: cursor)
         }
 
-        return remaining.indices
-            .filter { remaining[$0] == ")" }
-            .map { String(remaining[..<$0]) }
+        return fallbackClosers.map { String(remaining[..<$0]) }
+    }
+
+    private static func recordFallbackCloser(
+        _ character: Character,
+        at index: Substring.Index,
+        into fallbackClosers: inout [Substring.Index]
+    ) {
+        if character == ")", fallbackClosers.count < maxFallbackTargets {
+            fallbackClosers.append(index)
+        }
+    }
+
+    private static func isHorizontalWhitespace(_ character: Character) -> Bool {
+        character == " " || character == "\t"
+    }
+
+    private static func isQuote(_ character: Character) -> Bool {
+        character == "\"" || character == "'"
     }
 
     private static func trailingUnbalancedTargets(
@@ -126,9 +149,9 @@ public enum MarkdownFileNames {
     ) -> [String] {
         var targets: [String] = []
         var cursor = remaining.index(after: closingParen)
-        while cursor < remaining.endIndex {
+        while cursor < remaining.endIndex, targets.count < maxFallbackTargets {
             let character = remaining[cursor]
-            if character == " " || character == "\t" {
+            if isHorizontalWhitespace(character) {
                 break
             }
             if character == ")" {

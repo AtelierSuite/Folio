@@ -1,4 +1,4 @@
-import Planner
+@testable import Planner
 import Testing
 
 struct MarkdownFileNamesTests {
@@ -34,5 +34,28 @@ struct MarkdownFileNamesTests {
     ])
     func findsTheFileName(text: String, expected: String) {
         #expect(MarkdownFileNames.names(in: text).contains(expected))
+    }
+
+    @Test
+    func limitsFallbackTargetsOnLongLineWithUnclosedLinks() {
+        let repetitions = 100
+        let line = String(repeating: "see [a](b (c [d](e.png) ", count: repetitions)
+            + "![](assets/plan[2](final).png)"
+
+        let targets = MarkdownFileNames.inlineLinkTargets(in: line)
+        #expect(targets.count <= repetitions * 10)
+
+        let names = MarkdownFileNames.names(in: line)
+        #expect(names.contains("e.png"))
+        #expect(names.contains("plan[2](final).png"))
+    }
+
+    @Test
+    func limitsTrailingUnbalancedTargets() {
+        let text = "![](assets/a)b.png" + String(repeating: ")", count: 40)
+
+        let targets = MarkdownFileNames.inlineLinkTargets(in: text)
+        #expect(targets.count <= 10)
+        #expect(MarkdownFileNames.names(in: text).contains("a)b.png"))
     }
 }
