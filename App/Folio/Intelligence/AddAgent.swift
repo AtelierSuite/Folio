@@ -184,7 +184,6 @@ final class AddAgent {
     private func respond(to input: String, history: [String], instructions: String) async throws -> String {
         let kind = try await classify(input, history: history)
         if kind == .createEventOrReminder, !timedByClock {
-            if !alarms.isSupported && (answeringAlarm || mentionsAlarm(input)) { throw LookupError.finished }
             timedByClock = try await !countsFromEvent()
         }
         do {

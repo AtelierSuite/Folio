@@ -126,10 +126,6 @@ extension AddAgent {
             return pose(String(localized: "TimePassed", table: "Intelligence"))
         }
         if draft.kind == "alarm" {
-            guard alarms.isSupported else {
-                attemptedWrite = true
-                return showFailure(LookupError.finished)
-            }
             return await ring(at: time, label: draft.title)
         }
         try await save(draft, at: time)

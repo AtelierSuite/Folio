@@ -86,6 +86,7 @@ extension AddAgent {
             return
         }
         #endif
+        guard alarms.isSupported else { return showFailure(LookupError.finished) }
         let known = Set(alarms.alarms.map(\.id))
         switch await alarms.add(at: date, label: label) {
         case .scheduled:
