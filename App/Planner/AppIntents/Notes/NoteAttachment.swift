@@ -14,7 +14,8 @@ public struct NoteAttachment: Sendable, Equatable {
     }
 
     func markdownLink(to path: String) -> String {
-        let encodedPath = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path
-        return isImage ? "![\(fileName)](\(encodedPath))" : "[\(fileName)](\(encodedPath))"
+        let label = MarkdownImageReference.label(fileName)
+        let encodedPath = MarkdownImageReference.encodedPath(path)
+        return isImage ? "![\(label)](\(encodedPath))" : "[\(label)](\(encodedPath))"
     }
 }

@@ -2,7 +2,7 @@ import Foundation
 
 extension MarkdownHighlighter {
     private static let inlineCode = expression(#"(`+)(?!`)(.+?)(?<!`)\1(?!`)"#)
-    private static let link = expression(#"!?\[([^\]\n]*)\]\(([^)\n]*)\)"#)
+    private static let link = expression(#"!?\[([^\]\n]*)\]\(((?:\([^()\n]*\)|[^)\n])*)\)"#)
     private static let bold = expression(#"(\*\*|__)(?=\S)(.+?)(?<=\S)\1"#)
     private static let italic = expression(
         #"(?<![*\w])\*(?![*\s])(.+?)(?<![*\s])\*(?![*\w])|(?<![_\w])_(?![_\s])(.+?)(?<![_\s])_(?![_\w])"#
