@@ -21,6 +21,8 @@ import sys
 import tempfile
 import wave
 
+from logic_samples import read_instrument
+
 SAMPLE_RATE = 44100
 ENCODING = "BEI16"
 TAU = 2 * math.pi
@@ -61,23 +63,7 @@ class SampledPiano:
         if not os.path.exists(instrument_path) or not os.path.exists(samples_path):
             raise FileNotFoundError("The piano sounds need Logic Pro's Steinway Grand Piano sound library")
         self.samples_path = samples_path
-        self.groups, self.zones = [], []
-        with open(instrument_path, "rb") as handle:
-            data = handle.read()
-        position = 0
-        while position + 84 <= len(data):
-            signature, size = struct.unpack("<II", data[position:position + 8])
-            name = data[position + 20:position + 84].split(b"\0")[0].decode("latin-1")
-            body = data[position + 84:position + 84 + size]
-            kind = (signature >> 24) & 0x0F
-            if kind == 1:
-                self.zones.append({
-                    "root": body[1], "fine": struct.unpack("b", body[2:3])[0], "low": body[6], "high": body[7],
-                    "start": struct.unpack("<i", body[12:16])[0], "end": struct.unpack("<i", body[16:20])[0],
-                    "group": struct.unpack("<i", body[88:92])[0]})
-            elif kind == 2:
-                self.groups.append({"name": name, "low": body[5], "high": body[6]})
-            position += 84 + size
+        self.groups, self.zones = read_instrument(instrument_path)
         self.data_offset = self._data_offset()
 
     def _data_offset(self):
@@ -582,11 +568,11 @@ def write_without_clipping(samples, path, ceiling_decibels=-1.0):
     raise RuntimeError(f"{path} still peaks at {20 * math.log10(peak):.2f} dBFS")
 
 
-def main():
+def main(sounds=SOUNDS):
     output = sys.argv[1] if len(sys.argv) > 1 else "."
     only = set(sys.argv[2:])
     os.makedirs(output, exist_ok=True)
-    for name, generator in SOUNDS.items():
+    for name, generator in sounds.items():
         if only and name not in only:
             continue
         samples = generator()

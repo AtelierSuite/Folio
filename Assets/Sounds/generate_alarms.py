@@ -21,8 +21,6 @@ Written at 44.1 kHz as 16-bit linear PCM, like the notification sounds, with gen
 
 import collections
 import math
-import os
-import sys
 
 import generate
 import logic_samples
@@ -377,17 +375,5 @@ SOUNDS = {
 }
 
 
-def main():
-    output = sys.argv[1] if len(sys.argv) > 1 else "."
-    only = set(sys.argv[2:])
-    os.makedirs(output, exist_ok=True)
-    for name, generator in SOUNDS.items():
-        if only and name not in only:
-            continue
-        samples = generator()
-        peak = generate.write_without_clipping(samples, os.path.join(output, f"{name}.caf"))
-        print(f"{name}: {len(samples) / SAMPLE_RATE:.2f}s, peak {20 * math.log10(peak):.2f} dBFS")
-
-
 if __name__ == "__main__":
-    main()
+    generate.main(SOUNDS)

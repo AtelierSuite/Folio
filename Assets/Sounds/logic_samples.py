@@ -118,29 +118,35 @@ def normalized(samples):
     return [value / loudest for value in samples]
 
 
+def read_instrument(path):
+    """The velocity groups and key zones of a legacy EXS instrument."""
+    groups, zones = [], []
+    with open(path, "rb") as handle:
+        data = handle.read()
+    position = 0
+    while position + 84 <= len(data):
+        signature, size = struct.unpack("<II", data[position:position + 8])
+        name = data[position + 20:position + 84].split(b"\0")[0].decode("latin-1")
+        body = data[position + 84:position + 84 + size]
+        kind = (signature >> 24) & 0x0F
+        if kind == 1:
+            zones.append({
+                "root": body[1], "fine": struct.unpack("b", body[2:3])[0], "low": body[6], "high": body[7],
+                "quiet": body[9], "loud": body[10],
+                "start": struct.unpack("<i", body[12:16])[0], "end": struct.unpack("<i", body[16:20])[0],
+                "group": struct.unpack("<i", body[88:92])[0]})
+        elif kind == 2:
+            groups.append({"name": name, "low": body[5], "high": body[6]})
+        position += 84 + size
+    return groups, zones
+
+
 class Multisample:
     """A Logic Sampler instrument: zones choose the recording nearest the key, by velocity and round robin."""
 
     def __init__(self, instrument, recording):
         self.recording = os.path.join(SAMPLES, recording)
-        self.groups, self.zones = [], []
-        with open(os.path.join(INSTRUMENTS, instrument), "rb") as handle:
-            data = handle.read()
-        position = 0
-        while position + 84 <= len(data):
-            signature, size = struct.unpack("<II", data[position:position + 8])
-            name = data[position + 20:position + 84].split(b"\0")[0].decode("latin-1")
-            body = data[position + 84:position + 84 + size]
-            kind = (signature >> 24) & 0x0F
-            if kind == 1:
-                self.zones.append({
-                    "root": body[1], "fine": struct.unpack("b", body[2:3])[0], "low": body[6], "high": body[7],
-                    "quiet": body[9], "loud": body[10],
-                    "start": struct.unpack("<i", body[12:16])[0], "end": struct.unpack("<i", body[16:20])[0],
-                    "group": struct.unpack("<i", body[88:92])[0]})
-            elif kind == 2:
-                self.groups.append({"name": name, "low": body[5], "high": body[6]})
-            position += 84 + size
+        self.groups, self.zones = read_instrument(os.path.join(INSTRUMENTS, instrument))
 
     def note(self, key, velocity=100, take=0, length=None):
         matches = []
