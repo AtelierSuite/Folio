@@ -126,6 +126,9 @@ struct PollSummaryView: View {
         do {
             poll = try await PollHoldWriter.confirm(hold, in: poll, store: store)
         } catch {
+            if let saved = SchedulingPollStore.shared.poll(withID: poll.id) {
+                poll = saved
+            }
             errorMessage = error.localizedDescription
         }
     }

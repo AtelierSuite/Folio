@@ -175,6 +175,9 @@ struct EventDetailPollSection: View {
         do {
             localPoll = try await PollHoldWriter.confirm(hold, in: poll, store: store)
         } catch {
+            if let saved = SchedulingPollStore.shared.poll(withID: poll.id) {
+                localPoll = saved
+            }
             errorMessage = error.localizedDescription
         }
     }
