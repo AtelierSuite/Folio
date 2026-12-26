@@ -1,6 +1,9 @@
 import CoreData
 import Foundation
+import os
 import SwiftData
+
+private let noteIndexLog = Logger(subsystem: "com.tsubuzaki.Folio", category: "NoteIndex")
 
 /// Folio's note index. Links live in a store synced through CloudKit; what was read from each note lives in a
 /// store on the device whose name carries its format version, so a new format simply starts a fresh store.
@@ -28,9 +31,14 @@ public final class NoteIndexStore {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         removeOutdatedFileStores(in: directory)
         let syncsLinks = NotesLocation.isICloudAvailable
-        let container = (try? makeContainer(in: directory, syncsLinks: syncsLinks))
-            ?? (try? makeContainer(in: directory, syncsLinks: false))
-        return container.map(NoteIndexStore.init(container:)) ?? inMemory()
+        for syncsLinks in syncsLinks ? [true, false] : [false] {
+            do {
+                return NoteIndexStore(container: try makeContainer(in: directory, syncsLinks: syncsLinks))
+            } catch {
+                noteIndexLog.error("Couldn't open the note index, syncing links \(syncsLinks): \(error)")
+            }
+        }
+        return inMemory()
     }
 
     public static var defaultDirectory: URL {
@@ -48,7 +56,11 @@ public final class NoteIndexStore {
     }
 
     func save() {
-        try? context.save()
+        do {
+            try context.save()
+        } catch {
+            noteIndexLog.error("Couldn't save the note index: \(error)")
+        }
     }
 
     private static let fullSchema = Schema([NoteLinkRecord.self, NoteFileRecord.self, NoteRemovalCandidate.self])
