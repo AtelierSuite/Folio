@@ -8,7 +8,7 @@ export const LIMITS = {
   maxResponseCiphertextChars: 4_096,
   maxResponsesPerPoll: 100,
   minTtlSeconds: 60 * 60,
-  maxTtlSeconds: 90 * 24 * 60 * 60,
+  maxTtlSeconds: 400 * 24 * 60 * 60,
   defaultTtlSeconds: 14 * 24 * 60 * 60,
   pollIdLength: 12,
 } as const;

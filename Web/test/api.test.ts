@@ -327,3 +327,19 @@ test("worker serves Atelier Folio favicon and create/poll HTML pages", async () 
   assert.ok(pollHtml.includes('data-mode="poll"'));
   assert.ok(pollHtml.includes('data-poll-id="AbCd1234EfGh"'));
 });
+
+test("polls for dates months away keep the requested expiry", async () => {
+  const { db } = createFakeD1();
+  const now = 1_800_000_000;
+  const expiresAt = now + 130 * 24 * 60 * 60;
+  const created = await handleCreatePoll(
+    new Request("https://poll.example/api/polls", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ciphertext: "v1.poll", hostToken: "host-secret-token-1234567890", expiresAt }),
+    }),
+    { DB: db },
+    now
+  );
+  assert.equal(((await created.json()) as { ex: number }).ex, expiresAt);
+});
