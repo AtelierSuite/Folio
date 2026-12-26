@@ -74,6 +74,17 @@ struct RemotePollSheet: View {
             } message: { option in
                 Text(option.startDate.formatted(date: .complete, time: .shortened))
             }
+            .alert(
+                String(localized: "Alert.ActionFailed", table: "SchedulingPoll"),
+                isPresented: Binding(
+                    get: { remotePoll != nil && errorMessage != nil },
+                    set: { if !$0 { errorMessage = nil } }
+                )
+            ) {
+                Button(role: .cancel) {}
+            } message: {
+                Text(errorMessage ?? "")
+            }
         }
         .task(id: link) {
             await load()
