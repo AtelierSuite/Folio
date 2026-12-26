@@ -14,7 +14,6 @@ struct UndoTestContext {
     init(
         events: [CalendarEvent] = [],
         reminders: [ReminderItem] = [],
-        library: NotesLibrary? = nil,
         toastDuration: Duration = .seconds(60)
     ) async throws {
         source = FakeCalendarDataSource(
@@ -35,7 +34,7 @@ struct UndoTestContext {
             now: { today }
         ).loaded()
         coordinator = UndoCoordinator(
-            store: store, library: library, toastDuration: toastDuration, assistiveToastDuration: toastDuration
+            store: store, toastDuration: toastDuration, assistiveToastDuration: toastDuration
         )
         undoManager = UndoManager()
         undoManager.groupsByEvent = false

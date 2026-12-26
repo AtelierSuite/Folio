@@ -20,7 +20,6 @@ struct SettingsCloudSyncTests {
     init() {
         let suiteName = "SettingsCloudSyncTests.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName) ?? .standard
-        defaults.removePersistentDomain(forName: suiteName)
         sync = SettingsCloudSync(
             domains: [SyncedDefaultsDomain(defaults: defaults, keys: ["Synced", "Other"])],
             cloud: cloud,

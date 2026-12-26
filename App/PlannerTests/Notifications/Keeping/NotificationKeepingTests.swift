@@ -25,7 +25,7 @@ struct NotificationKeepingTests {
     private func eventContent() throws -> (PlannedNotification, UNNotificationContent) {
         let event = NotificationActionFixtures.event()
         let notification = try #require(NotificationActionFixtures.planned(event))
-        return (notification, NotificationActionFixtures.content(notification))
+        return (notification, UNNotificationContent.make(notification))
     }
 
     @Test func tappingAnEventAlertKeepsASilentCopy() async throws {
@@ -79,7 +79,7 @@ struct NotificationKeepingTests {
         let notification = try #require(NotificationActionFixtures.plannedReminder())
         await makeHandler().handle(
             actionIdentifier: UNNotificationDefaultActionIdentifier,
-            content: NotificationActionFixtures.content(notification)
+            content: UNNotificationContent.make(notification)
         )
         #expect(keeper.kept.isEmpty)
     }

@@ -29,6 +29,7 @@ final class UndoToastTests: XCTestCase {
         app.terminate()
         let relaunched = launch(seeding: false)
         XCTAssertTrue(relaunched.staticTexts["Lunch with Aiko"].waitForExistence(timeout: 10))
+        reveal(relaunched.staticTexts[eventTitle], in: relaunched)
         XCTAssertFalse(relaunched.staticTexts[eventTitle].exists)
     }
 

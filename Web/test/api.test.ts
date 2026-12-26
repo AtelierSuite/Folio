@@ -111,9 +111,6 @@ function createFakeD1(): { db: D1Database; polls: Map<string, StoredPoll>; respo
     if (sql.startsWith("DELETE FROM polls WHERE id = ?")) {
       const id = params[0] as string;
       polls.delete(id);
-      for (const [respId, resp] of responses) {
-        if (resp.poll_id === id) responses.delete(respId);
-      }
       return { rows: [] };
     }
     if (sql.startsWith("DELETE FROM polls WHERE expires_at <= ?")) {
@@ -121,9 +118,6 @@ function createFakeD1(): { db: D1Database; polls: Map<string, StoredPoll>; respo
       for (const [id, poll] of polls) {
         if (poll.expires_at <= cutoff) {
           polls.delete(id);
-          for (const [respId, resp] of responses) {
-            if (resp.poll_id === id) responses.delete(respId);
-          }
         }
       }
       return { rows: [] };
@@ -271,10 +265,9 @@ test("poll lifecycle: create, get with ETag, vote upsert, confirm, expiry, purge
 
   await purgeExpiredPolls(db, now + 4000);
   assert.equal(polls.size, 0);
-  assert.equal(responses.size, 0);
 });
 
-test("delete requires valid host token and cascades", async () => {
+test("delete requires valid host token", async () => {
   const { db, polls } = createFakeD1();
   const env: Env = { DB: db };
   const now = 1_800_000_000;

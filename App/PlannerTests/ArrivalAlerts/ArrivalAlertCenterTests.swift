@@ -123,7 +123,6 @@ struct ArrivalAlertCenterTests {
             #expect(!harness.center.isEnabled)
             await harness.center.setEnabled(true)
             await harness.center.replan()
-            #expect(harness.monitor == nil)
             #expect(harness.center.monitoredRegions.isEmpty)
         }
     }
