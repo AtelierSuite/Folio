@@ -4,7 +4,6 @@ import Planner
 enum PollRemoteSyncResult {
     case unchanged
     case updated(SchedulingPoll)
-    case deletedRemotely
 }
 
 @MainActor
@@ -142,7 +141,6 @@ enum PollHoldWriter {
     static func deletePoll(
         _ poll: SchedulingPoll,
         deleting triggerEvent: CalendarEvent? = nil,
-        deleteRemote: Bool = true,
         store: CalendarStore
     ) async throws {
         var deletedTriggerEvent = false
@@ -159,7 +157,7 @@ enum PollHoldWriter {
         }
         let hostToken = SchedulingPollStore.shared.hostToken(for: poll)
         SchedulingPollStore.shared.remove(poll)
-        if deleteRemote, let link = poll.remoteLink, let hostToken {
+        if let link = poll.remoteLink, let hostToken {
             try? await PollWebClient.deletePoll(link: link, hostToken: hostToken)
         }
     }
@@ -231,12 +229,6 @@ enum PollHoldWriter {
             }
             SchedulingPollStore.shared.save(updated)
             return .updated(updated)
-        } catch PollWebClientError.notFound, PollWebClientError.expired {
-            if poll.confirmedHoldID == nil {
-                try? await deletePoll(poll, deleteRemote: false, store: store)
-                return .deletedRemotely
-            }
-            return .unchanged
         } catch {
             return .unchanged
         }

@@ -207,8 +207,6 @@ struct PollSummaryView: View {
             break
         case let .updated(updated):
             poll = updated
-        case .deletedRemotely:
-            dismiss()
         }
     }
 }

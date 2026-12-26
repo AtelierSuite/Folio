@@ -182,8 +182,6 @@ struct EventDetailPollSection: View {
                 break
             case let .updated(updated):
                 localPoll = updated
-            case .deletedRemotely:
-                localPoll = nil
             }
             return
         }
