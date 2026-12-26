@@ -51,10 +51,6 @@ function createFakeD1(): { db: D1Database; polls: Map<string, StoredPoll>; respo
       const poll = polls.get(params[0] as string);
       return { rows: poll ? [{ id: poll.id, expires_at: poll.expires_at }] : [] };
     }
-    if (sql.startsWith("SELECT id, host_token_hash FROM polls WHERE id = ?")) {
-      const poll = polls.get(params[0] as string);
-      return { rows: poll ? [{ id: poll.id, host_token_hash: poll.host_token_hash }] : [] };
-    }
     if (sql.startsWith("SELECT id, ciphertext, updated_at FROM responses WHERE poll_id = ?")) {
       const pollId = params[0] as string;
       const matched = Array.from(responses.values())

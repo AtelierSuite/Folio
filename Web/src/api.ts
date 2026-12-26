@@ -213,12 +213,7 @@ export async function handleSubmitResponse(
   return jsonResponse({ id: responseId, up: nowSeconds }, 201);
 }
 
-export async function handleUpdatePoll(
-  pollId: string,
-  request: Request,
-  env: Env,
-  nowSeconds = Math.floor(Date.now() / 1000)
-): Promise<Response> {
+async function authorizeHost(pollId: string, request: Request, env: Env): Promise<PollRow | Response> {
   const token = bearerToken(request);
   if (!token) {
     return jsonResponse({ e: "unauthorized" }, 401);
@@ -237,6 +232,20 @@ export async function handleUpdatePoll(
   const tokenHash = await sha256Hex(token);
   if (!timingSafeEqual(tokenHash, poll.host_token_hash)) {
     return jsonResponse({ e: "forbidden" }, 403);
+  }
+
+  return poll;
+}
+
+export async function handleUpdatePoll(
+  pollId: string,
+  request: Request,
+  env: Env,
+  nowSeconds = Math.floor(Date.now() / 1000)
+): Promise<Response> {
+  const poll = await authorizeHost(pollId, request, env);
+  if (poll instanceof Response) {
+    return poll;
   }
 
   let payload: Record<string, unknown>;
@@ -269,22 +278,9 @@ export async function handleUpdatePoll(
 }
 
 export async function handleDeletePoll(pollId: string, request: Request, env: Env): Promise<Response> {
-  const token = bearerToken(request);
-  if (!token) {
-    return jsonResponse({ e: "unauthorized" }, 401);
-  }
-
-  const poll = await env.DB.prepare("SELECT id, host_token_hash FROM polls WHERE id = ?")
-    .bind(pollId)
-    .first<{ id: string; host_token_hash: string }>();
-
-  if (!poll) {
-    return jsonResponse({ e: "not_found" }, 404);
-  }
-
-  const tokenHash = await sha256Hex(token);
-  if (!timingSafeEqual(tokenHash, poll.host_token_hash)) {
-    return jsonResponse({ e: "forbidden" }, 403);
+  const poll = await authorizeHost(pollId, request, env);
+  if (poll instanceof Response) {
+    return poll;
   }
 
   await env.DB.prepare("DELETE FROM polls WHERE id = ?").bind(pollId).run();
