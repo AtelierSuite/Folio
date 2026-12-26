@@ -64,7 +64,15 @@ enum PollHoldWriter {
         in poll: SchedulingPoll,
         store: CalendarStore
     ) async throws -> SchedulingPoll {
-        let confirmed = try await finalize(hold, in: poll, store: store)
+        let confirmed = try await PollCalendarCoordinator.finalize(
+            hold,
+            in: poll,
+            store: store,
+            onConfirmedEventSaved: { partial in
+                SchedulingPollStore.shared.save(partial)
+            }
+        )
+        SchedulingPollStore.shared.save(confirmed)
         if let link = poll.remoteLink, let hostToken = SchedulingPollStore.shared.hostToken(for: poll) {
             try? await PollWebClient.confirmPoll(
                 link: link,
@@ -72,25 +80,6 @@ enum PollHoldWriter {
                 confirmedStartDate: hold.startDate
             )
         }
-        return confirmed
-    }
-
-    private static func finalize(
-        _ hold: PollHold,
-        in poll: SchedulingPoll,
-        store: CalendarStore,
-        onConfirmedEventSaved: ((SchedulingPoll) -> Void)? = nil
-    ) async throws -> SchedulingPoll {
-        let confirmed = try await PollCalendarCoordinator.finalize(
-            hold,
-            in: poll,
-            store: store,
-            onConfirmedEventSaved: { partial in
-                SchedulingPollStore.shared.save(partial)
-                onConfirmedEventSaved?(partial)
-            }
-        )
-        SchedulingPollStore.shared.save(confirmed)
         return confirmed
     }
 
@@ -194,19 +183,12 @@ enum PollHoldWriter {
         guard let link = poll.remoteLink else { return .unchanged }
         do {
             let remote = try await PollWebClient.fetchPoll(link: link)
-            var updated = poll
-            updated.respondents = SchedulingPollStore.shared.mapResponses(from: remote, holds: updated.holds)
-            if updated.confirmedHoldID == nil,
-               let confirmedHold = SchedulingPollStore.shared.confirmedHold(from: remote, holds: updated.holds) {
-                if let applied = try? await finalize(
-                    confirmedHold,
-                    in: updated,
-                    store: store,
-                    onConfirmedEventSaved: { updated = $0 }
-                ) {
-                    return .updated(applied)
-                }
-            }
+            let updated = await PollCalendarCoordinator.applyRemoteState(
+                remote,
+                to: poll,
+                store: store,
+                onConfirmedEventSaved: { SchedulingPollStore.shared.save($0) }
+            )
             SchedulingPollStore.shared.save(updated)
             return .updated(updated)
         } catch {

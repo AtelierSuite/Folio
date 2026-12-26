@@ -8,32 +8,54 @@ public enum PollCalendarCoordinator {
         store: CalendarStore,
         onConfirmedEventSaved: ((SchedulingPoll) -> Void)? = nil
     ) async throws -> SchedulingPoll {
-        let confirmedReference: CalendarItemReference
-        if let existingHoldEvent = await holdEvent(for: hold, link: poll.remoteLink, in: store) {
-            let originalDraft = try await store.eventDraft(for: existingHoldEvent)
-            let draft = confirmedDraft(from: originalDraft, title: poll.title)
-            confirmedReference = try await store.updateEvent(existingHoldEvent, with: draft)
-        } else {
-            confirmedReference = try await createConfirmedEvent(for: hold, in: poll, store: store)
-        }
+        try await finalize(
+            hold,
+            in: poll,
+            store: store,
+            createEventIfMissing: true,
+            onConfirmedEventSaved: onConfirmedEventSaved
+        )
+    }
 
-        let finalHold = PollHold(id: hold.id, startDate: hold.startDate, reference: confirmedReference)
+    public static func applyRemoteConfirmation(
+        _ hold: PollHold,
+        in poll: SchedulingPoll,
+        store: CalendarStore,
+        onConfirmedEventSaved: ((SchedulingPoll) -> Void)? = nil
+    ) async throws -> SchedulingPoll {
+        try await finalize(
+            hold,
+            in: poll,
+            store: store,
+            createEventIfMissing: false,
+            onConfirmedEventSaved: onConfirmedEventSaved
+        )
+    }
+
+    public static func applyRemoteState(
+        _ remote: DecryptedRemotePoll,
+        to poll: SchedulingPoll,
+        store: CalendarStore,
+        finalizeIfConfirmed: Bool = true,
+        onConfirmedEventSaved: ((SchedulingPoll) -> Void)? = nil
+    ) async -> SchedulingPoll {
         var updated = poll
-        updated.holds = poll.holds.map { $0.id == hold.id ? finalHold : $0 }
-
-        do {
-            for other in poll.holds where other.id != hold.id {
-                if let event = await holdEvent(for: other, link: poll.remoteLink, in: store),
-                   event.reference.localIdentifier != confirmedReference.localIdentifier {
-                    try await store.deleteEvent(event)
+        updated.respondents = mapResponses(from: remote, holds: updated.holds)
+        if finalizeIfConfirmed,
+           updated.confirmedHoldID == nil,
+           let confirmed = confirmedHold(from: remote, holds: updated.holds) {
+            if let applied = try? await applyRemoteConfirmation(
+                confirmed,
+                in: updated,
+                store: store,
+                onConfirmedEventSaved: { partial in
+                    updated = partial
+                    onConfirmedEventSaved?(partial)
                 }
+            ) {
+                return applied
             }
-        } catch {
-            onConfirmedEventSaved?(updated)
-            throw error
         }
-
-        updated.confirmedHoldID = hold.id
         return updated
     }
 
@@ -44,44 +66,70 @@ public enum PollCalendarCoordinator {
         existing: SchedulingPoll? = nil,
         finalizeIfConfirmed: Bool = true
     ) async -> SchedulingPoll {
-        var poll: SchedulingPoll
-        let hasLinkedHoldEvents: Bool
+        let poll: SchedulingPoll
         if var existing {
             if existing.hostToken == nil {
                 existing.hostToken = hostToken
             }
-            existing.respondents = mapResponses(from: remote, holds: existing.holds)
             poll = existing
-            hasLinkedHoldEvents = true
         } else {
-            let built = await buildReconstructedPoll(from: remote, hostToken: hostToken, store: store)
-            poll = built.poll
-            hasLinkedHoldEvents = built.hasLinkedHoldEvents
+            poll = await buildReconstructedPoll(from: remote, hostToken: hostToken, store: store)
         }
-        if finalizeIfConfirmed,
-           poll.confirmedHoldID == nil,
-           let confirmed = confirmedHold(from: remote, holds: poll.holds) {
-            if !hasLinkedHoldEvents {
-                poll.confirmedHoldID = confirmed.id
-                return poll
-            }
-            if let finalized = try? await finalize(
-                confirmed,
-                in: poll,
-                store: store,
-                onConfirmedEventSaved: { poll = $0 }
-            ) {
-                return finalized
-            }
+        return await applyRemoteState(
+            remote,
+            to: poll,
+            store: store,
+            finalizeIfConfirmed: finalizeIfConfirmed
+        )
+    }
+
+    private static func finalize(
+        _ hold: PollHold,
+        in poll: SchedulingPoll,
+        store: CalendarStore,
+        createEventIfMissing: Bool,
+        onConfirmedEventSaved: ((SchedulingPoll) -> Void)?
+    ) async throws -> SchedulingPoll {
+        var updated = poll
+        let confirmedReference: CalendarItemReference?
+        if let existingHoldEvent = await holdEvent(for: hold, link: poll.remoteLink, in: store) {
+            let originalDraft = try await store.eventDraft(for: existingHoldEvent)
+            let draft = confirmedDraft(from: originalDraft, title: poll.title)
+            confirmedReference = try await store.updateEvent(existingHoldEvent, with: draft)
+        } else if createEventIfMissing {
+            confirmedReference = try await createConfirmedEvent(for: hold, in: poll, store: store)
+        } else {
+            confirmedReference = nil
         }
-        return poll
+
+        if let confirmedReference {
+            let finalHold = PollHold(id: hold.id, startDate: hold.startDate, reference: confirmedReference)
+            updated.holds = poll.holds.map { $0.id == hold.id ? finalHold : $0 }
+        }
+
+        do {
+            for other in poll.holds where other.id != hold.id {
+                if let event = await holdEvent(for: other, link: poll.remoteLink, in: store),
+                   event.reference.localIdentifier != confirmedReference?.localIdentifier {
+                    try await store.deleteEvent(event)
+                }
+            }
+        } catch {
+            if confirmedReference != nil {
+                onConfirmedEventSaved?(updated)
+            }
+            throw error
+        }
+
+        updated.confirmedHoldID = hold.id
+        return updated
     }
 
     private static func buildReconstructedPoll(
         from remote: DecryptedRemotePoll,
         hostToken: String,
         store: CalendarStore
-    ) async -> (poll: SchedulingPoll, hasLinkedHoldEvents: Bool) {
+    ) async -> SchedulingPoll {
         let dates = remote.payload.options.map(\.startDate).sorted()
         var matchingEvents: [CalendarEvent] = []
         if let earliest = dates.first, let latest = dates.last {
@@ -107,7 +155,7 @@ public enum PollCalendarCoordinator {
             return PollHold(id: UUID(), startDate: option.startDate, reference: reference)
         }
 
-        let poll = SchedulingPoll(
+        return SchedulingPoll(
             id: UUID(),
             title: remote.payload.title,
             duration: remote.payload.duration,
@@ -117,7 +165,6 @@ public enum PollCalendarCoordinator {
             remoteLink: remote.link,
             hostToken: hostToken
         )
-        return (poll, !matchingEvents.isEmpty)
     }
 
     public static func mapResponses(

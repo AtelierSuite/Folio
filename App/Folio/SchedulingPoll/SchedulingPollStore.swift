@@ -121,10 +121,6 @@ final class SchedulingPollStore {
         PollCalendarCoordinator.mapResponses(from: remote, holds: holds)
     }
 
-    func confirmedHold(from remote: DecryptedRemotePoll, holds: [PollHold]) -> PollHold? {
-        PollCalendarCoordinator.confirmedHold(from: remote, holds: holds)
-    }
-
     private func persist() {
         if let data = try? JSONEncoder().encode(polls) {
             UserDefaults.standard.set(data, forKey: Self.storageKey)

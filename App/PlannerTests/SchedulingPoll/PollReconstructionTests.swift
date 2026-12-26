@@ -47,12 +47,12 @@ struct PollReconstructionTests {
     }
 
     @Test
-    func reconstructingConfirmedPollWithMissingHoldCreatesEventAndDeletesObsoleteHolds() async throws {
+    func reconstructingConfirmedPollWithMissingHoldDeletesObsoleteHoldsWithoutCreatingEvent() async throws {
         let (source, store) = await makeStore()
         let link = PollLink(id: "Reconstruct2", key: PollCrypto.generateKey())
         let pollURL = PollDeepLink.url(for: link)
 
-        let obsoleteReference = try await store.createEvent(EventDraft(
+        _ = try await store.createEvent(EventDraft(
             title: "[Hold] Design Review",
             calendarIdentifier: "work",
             startDate: Self.firstStart,
@@ -69,15 +69,8 @@ struct PollReconstructionTests {
         )
 
         let confirmedHold = try #require(reconstructed.holds.first { $0.id == reconstructed.confirmedHoldID })
-        #expect(source.currentEvents.count == 1)
-        let createdEvent = try #require(source.currentEvents.first)
-        #expect(createdEvent.reference.localIdentifier == confirmedHold.reference.localIdentifier)
-        #expect(createdEvent.calendarIdentifier == "work")
-        #expect(createdEvent.title == "Design Review")
-        #expect(createdEvent.location == "Studio")
-        #expect(createdEvent.startDate == Self.secondStart)
-        #expect(createdEvent.url == nil)
-        #expect(!source.currentEvents.contains { $0.reference.localIdentifier == obsoleteReference.localIdentifier })
+        #expect(confirmedHold.startDate == Self.secondStart)
+        #expect(source.currentEvents.isEmpty)
     }
 
     @Test
@@ -182,6 +175,41 @@ struct PollReconstructionTests {
         let confirmedHold = try #require(reconstructed.holds.first { $0.id == reconstructed.confirmedHoldID })
         #expect(confirmedHold.startDate == Self.secondStart)
         #expect(source.currentEvents.isEmpty)
+    }
+
+    @Test
+    func reconstructingConfirmedPollWithOldLinkedHoldNextToFinishedEventDeletesHoldWithoutDuplicate() async throws {
+        let (source, store) = await makeStore()
+        let link = PollLink(id: "Reconstruct7", key: PollCrypto.generateKey())
+        let pollURL = PollDeepLink.url(for: link)
+
+        let obsoleteReference = try await store.createEvent(EventDraft(
+            title: "[Hold] Design Review",
+            calendarIdentifier: "personal",
+            startDate: Self.firstStart,
+            endDate: Self.firstStart.addingTimeInterval(Self.duration),
+            url: pollURL
+        ))
+        let finishedReference = try await store.createEvent(EventDraft(
+            title: "Design Review",
+            calendarIdentifier: "personal",
+            startDate: Self.secondStart,
+            endDate: Self.secondStart.addingTimeInterval(Self.duration),
+            alerts: [.defaultAlert(isAllDay: false)]
+        ))
+
+        let remote = makeConfirmedRemotePoll(link: link, confirmedOptionID: "o2")
+        let reconstructed = await PollCalendarCoordinator.reconstructPoll(
+            from: remote,
+            hostToken: "host-token",
+            store: store
+        )
+
+        let confirmedHold = try #require(reconstructed.holds.first { $0.id == reconstructed.confirmedHoldID })
+        #expect(confirmedHold.startDate == Self.secondStart)
+        #expect(source.currentEvents.count == 1)
+        #expect(source.currentEvents.first?.reference.localIdentifier == finishedReference.localIdentifier)
+        #expect(!source.currentEvents.contains { $0.reference.localIdentifier == obsoleteReference.localIdentifier })
     }
 }
 
