@@ -146,7 +146,8 @@ enum PollHoldWriter {
             let reconstructed = await SchedulingPollStore.shared.reconstructPoll(
                 from: remote,
                 hostToken: hostToken,
-                store: store
+                store: store,
+                finalizeIfConfirmed: false
             )
             try await deletePoll(reconstructed, deleting: event, store: store)
             return

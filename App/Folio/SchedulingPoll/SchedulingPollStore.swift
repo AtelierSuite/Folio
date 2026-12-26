@@ -98,78 +98,27 @@ final class SchedulingPollStore {
     func reconstructPoll(
         from remote: DecryptedRemotePoll,
         hostToken: String,
-        store: CalendarStore
+        store: CalendarStore,
+        finalizeIfConfirmed: Bool = true
     ) async -> SchedulingPoll {
-        if var existing = poll(forLinkID: remote.link.id) {
-            if existing.hostToken == nil {
-                existing.hostToken = hostToken
-                save(existing)
-            }
-            return existing
-        }
-
-        let dates = remote.payload.options.map(\.startDate).sorted()
-        var matchingEvents: [CalendarEvent] = []
-        if let earliest = dates.first, let latest = dates.last {
-            let start = earliest.addingTimeInterval(-86_400)
-            let end = latest.addingTimeInterval(remote.payload.duration + 86_400)
-            let fetchedEvents = await store.backgroundEvents(in: DateInterval(start: start, end: end))
-            matchingEvents = fetchedEvents.filter { event in
-                event.url.flatMap(PollDeepLink.parse)?.id == remote.link.id
-            }
-        }
-
-        let holds: [PollHold] = remote.payload.options.map { option in
-            let matchedEvent = matchingEvents.first {
-                abs($0.startDate.timeIntervalSince(option.startDate)) < 60
-            }
-            let reference = matchedEvent?.reference ?? CalendarItemReference(
-                externalIdentifier: nil,
-                localIdentifier: "remote-\(remote.link.id)-\(option.id)",
-                calendarIdentifier: "",
-                title: remote.payload.title,
-                startDate: option.startDate
-            )
-            return PollHold(id: UUID(), startDate: option.startDate, reference: reference)
-        }
-
-        let respondents = mapResponses(from: remote, holds: holds)
-        let confirmedHoldID = confirmedHold(from: remote, holds: holds)?.id
-
-        let reconstructed = SchedulingPoll(
-            id: UUID(),
-            title: remote.payload.title,
-            duration: remote.payload.duration,
-            holds: holds,
-            respondents: respondents,
-            confirmedHoldID: confirmedHoldID,
-            remoteLink: remote.link,
-            hostToken: hostToken
+        let existing = poll(forLinkID: remote.link.id)
+        let reconstructed = await PollCalendarCoordinator.reconstructPoll(
+            from: remote,
+            hostToken: hostToken,
+            store: store,
+            existing: existing,
+            finalizeIfConfirmed: finalizeIfConfirmed
         )
         save(reconstructed)
         return reconstructed
     }
 
     func mapResponses(from remote: DecryptedRemotePoll, holds: [PollHold]) -> [PollRespondent] {
-        let optionDates = Dictionary(uniqueKeysWithValues: remote.payload.options.map { ($0.id, $0.startDate) })
-        return remote.responses.map { response in
-            var answers: [UUID: PollAnswer] = [:]
-            for (optionID, answer) in response.answers {
-                if let date = optionDates[optionID],
-                   let hold = holds.first(where: { abs($0.startDate.timeIntervalSince(date)) < 60 }) {
-                    answers[hold.id] = answer
-                }
-            }
-            return PollRespondent(id: UUID(), name: response.name, answers: answers)
-        }
+        PollCalendarCoordinator.mapResponses(from: remote, holds: holds)
     }
 
     func confirmedHold(from remote: DecryptedRemotePoll, holds: [PollHold]) -> PollHold? {
-        guard let confirmedOptionID = remote.payload.confirmedOptionId,
-              let option = remote.payload.options.first(where: { $0.id == confirmedOptionID }) else {
-            return nil
-        }
-        return holds.first { abs($0.startDate.timeIntervalSince(option.startDate)) < 60 }
+        PollCalendarCoordinator.confirmedHold(from: remote, holds: holds)
     }
 
     private func persist() {

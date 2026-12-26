@@ -37,6 +37,80 @@ public enum PollCalendarCoordinator {
         return updated
     }
 
+    public static func reconstructPoll(
+        from remote: DecryptedRemotePoll,
+        hostToken: String,
+        store: CalendarStore,
+        existing: SchedulingPoll? = nil,
+        finalizeIfConfirmed: Bool = true
+    ) async -> SchedulingPoll {
+        var poll: SchedulingPoll
+        if var existing {
+            if existing.hostToken == nil {
+                existing.hostToken = hostToken
+            }
+            existing.respondents = mapResponses(from: remote, holds: existing.holds)
+            poll = existing
+        } else {
+            poll = await buildReconstructedPoll(from: remote, hostToken: hostToken, store: store)
+        }
+        if finalizeIfConfirmed,
+           poll.confirmedHoldID == nil,
+           let confirmed = confirmedHold(from: remote, holds: poll.holds) {
+            if let finalized = try? await finalize(
+                confirmed,
+                in: poll,
+                store: store,
+                onConfirmedEventSaved: { poll = $0 }
+            ) {
+                return finalized
+            }
+        }
+        return poll
+    }
+
+    private static func buildReconstructedPoll(
+        from remote: DecryptedRemotePoll,
+        hostToken: String,
+        store: CalendarStore
+    ) async -> SchedulingPoll {
+        let dates = remote.payload.options.map(\.startDate).sorted()
+        var matchingEvents: [CalendarEvent] = []
+        if let earliest = dates.first, let latest = dates.last {
+            let start = earliest.addingTimeInterval(-86_400)
+            let end = latest.addingTimeInterval(remote.payload.duration + 86_400)
+            let fetchedEvents = await store.delayedEvents(in: DateInterval(start: start, end: end))
+            matchingEvents = fetchedEvents.filter { event in
+                event.url.flatMap(PollDeepLink.parse)?.id == remote.link.id
+            }
+        }
+
+        let holds: [PollHold] = remote.payload.options.map { option in
+            let matchedEvent = matchingEvents.first {
+                abs($0.scheduledStartDate.timeIntervalSince(option.startDate)) < 60
+            }
+            let reference = matchedEvent?.reference ?? CalendarItemReference(
+                externalIdentifier: nil,
+                localIdentifier: "remote-\(remote.link.id)-\(option.id)",
+                calendarIdentifier: "",
+                title: remote.payload.title,
+                startDate: option.startDate
+            )
+            return PollHold(id: UUID(), startDate: option.startDate, reference: reference)
+        }
+
+        return SchedulingPoll(
+            id: UUID(),
+            title: remote.payload.title,
+            duration: remote.payload.duration,
+            holds: holds,
+            respondents: mapResponses(from: remote, holds: holds),
+            confirmedHoldID: nil,
+            remoteLink: remote.link,
+            hostToken: hostToken
+        )
+    }
+
     public static func mapResponses(
         from remote: DecryptedRemotePoll,
         holds: [PollHold]
