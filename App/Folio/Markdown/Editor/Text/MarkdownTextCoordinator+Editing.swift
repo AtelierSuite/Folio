@@ -50,6 +50,21 @@ extension MarkdownTextCoordinator {
         host.focusMarkdownText()
     }
 
+    /// Returns false when the text has no images to show, so the text view pastes it itself.
+    func pasteImages(inMarkdown markdown: String) -> Bool {
+        guard let host else { return false }
+        let selection = host.markdownSelection
+        let insertion = attributedString(fromMarkdown: markdown)
+        let fullRange = NSRange(location: 0, length: insertion.length)
+        guard !MarkdownAttributedText.attachments(in: insertion, range: fullRange).isEmpty else { return false }
+        performEdit { storage in
+            storage.replaceCharacters(in: selection, with: insertion)
+            return NSRange(location: selection.location + insertion.length, length: 0)
+        }
+        loadImages()
+        return true
+    }
+
     func toggleTask(markerRange: NSRange) {
         guard let host else { return }
         let string = host.markdownStorage.string as NSString
