@@ -7,7 +7,7 @@ import SwiftData
 @MainActor
 public final class NoteIndexStore {
     static let cloudKitContainerIdentifier = "iCloud.com.tsubuzaki.Folio"
-    static let fileStoreVersion = 1
+    static let fileStoreVersion = 2
 
     let context: ModelContext
     private var remoteChangeTask: Task<Void, Never>?
