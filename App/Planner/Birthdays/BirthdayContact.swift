@@ -39,10 +39,7 @@ public struct BirthdayContactReader: Sendable {
     public init() {
         self.init(
             canReadContacts: {
-                switch CNContactStore.authorizationStatus(for: .contacts) {
-                case .notDetermined, .restricted, .denied: false
-                default: true
-                }
+                PermissionStatus(CNContactStore.authorizationStatus(for: .contacts)).allowsAccess
             },
             fetch: { identifier in
                 let keys = [

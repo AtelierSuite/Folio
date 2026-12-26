@@ -164,7 +164,6 @@ public final class NotificationScheduler {
 
     private func plan(after now: Date, budget: Int) async -> NotificationPlan {
         let hiddenCalendars = visibilityStorage.hiddenCalendarIdentifiers
-        let hiddenInvitations = visibilityStorage.hiddenInvitationIdentifiers
         let events = includesEvents
             ? await source.flexTimeEvents(
                 in: DateInterval(
@@ -177,9 +176,7 @@ public final class NotificationScheduler {
         let reminders = includesReminders
             ? await source.reminders(completedIn: DateInterval(start: now, duration: 0))
             : []
-        let visibleEvents = events.filter {
-            !hiddenCalendars.contains($0.calendarIdentifier) && !$0.isHiddenInvitation(among: hiddenInvitations)
-        }
+        let visibleEvents = visibilityStorage.visibleEvents(among: events)
         let images = await eventImages?(visibleEvents.filter { !$0.alarms.isEmpty }) ?? [:]
         var planner = planner
         if needsSoundInstallation {

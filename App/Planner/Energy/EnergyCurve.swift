@@ -84,7 +84,7 @@ public struct EnergyCurve: Sendable, Equatable {
         Self.interpolate(lowStrengths, atHour: hour)
     }
 
-    private static func interpolate(_ values: [Double], atHour hour: Double) -> Double {
+    public static func interpolate(_ values: [Double], atHour hour: Double) -> Double {
         let position = min(max(hour, 0), 24) / sampleStep
         let lower = Int(position.rounded(.down))
         let upper = min(lower + 1, values.count - 1)

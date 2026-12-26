@@ -16,22 +16,18 @@ public enum PlannerIntentError: Error, Sendable, Equatable, CustomLocalizedStrin
 
     public var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .noCalendarAccess: Self.resource("Error.NoCalendarAccess")
-        case .noReminderAccess: Self.resource("Error.NoReminderAccess")
-        case .eventNotFound: Self.resource("Error.EventNotFound")
-        case .reminderNotFound: Self.resource("Error.ReminderNotFound")
-        case .noteNotFound: Self.resource("Error.NoteNotFound")
-        case .readOnly: Self.resource("Error.ReadOnly")
-        case .noWritableCalendar: Self.resource("Error.NoWritableCalendar")
-        case .noWritableReminderList: Self.resource("Error.NoWritableReminderList")
-        case .invalidDates: Self.resource("Error.InvalidDates")
-        case .emptyTitle: Self.resource("Error.EmptyTitle")
-        case .notesUnavailable: Self.resource("Error.NotesUnavailable")
+        case .noCalendarAccess: IntentStrings.resource("Error.NoCalendarAccess")
+        case .noReminderAccess: IntentStrings.resource("Error.NoReminderAccess")
+        case .eventNotFound: IntentStrings.resource("Error.EventNotFound")
+        case .reminderNotFound: IntentStrings.resource("Error.ReminderNotFound")
+        case .noteNotFound: IntentStrings.resource("Error.NoteNotFound")
+        case .readOnly: IntentStrings.resource("Error.ReadOnly")
+        case .noWritableCalendar: IntentStrings.resource("Error.NoWritableCalendar")
+        case .noWritableReminderList: IntentStrings.resource("Error.NoWritableReminderList")
+        case .invalidDates: IntentStrings.resource("Error.InvalidDates")
+        case .emptyTitle: IntentStrings.resource("Error.EmptyTitle")
+        case .notesUnavailable: IntentStrings.resource("Error.NotesUnavailable")
         }
-    }
-
-    private static func resource(_ key: String.LocalizationValue) -> LocalizedStringResource {
-        LocalizedStringResource(key, table: "AppIntents", bundle: #bundle)
     }
 
     init(_ error: EventEditingError) {

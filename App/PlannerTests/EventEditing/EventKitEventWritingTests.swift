@@ -46,7 +46,7 @@ struct EventKitEventWritingTests {
             endDate: start.addingTimeInterval(1800),
             recurrence: EventRecurrence(frequency: .daily, end: .afterOccurrences(5)),
             alerts: [.minutesBefore(10)],
-            location: EventLocation(title: "Office", coordinate: EventCoordinate(latitude: 35.68, longitude: 139.76))
+            location: EventLocation(title: "Office", coordinate: PlannerCoordinate(latitude: 35.68, longitude: 139.76))
         )
         try await store.createEvent(draft)
         return firstDay
@@ -75,7 +75,9 @@ struct EventKitEventWritingTests {
         draft.apply(to: event, in: eventStore, original: nil)
         #expect(event.location == "Room 4")
 
-        draft.location = EventLocation(title: "Office", coordinate: EventCoordinate(latitude: 35.68, longitude: 139.76))
+        draft.location = EventLocation(
+            title: "Office", coordinate: PlannerCoordinate(latitude: 35.68, longitude: 139.76)
+        )
         draft.apply(to: event, in: eventStore, original: draft)
         #expect(event.structuredLocation?.geoLocation != nil)
 

@@ -137,14 +137,10 @@ public final class LeaveAlertCenter {
     }
 
     private func plannedAlerts(from origin: PlannerCoordinate, now: Date) async -> LeaveAlertPlan {
-        let hiddenCalendars = visibilityStorage.hiddenCalendarIdentifiers
-        let hiddenInvitations = visibilityStorage.hiddenInvitationIdentifiers
         var plan = LeaveAlertPlan()
-        let events = await source.flexTimeEvents(in: planner.interval(after: now)).filter {
-            !hiddenCalendars.contains($0.calendarIdentifier)
-                && !$0.isHiddenInvitation(among: hiddenInvitations)
-                && preferences.isEnabled(for: $0.reference)
-        }
+        let fetchedEvents = await source.flexTimeEvents(in: planner.interval(after: now))
+        let events = visibilityStorage.visibleEvents(among: fetchedEvents)
+            .filter { preferences.isEnabled(for: $0.reference) }
         for event in EventDuplicateDetector().groups(in: events).map(\.primary) {
             guard planner.isEligible(event, now: now), !ledger.hasFired(for: event, now: now),
                   let destination = await resolver.coordinate(for: event),

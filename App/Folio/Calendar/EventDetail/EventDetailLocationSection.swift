@@ -71,13 +71,13 @@ struct EventDetailLocationSection: View {
 }
 
 private struct EventDetailMapSnapshotView: View {
-    let coordinate: EventCoordinate
+    let coordinate: PlannerCoordinate
     @Environment(\.colorScheme) private var colorScheme
     @State private var snapshot: Image?
     @State private var size: CGSize = .zero
 
     private struct SnapshotRequest: Hashable {
-        let coordinate: EventCoordinate
+        let coordinate: PlannerCoordinate
         let colorScheme: ColorScheme
         let width: Int
         let height: Int

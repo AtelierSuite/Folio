@@ -15,7 +15,7 @@ struct MiniMonthGridView: View {
                 .widgetAccentable()
             Grid(horizontalSpacing: 0, verticalSpacing: 0) {
                 GridRow {
-                    ForEach(grid.orderedWeekdays, id: \.self) { weekday in
+                    ForEach(grid.calendar.orderedWeekdays, id: \.self) { weekday in
                         Text(grid.calendar.veryShortStandaloneWeekdaySymbols[weekday - 1])
                             .font(.system(size: 9, weight: .semibold))
                             .foregroundStyle(.secondary)

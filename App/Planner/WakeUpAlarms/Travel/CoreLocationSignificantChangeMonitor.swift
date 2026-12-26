@@ -23,12 +23,7 @@ public final class CoreLocationSignificantChangeMonitor: NSObject, SignificantLo
     }
 
     public func requestAuthorization() {
-        switch manager.authorizationStatus {
-        case .notDetermined, .authorizedWhenInUse:
-            manager.requestAlwaysAuthorization()
-        default:
-            break
-        }
+        manager.requestAlwaysAuthorizationIfUndecided()
     }
 
     #if os(watchOS)

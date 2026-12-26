@@ -21,11 +21,8 @@ extension ArrivalAlertCenter {
             abs(first.event.startDate.timeIntervalSince(now)) < abs(second.event.startDate.timeIntervalSince(now))
         }
         guard let arrival = nearest, !leaveBySettings.hasHandledArrival(at: arrival.event) else { return }
-        let hiddenCalendars = visibilityStorage.hiddenCalendarIdentifiers
-        let hiddenInvitations = visibilityStorage.hiddenInvitationIdentifiers
-        let events = await source.flexTimeEvents(in: leaveByPlanner.interval(after: now)).filter {
-            !hiddenCalendars.contains($0.calendarIdentifier) && !$0.isHiddenInvitation(among: hiddenInvitations)
-        }
+        let interval = leaveByPlanner.interval(after: now)
+        let events = visibilityStorage.visibleEvents(among: await source.flexTimeEvents(in: interval))
         do {
             leaveBySettings.plan = try await leaveByPlanner.plan(
                 leaving: arrival,

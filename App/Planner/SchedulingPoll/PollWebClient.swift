@@ -173,11 +173,7 @@ public enum PollWebClient {
             expiresAt: expiresAt
         ))
 
-        let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse else { throw PollWebClientError.serverError(0) }
-        guard (200...299).contains(httpResponse.statusCode) else {
-            throw PollWebClientError.serverError(httpResponse.statusCode)
-        }
+        let data = try await send(request, session: session)
         let created = try JSONDecoder().decode(CreatePollResponse.self, from: data)
         return (PollLink(id: created.id, key: key), hostToken)
     }
@@ -190,11 +186,7 @@ public enum PollWebClient {
         let resolvedBaseURL = baseURL ?? Self.baseURL
         let url = resolvedBaseURL.appending(path: "api/polls/\(link.id)")
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
-        let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse else { throw PollWebClientError.serverError(0) }
-        if httpResponse.statusCode == 410 { throw PollWebClientError.expired }
-        if httpResponse.statusCode == 404 { throw PollWebClientError.notFound }
-        guard httpResponse.statusCode == 200 else { throw PollWebClientError.serverError(httpResponse.statusCode) }
+        let data = try await send(request, session: session)
 
         let wire = try JSONDecoder().decode(GetPollResponse.self, from: data)
         let payload = try PollCrypto.decrypt(RemotePollPayload.self, from: wire.ciphertext, key: link.key)
@@ -233,13 +225,7 @@ public enum PollWebClient {
             voterToken: voterToken
         ))
 
-        let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse else { throw PollWebClientError.serverError(0) }
-        if httpResponse.statusCode == 410 { throw PollWebClientError.expired }
-        if httpResponse.statusCode == 404 { throw PollWebClientError.notFound }
-        guard (200...299).contains(httpResponse.statusCode) else {
-            throw PollWebClientError.serverError(httpResponse.statusCode)
-        }
+        let data = try await send(request, session: session)
         let submitted = try JSONDecoder().decode(SubmitResponseResult.self, from: data)
         return submitted.id
     }
@@ -272,14 +258,17 @@ public enum PollWebClient {
             expiresAt: shortExpiry
         ))
 
-        let (_, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw PollWebClientError.serverError(0)
-        }
-        if httpResponse.statusCode == 410 { throw PollWebClientError.expired }
-        if httpResponse.statusCode == 404 { throw PollWebClientError.notFound }
-        guard (200...299).contains(httpResponse.statusCode) else {
-            throw PollWebClientError.serverError(httpResponse.statusCode)
+        _ = try await send(request, session: session)
+    }
+
+    private static func send(_ request: URLRequest, session: URLSession) async throws -> Data {
+        let (data, response) = try await session.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse else { throw PollWebClientError.serverError(0) }
+        switch httpResponse.statusCode {
+        case 200...299: return data
+        case 404: throw PollWebClientError.notFound
+        case 410: throw PollWebClientError.expired
+        default: throw PollWebClientError.serverError(httpResponse.statusCode)
         }
     }
 

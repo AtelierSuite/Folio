@@ -106,7 +106,7 @@ struct LeaveAlertCenterTests {
         await harness.center.setRingsAsAlarm(true)
         let scheduled = await alarms.scheduledIdentifiers()
         #expect(scheduled.count == 1)
-        harness.clock.now = ArrivalFixtures.hours(1.5).addingTimeInterval(-340)
+        harness.clock.move(to: ArrivalFixtures.hours(1.5).addingTimeInterval(-340))
         await harness.center.replan()
         #expect(await alarms.scheduledIdentifiers() == scheduled)
         #expect(harness.scheduler.pendingAlerts.isEmpty)

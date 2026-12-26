@@ -10,7 +10,7 @@ struct RecapHomePickerSheet: View {
         recap.place.map { place in
             EventLocation(
                 title: place.name,
-                coordinate: EventCoordinate(
+                coordinate: PlannerCoordinate(
                     latitude: place.coordinate.latitude,
                     longitude: place.coordinate.longitude
                 )

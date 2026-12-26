@@ -17,12 +17,12 @@ public enum ReminderListContents {
             .reduce(into: [:]) { counts, reminder in counts[reminder.listIdentifier, default: 0] += 1 }
     }
 
-    private static func isShown(_ reminder: ReminderItem, completedSince: Date) -> Bool {
+    static func isShown(_ reminder: ReminderItem, completedSince: Date) -> Bool {
         guard reminder.isCompleted else { return true }
         return reminder.completionDate.map { $0 >= completedSince } ?? false
     }
 
-    private static func displayOrder(_ lhs: ReminderItem, _ rhs: ReminderItem) -> Bool {
+    static func displayOrder(_ lhs: ReminderItem, _ rhs: ReminderItem) -> Bool {
         if lhs.isCompleted != rhs.isCompleted { return !lhs.isCompleted }
         switch (lhs.dueDate, rhs.dueDate) {
         case let (lhsDate?, rhsDate?) where lhsDate != rhsDate: return lhsDate < rhsDate

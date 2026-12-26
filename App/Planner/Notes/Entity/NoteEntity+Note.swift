@@ -23,10 +23,7 @@ extension NoteFileStore {
     /// Reads without downloading evicted files or resolving conflicts, so indexing never changes the library.
     @concurrent
     public func entity(for file: NoteFile) async -> NoteEntity {
-        guard file.isDownloaded,
-              let note = try? await FileCoordination.read(at: file.url, { [self] coordinatedURL in
-                  try loadNote(at: coordinatedURL, reportedURL: file.url)
-              }) else {
+        guard let note = await readIfDownloaded(file) else {
             return NoteEntity(placeholderFor: file)
         }
         return NoteEntity(note: note, relativePath: file.relativePath)

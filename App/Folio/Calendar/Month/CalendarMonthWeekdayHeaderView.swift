@@ -12,7 +12,7 @@ struct CalendarMonthWeekdayHeaderView: View {
                 Color.clear
                     .frame(width: weekNumberWidth, height: 1)
             }
-            ForEach(grid.orderedWeekdays, id: \.self) { weekday in
+            ForEach(grid.calendar.orderedWeekdays, id: \.self) { weekday in
                 CalendarMonthWeekdayLabel(weekday: weekday, calendar: grid.calendar)
                     .frame(maxWidth: .infinity)
             }

@@ -32,10 +32,6 @@ nonisolated struct SmoothedEnergyStrength {
     }
 
     func callAsFunction(_ hour: Double) -> Double {
-        let position = min(max(hour, 0), 24) / EnergyCurve.sampleStep
-        let lower = Int(position.rounded(.down))
-        let upper = min(lower + 1, values.count - 1)
-        let fraction = position - Double(lower)
-        return values[lower] * (1 - fraction) + values[upper] * fraction
+        EnergyCurve.interpolate(values, atHour: hour)
     }
 }

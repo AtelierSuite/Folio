@@ -4,7 +4,7 @@ import EventKit
 extension EventDraft {
     init(_ event: EKEvent) {
         let coordinate = event.structuredLocation?.geoLocation.map {
-            EventCoordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)
+            PlannerCoordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)
         }
         self.init(
             title: event.title ?? "",

@@ -5,12 +5,12 @@ import SwiftUI
 struct EventLocationMiniMap: View {
     private static let size = CGSize(width: 64, height: 48)
 
-    let coordinate: EventCoordinate
+    let coordinate: PlannerCoordinate
     @Environment(\.colorScheme) private var colorScheme
     @State private var snapshot: Image?
 
     private struct SnapshotRequest: Hashable {
-        let coordinate: EventCoordinate
+        let coordinate: PlannerCoordinate
         let colorScheme: ColorScheme
     }
 
