@@ -66,10 +66,15 @@ public struct WakeUpAlarmPlanner: Sendable {
 
     private func morning(on day: Date, from events: [CalendarEvent]) -> Morning? {
         guard !skippedDays.contains(HolidayDay(date: day, timeZone: calendar.timeZone)),
-              let earliest = calendar.date(byAdding: .minute, value: earliestMinutes, to: day),
-              let latest = calendar.date(byAdding: .minute, value: latestEventMinutes, to: day) else { return nil }
+              let earliest = date(atMinutes: earliestMinutes, on: day),
+              let latest = date(atMinutes: latestEventMinutes, on: day) else { return nil }
         let events = events.filter { $0.startDate > earliest && $0.startDate < latest }
         return events.isEmpty ? nil : Morning(earliest: earliest, events: events)
+    }
+
+    private func date(atMinutes minutes: Int, on day: Date) -> Date? {
+        guard minutes < 24 * 60 else { return calendar.date(byAdding: .day, value: 1, to: day) }
+        return calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: day)
     }
 
     private func alarm(for morning: Morning, travelTimes: [String: TimeInterval], after now: Date) -> WakeUpAlarm? {

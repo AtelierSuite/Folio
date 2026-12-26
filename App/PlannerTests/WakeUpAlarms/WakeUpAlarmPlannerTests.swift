@@ -38,6 +38,17 @@ struct WakeUpAlarmPlannerTests {
         #expect(alarms.map(\.fireDate) == [Fixtures.date(2026, 10, 29, hour: 6)])
     }
 
+    @Test func theEarliestTimeHoldsWhenClocksChange() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
+        var planner = planner
+        planner.calendar = calendar
+        let day = try #require(calendar.date(from: DateComponents(year: 2026, month: 3, day: 8)))
+        let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 3, day: 8, hour: 8)))
+        let alarms = planner.alarms(for: [NotificationFixtures.event("early", start: start)], after: day)
+        #expect(alarms.map(\.fireDate) == [start.addingTimeInterval(-90 * 60)])
+    }
+
     @Test func skipsEventsOutsideTheMorningAndAllDayOrDeclinedEvents() {
         let declined = CalendarEvent(
             reference: Fixtures.reference(local: "declined", start: Fixtures.date(2026, 10, 29, hour: 8)),
