@@ -88,63 +88,18 @@ struct EventDetailPollSection: View {
     }
 
     private func localPollMatrixCard(_ poll: SchedulingPoll) -> some View {
-        PollResponsesMatrixCard(
-            optionDates: poll.holds.map(\.startDate),
-            bestOptionIndex: poll.holds.firstIndex { $0.id == poll.bestHoldID },
-            rows: poll.respondents.map { respondent in
-                PollResponseMatrixRow(
-                    id: respondent.id.uuidString,
-                    name: respondent.name,
-                    answers: poll.holds.map { respondent.answers[$0.id] }
-                )
-            },
-            totals: poll.holds.map { poll.count(of: .available, for: $0) },
-            isConfirmDisabled: isConfirming || isOfflineForRemote(poll)
-        ) { index in
-            guard !isConfirming, !isOfflineForRemote(poll), poll.holds.indices.contains(index) else { return }
-            holdToConfirm = poll.holds[index]
+        PollResponsesMatrixCard(poll: poll, isConfirmDisabled: isConfirming || isOfflineForRemote(poll)) { hold in
+            holdToConfirm = hold
         }
         .listRowInsets(EdgeInsets())
-        .alert(
-            String(localized: "Alert.Confirm.Title", table: "SchedulingPoll"),
-            isPresented: Binding(get: { holdToConfirm != nil }, set: { if !$0 { holdToConfirm = nil } }),
-            presenting: holdToConfirm
-        ) { hold in
-            Button(role: .cancel) {}
-            Button(String(localized: "Action.Confirm", table: "SchedulingPoll")) {
-                Task { await confirm(hold) }
-            }
-        } message: { hold in
-            let formatted = hold.startDate.formatted(date: .complete, time: .shortened)
-            Text(String(
-                localized: "Alert.Confirm.Message",
-                defaultValue: "\(formatted)\nThe other tentative holds will be removed from your calendar.",
-                table: "SchedulingPoll"
-            ))
-        }
-        .alert(
-            String(localized: "Alert.ConfirmFailed", table: "SchedulingPoll"),
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button(role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
+        .pollConfirmAlerts(holdToConfirm: $holdToConfirm, errorMessage: $errorMessage) { hold in
+            Task { await confirm(hold) }
         }
     }
 
     private func confirmedLocalSection(_ poll: SchedulingPoll, confirmed: PollHold) -> some View {
         Section {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "Confirmed.Title", table: "SchedulingPoll"))
-                        .font(.headline)
-                    Text(confirmed.startDate.formatted(date: .complete, time: .shortened))
-                        .foregroundStyle(.secondary)
-                }
-            } icon: {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
-            }
+            PollConfirmedLabel(date: confirmed.startDate)
             ShareLink(item: PollShareText.confirmation(for: poll, hold: confirmed)) {
                 Label(
                     String(localized: "Action.Share", table: "SchedulingPoll"),
@@ -158,20 +113,7 @@ struct EventDetailPollSection: View {
 
     private func remotePollSections(_ poll: DecryptedRemotePoll) -> some View {
         Section {
-            PollResponsesMatrixCard(
-                optionDates: poll.payload.options.map(\.startDate),
-                bestOptionIndex: bestOptionIndex(in: poll),
-                rows: poll.responses.map { response in
-                    PollResponseMatrixRow(
-                        id: response.id,
-                        name: response.name,
-                        answers: poll.payload.options.map { response.answers[$0.id] }
-                    )
-                },
-                totals: poll.payload.options.map { option in
-                    poll.responses.filter { $0.answers[option.id] == .available }.count
-                }
-            )
+            PollResponsesMatrixCard(remotePoll: poll)
             .listRowInsets(EdgeInsets())
 
             ShareLink(item: PollDeepLink.webURL(baseURL: PollWebClient.baseURL, link: poll.link)) {
@@ -235,26 +177,5 @@ struct EventDetailPollSection: View {
         } catch {
             errorMessage = error.localizedDescription
         }
-    }
-
-    private func bestOptionIndex(in poll: DecryptedRemotePoll) -> Int? {
-        guard !poll.responses.isEmpty else { return nil }
-        var bestIndex: Int?
-        var bestScore = 0
-        for (index, option) in poll.payload.options.enumerated() {
-            let score = poll.responses.reduce(0) { sum, response in
-                switch response.answers[option.id] {
-                case .available: sum + 2
-                case .maybe: sum + 1
-                case .unavailable: sum - 3
-                case nil: sum
-                }
-            }
-            if score > bestScore {
-                bestScore = score
-                bestIndex = index
-            }
-        }
-        return bestIndex
     }
 }

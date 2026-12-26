@@ -138,6 +138,24 @@ enum PollHoldWriter {
         return draft
     }
 
+    static func deleteEvent(
+        _ event: CalendarEvent,
+        span: EventEditSpan,
+        store: CalendarStore,
+        undoCoordinator: UndoCoordinator
+    ) async throws {
+        if let poll = SchedulingPollStore.shared.activePoll(for: event) {
+            await undoCoordinator.commitPending()
+            try await deletePoll(poll, deleting: event, store: store)
+        } else if let link = event.url.flatMap(PollDeepLink.parse),
+                  let hostToken = PollHostTokenStore.token(forPollID: link.id) {
+            await undoCoordinator.commitPending()
+            try await deleteSyncedHoldEvent(event, link: link, hostToken: hostToken, store: store)
+        } else {
+            try await undoCoordinator.deleteEvent(event, span: span)
+        }
+    }
+
     static func deletePoll(
         _ poll: SchedulingPoll,
         deleting triggerEvent: CalendarEvent? = nil,
@@ -162,7 +180,7 @@ enum PollHoldWriter {
         }
     }
 
-    static func deleteSyncedHoldEvent(
+    private static func deleteSyncedHoldEvent(
         _ event: CalendarEvent,
         link: PollLink,
         hostToken: String,
