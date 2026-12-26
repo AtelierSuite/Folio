@@ -63,6 +63,15 @@ extension NoteIndexStore {
         save()
     }
 
+    /// `paths` maps each note's path in the old location to its path in the new one.
+    public func copyLinks(from oldLocation: String, to newLocation: String, paths: [String: String]) {
+        guard oldLocation != newLocation else { return }
+        for link in links(in: oldLocation) {
+            guard let notePath = paths[link.notePath] else { continue }
+            self.link(notePath: notePath, in: newLocation, to: link.event, at: link.linkedAt)
+        }
+    }
+
     /// Fills in what older links didn't record, such as the calendar, once the event has been found.
     public func updateEvent(_ event: NoteLinkEvent, in location: String) {
         for record in linkRecords(in: location) where record.eventKey == event.eventKey {

@@ -17,13 +17,16 @@ extension NoteFileStore {
             if NoteFileNaming.exists(target) {
                 if try await destination.contentsMatch(of: target, and: sourceURL) {
                     summary.skippedDuplicateCount += 1
+                    summary.destinationPaths[relativePath] = relativePath
                     try await removeIfNeeded(sourceURL, removingSource: removingSource)
                     continue
                 }
                 summary.renamedFileCount += 1
             }
-            try await FileCoordination.copy(from: sourceURL, to: NoteFileNaming.uniqueURL(for: target))
+            let copyURL = NoteFileNaming.uniqueURL(for: target)
+            try await FileCoordination.copy(from: sourceURL, to: copyURL)
             summary.copiedFileCount += 1
+            summary.destinationPaths[relativePath] = destination.relativePath(of: copyURL)
             try await removeIfNeeded(sourceURL, removingSource: removingSource)
         }
         if removingSource {

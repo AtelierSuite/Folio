@@ -42,6 +42,7 @@ struct NoteFileStoreMigrationTests {
         #expect(summary.copiedFileCount == 1)
         #expect(summary.skippedDuplicateCount == 1)
         #expect(summary.renamedFileCount == 1)
+        #expect(summary.destinationPaths == ["Same.md": "Same.md", "Clash.md": "Clash 2.md"])
         #expect(try await destination.read(deviceRoot.appending(path: "Clash.md")).text == "Device version")
         #expect(try await destination.read(deviceRoot.appending(path: "Clash 2.md")).text == "Cloud version")
         #expect(try await source.notes().count == 2)

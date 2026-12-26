@@ -26,6 +26,13 @@ extension NotesLibrary {
                 removingSource: !mode.keepsSourceAfterMigration
             )
         }
+        if let oldLocation = indexLocation {
+            index.copyLinks(
+                from: oldLocation,
+                to: Self.indexLocation(for: newMode, rootURL: destinationURL),
+                paths: summary.destinationPaths
+            )
+        }
         if let newFolder, newMode == .customFolder {
             settings.folderBookmark = newFolder.bookmark
         }
