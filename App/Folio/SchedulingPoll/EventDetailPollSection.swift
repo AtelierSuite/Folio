@@ -8,7 +8,7 @@ struct EventDetailPollSection: View {
 
     @State private var localPoll: SchedulingPoll?
     @State private var remotePoll: DecryptedRemotePoll?
-    @State private var isLoadingRemote = false
+    @State private var loadErrorMessage: String?
     @State private var holdToConfirm: PollHold?
     @State private var isConfirming = false
     @State private var isSubmittingResponse = false
@@ -36,7 +36,15 @@ struct EventDetailPollSection: View {
                 remotePollSections(remotePoll)
             } else if remoteLink != nil {
                 Section {
-                    ProgressView()
+                    if let loadErrorMessage {
+                        Text(loadErrorMessage)
+                            .foregroundStyle(.secondary)
+                        Button(String(localized: "Action.Retry", table: "SchedulingPoll")) {
+                            Task { await loadPoll() }
+                        }
+                    } else {
+                        ProgressView()
+                    }
                 } header: {
                     Text(String(localized: "Section.Responses", table: "SchedulingPoll"))
                 }
@@ -175,6 +183,7 @@ struct EventDetailPollSection: View {
     }
 
     private func loadPoll() async {
+        loadErrorMessage = nil
         localPoll = SchedulingPollStore.shared.poll(for: event)
         if let poll = localPoll {
             switch await PollHoldWriter.syncRemoteState(for: poll, store: store) {
@@ -185,8 +194,15 @@ struct EventDetailPollSection: View {
             }
             return
         }
-        guard let link = remoteLink,
-              let fetched = try? await PollWebClient.fetchPoll(link: link) else { return }
+        guard let link = remoteLink else { return }
+        let fetched: DecryptedRemotePoll
+        do {
+            fetched = try await PollWebClient.fetchPoll(link: link)
+        } catch {
+            guard !Task.isCancelled else { return }
+            loadErrorMessage = error.localizedDescription
+            return
+        }
         if let hostToken = PollHostTokenStore.token(forPollID: link.id) {
             let reconstructed = await SchedulingPollStore.shared.reconstructPoll(
                 from: fetched,
