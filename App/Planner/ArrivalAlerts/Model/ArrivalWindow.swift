@@ -2,13 +2,10 @@ import Foundation
 
 /// Arrivals count from `lead` before an event starts until `lag` after, but never after the event ends.
 public struct ArrivalWindow: Sendable, Equatable {
-    public var lead: TimeInterval
-    public var lag: TimeInterval
+    public let lead: TimeInterval = 2 * 3600
+    public let lag: TimeInterval = 2 * 3600
 
-    public init(lead: TimeInterval = 2 * 3600, lag: TimeInterval = 2 * 3600) {
-        self.lead = lead
-        self.lag = lag
-    }
+    public init() {}
 
     public func interval(for event: CalendarEvent) -> DateInterval? {
         guard !event.isAllDay else { return nil }

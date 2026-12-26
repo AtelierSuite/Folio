@@ -1,40 +1,31 @@
 import Planner
 import SwiftUI
 
-struct NotificationStylePicker<Label: View>: View {
+struct NotificationStylePicker: View {
     @Environment(NotificationScheduler.self) private var scheduler
     @Environment(PermissionCenter.self) private var permissionCenter
     let kind: CalendarItemKind
     let selection: NotificationAlertStyle?
-    let inheritedStyle: NotificationAlertStyle?
+    let inheritedStyle: NotificationAlertStyle
     let onSelect: (NotificationAlertStyle?) async -> Void
-    @ViewBuilder let label: () -> Label
 
     var body: some View {
         Picker(selection: Binding(get: { selection?.option }, set: select)) {
-            if let inheritedStyle {
-                Text(inheritedTitle(inheritedStyle))
-                    .tag(NotificationAlertStyle?.none)
-            }
+            Text(inheritedTitle(inheritedStyle))
+                .tag(NotificationAlertStyle?.none)
             ForEach(scheduler.styleOptions(for: kind)) { style in
-                SwiftUI.Label(style.title, systemImage: style.systemImage)
+                Label(style.title, systemImage: style.systemImage)
                     .tag(Optional(style))
             }
         } label: {
-            label()
+            Text(String(localized: "Row.Title", table: "NotificationStyles"))
         } currentValueLabel: {
             Text(currentTitle)
         }
     }
 
     private var currentTitle: String {
-        if let selection {
-            selection.title
-        } else if let inheritedStyle {
-            inheritedTitle(inheritedStyle)
-        } else {
-            ""
-        }
+        selection?.title ?? inheritedTitle(inheritedStyle)
     }
 
     private func inheritedTitle(_ style: NotificationAlertStyle) -> String {

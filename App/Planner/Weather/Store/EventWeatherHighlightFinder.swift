@@ -1,11 +1,7 @@
 import Foundation
 
 public struct EventWeatherHighlightFinder: Sendable {
-    public var threshold: Double
-
-    public init(threshold: Double = 0.4) {
-        self.threshold = threshold
-    }
+    let threshold = 0.4
 
     public func candidates(in events: [CalendarEvent]) -> [CalendarEvent] {
         events.filter { !$0.isAllDay && $0.coordinate != nil }

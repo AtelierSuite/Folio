@@ -29,7 +29,8 @@ public final class NotificationScheduler {
     @ObservationIgnored let visibilityStorage: CalendarVisibilityStorage
     @ObservationIgnored let flexTimeStorage: FlexTimeStorage
     @ObservationIgnored let planner: NotificationPlanner
-    @ObservationIgnored let horizon: NotificationHorizon
+    private static let lookBehind: TimeInterval = 86_400
+    private static let lookAhead: TimeInterval = 35 * 86_400
     @ObservationIgnored let clock: @Sendable () -> Date
     @ObservationIgnored private var replanLoop: Task<Void, Never>?
     @ObservationIgnored private var needsReplan = false
@@ -61,7 +62,6 @@ public final class NotificationScheduler {
         visibilityStorage: CalendarVisibilityStorage = CalendarVisibilityStorage(),
         flexTimeStorage: FlexTimeStorage = FlexTimeStorage(),
         planner: NotificationPlanner? = nil,
-        horizon: NotificationHorizon = NotificationHorizon(),
         clock: @escaping @Sendable () -> Date = { .now }
     ) {
         self.source = source
@@ -87,7 +87,6 @@ public final class NotificationScheduler {
             reminderEarlyAlerts: earlyAlertSettings.alerts(for:),
             birthdayAlarms: { birthdaySettings.defaultAlarms }
         )
-        self.horizon = horizon
         self.clock = clock
         isEnabled = settings.isEnabled
         includesEvents = settings.includesEvents
@@ -172,7 +171,7 @@ public final class NotificationScheduler {
         let hiddenInvitations = visibilityStorage.hiddenInvitationIdentifiers
         let events = includesEvents
             ? await source.flexTimeEvents(
-                in: horizon.eventInterval(from: now),
+                in: DateInterval(start: now.addingTimeInterval(-Self.lookBehind), end: now.addingTimeInterval(Self.lookAhead)),
                 schedule: flexTimeStorage.schedule(),
                 calendar: planner.formatter.calendar
             )

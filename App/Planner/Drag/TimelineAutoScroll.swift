@@ -4,13 +4,10 @@ import Foundation
 /// How fast the timeline scrolls while a drag is held near its top or bottom edge.
 /// Negative speeds scroll up. Speed ramps up linearly towards the edge.
 public struct TimelineAutoScroll: Sendable, Equatable {
-    public var edgeHeight: CGFloat
-    public var maximumSpeed: CGFloat
+    public let edgeHeight: CGFloat = 56
+    public let maximumSpeed: CGFloat = 900
 
-    public init(edgeHeight: CGFloat = 56, maximumSpeed: CGFloat = 900) {
-        self.edgeHeight = edgeHeight
-        self.maximumSpeed = maximumSpeed
-    }
+    public init() {}
 
     public func speed(pointerY: CGFloat, viewportHeight: CGFloat) -> CGFloat {
         guard viewportHeight > edgeHeight * 2, edgeHeight > 0 else { return 0 }

@@ -11,12 +11,10 @@ public enum EnergyGlowStyle {
     public static let softeningLevels = 40
 
     /// The peak glow's opacity down the day, so it fades in and out with the curve.
-    public static func peakShading(
-        _ curve: EnergyCurve, hourHeight: CGFloat, opacity: Double = peakOpacity
-    ) -> GraphicsContext.Shading {
+    public static func peakShading(_ curve: EnergyCurve, hourHeight: CGFloat) -> GraphicsContext.Shading {
         let stops = stride(from: 0.0, through: 24, by: 0.25).map { hour in
             Gradient.Stop(
-                color: peakColor.opacity(opacity * min(curve.peakStrength(atHour: hour) * 1.8, 1)),
+                color: peakColor.opacity(peakOpacity * min(curve.peakStrength(atHour: hour) * 1.8, 1)),
                 location: hour / 24
             )
         }
@@ -29,12 +27,12 @@ public enum EnergyGlowStyle {
 
     /// The low stripes' colour down the day, so a dip fades in and out instead of switching on.
     public static func lowShading(
-        _ curve: EnergyCurve, hourHeight: CGFloat, boost: Double = 1, opacity: Double = stripeOpacity
+        _ curve: EnergyCurve, hourHeight: CGFloat, boost: Double = 1
     ) -> GraphicsContext.Shading {
         let stops = stride(from: 0.0, through: 24, by: 0.25).map { hour in
             let strength = min(curve.lowStrength(atHour: hour) * boost, 1)
             return Gradient.Stop(
-                color: lowColor.opacity(opacity * strength * strength * (3 - 2 * strength)),
+                color: lowColor.opacity(stripeOpacity * strength * strength * (3 - 2 * strength)),
                 location: hour / 24
             )
         }

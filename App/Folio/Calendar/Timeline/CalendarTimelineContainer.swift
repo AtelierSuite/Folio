@@ -21,12 +21,11 @@ struct CalendarTimelineContainer<Accessory: View>: View {
     @AppStorage(SecondaryTimeZoneSettings.identifierKey, store: AppGroup.userDefaults)
     var secondaryTimeZoneIdentifier = ""
     let unit: TimelineStrip.Unit
-    let requestedColumnsOnScreen: Int?
+    let columnsOnScreen: Int
     let pageStep: CalendarPageStep
     let alignsToWeek: Bool
     let excludedCalendarIdentifiers: Set<String>
     let showsDayLabels: Bool
-    let isPinned: Bool
     let accessory: Accessory
     @State var strip: TimelineStrip
     @State var position: ScrollPosition
@@ -50,7 +49,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
 
     init(
         unit: TimelineStrip.Unit,
-        columnsOnScreen: Int? = nil,
+        columnsOnScreen: Int,
         initialDate: Date,
         calendar: Calendar,
         pageStep: CalendarPageStep,
@@ -58,19 +57,17 @@ struct CalendarTimelineContainer<Accessory: View>: View {
         zoomScope: TimelineZoomScope,
         excludedCalendarIdentifiers: Set<String> = [],
         showsDayLabels: Bool = true,
-        isPinned: Bool = false,
         @ViewBuilder accessory: () -> Accessory
     ) {
         self.unit = unit
-        requestedColumnsOnScreen = columnsOnScreen
+        self.columnsOnScreen = columnsOnScreen
         self.pageStep = pageStep
         self.alignsToWeek = alignsToWeek
         self.excludedCalendarIdentifiers = excludedCalendarIdentifiers
         self.showsDayLabels = showsDayLabels
-        self.isPinned = isPinned
         self.accessory = accessory()
         let strip = Self.strip(
-            unit: unit, columnsOnScreen: columnsOnScreen, around: initialDate, calendar: calendar, isPinned: isPinned
+            unit: unit, columnsOnScreen: columnsOnScreen, around: initialDate, calendar: calendar
         )
         let page = alignsToWeek
             ? strip.weekStartPage(containing: initialDate)
@@ -207,7 +204,7 @@ struct CalendarTimelineContainer<Accessory: View>: View {
 extension CalendarTimelineContainer where Accessory == EmptyView {
     init(
         unit: TimelineStrip.Unit,
-        columnsOnScreen: Int? = nil,
+        columnsOnScreen: Int,
         initialDate: Date,
         calendar: Calendar,
         pageStep: CalendarPageStep,
