@@ -34,7 +34,7 @@ struct SearchIndex: Sendable {
     }
 
     private mutating func insert(_ document: SearchDocument) -> Bool {
-        let tokens = SearchTokenizer.tokens(in: document.searchableText)
+        let tokens = SearchTokenizer.indexTokens(in: document.searchableText)
         documents[document.id] = document
         tokensByDocument[document.id] = tokens
         var addedToken = false
