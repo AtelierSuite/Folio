@@ -9,13 +9,25 @@ struct RootView: View {
     var body: some View {
         TabView(selection: tabSelection) {
             Tab(String(localized: "Tab.Schedule", table: "Root"), systemImage: "calendar", value: AppTab.calendar) {
+                #if DEBUG && ATELIER_SCREENSHOTS && (targetEnvironment(simulator) || os(macOS))
+                ScreenshotWeek()
+                #else
                 CalendarView()
+                #endif
             }
             Tab(String(localized: "Tab.Lists", table: "Root"), systemImage: "checklist", value: AppTab.lists) {
+                #if DEBUG && ATELIER_SCREENSHOTS && (targetEnvironment(simulator) || os(macOS))
+                ScreenshotLists()
+                #else
                 ListsView()
+                #endif
             }
             Tab(String(localized: "Tab.Notes", table: "Root"), image: "steno", value: AppTab.notes) {
+                #if DEBUG && ATELIER_SCREENSHOTS && (targetEnvironment(simulator) || os(macOS))
+                ScreenshotNotes()
+                #else
                 NotesView()
+                #endif
             }
             #if os(iOS)
             Tab(String(localized: "Tab.Settings", table: "Root"), systemImage: "gearshape", value: AppTab.settings) {
@@ -34,6 +46,7 @@ struct RootView: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        #if !(DEBUG && ATELIER_SCREENSHOTS && (targetEnvironment(simulator) || os(macOS)))
         .undoToastHost()
         .connectsUndo()
         .onboarding()
@@ -43,7 +56,6 @@ struct RootView: View {
         .environment(router)
         .opensCalendarDeepLinks(with: router)
         .opensPollDeepLinks()
-        .stagesScreenshot(selectedTab: $selectedTab, router: router)
         .onChange(of: router.pendingDestination) { _, destination in
             if let tab = destination?.tab {
                 selectedTab = tab
@@ -55,9 +67,13 @@ struct RootView: View {
                 router.open(.note(url))
             }
         }
+        #endif
     }
 
     private var tabSelection: Binding<AppTab> {
+        #if DEBUG && ATELIER_SCREENSHOTS && (targetEnvironment(simulator) || os(macOS))
+        .constant(ScreenshotStage.requested?.tab ?? .calendar)
+        #else
         Binding {
             selectedTab
         } set: { tab in
@@ -69,6 +85,7 @@ struct RootView: View {
             }
             selectedTab = tab
         }
+        #endif
     }
 
     private var searchTabRole: TabRole {

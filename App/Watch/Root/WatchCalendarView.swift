@@ -4,7 +4,7 @@ import SwiftUI
 
 struct WatchCalendarView: View {
     @AppStorage("WatchViewMode") private var mode = WatchViewMode.timeline
-    @State private var firstDay = Calendar.current.startOfDay(for: .now)
+    @State private var firstDay = Calendar.current.startOfDay(for: WatchCalendarModel.displayTime(.now))
     @State private var isPickingMode = false
     @State private var today = Calendar.current.startOfDay(for: .now)
     @Environment(\.scenePhase) private var scenePhase

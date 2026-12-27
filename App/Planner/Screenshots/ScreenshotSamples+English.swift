@@ -41,7 +41,7 @@ extension ScreenshotSamples {
             location: "Classroom 5", alarmMinutes: [-15]
         ),
         SampleEvent(calendar: "nagisa", title: "Patrol with Tsurugi", day: 0, hour: 15, minute: 30, hours: 1.5),
-        SampleEvent(calendar: "hifumi", title: "Shooting drills with Azusa", day: 1, hour: 9, hours: 1),
+        SampleEvent(calendar: "hifumi", title: "Archery practice", day: 1, hour: 9, hours: 1),
         SampleEvent(
             calendar: "saori", title: "Check-in with Saori", day: 1, hour: 11, hours: 1,
             location: "Classroom 8", alarmMinutes: [-10]
@@ -84,7 +84,7 @@ extension ScreenshotSamples {
         SampleReminder(list: "study", title: "Snacks for the late sessions", isCompleted: true),
         SampleReminder(list: "supplies", title: "Send Saori the supply list", day: 1),
         SampleReminder(list: "supplies", title: "First aid kit for Atsuko"),
-        SampleReminder(list: "supplies", title: "Spare magazines for Misaki"),
+        SampleReminder(list: "supplies", title: "Sketchbooks for Misaki"),
         SampleReminder(list: "supplies", title: "Popcorn for movie night", day: 2, hour: 18)
     ]
 }

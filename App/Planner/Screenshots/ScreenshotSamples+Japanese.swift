@@ -34,7 +34,7 @@ extension ScreenshotSamples {
             calendar: "nagisa", title: "ナギサとお茶", day: 0, hour: 13, hours: 1, location: "5番教室", alarmMinutes: [-15]
         ),
         SampleEvent(calendar: "nagisa", title: "ツルギとパトロール", day: 0, hour: 15, minute: 30, hours: 1.5),
-        SampleEvent(calendar: "hifumi", title: "アズサと射撃訓練", day: 1, hour: 9, hours: 1),
+        SampleEvent(calendar: "hifumi", title: "弓道の練習", day: 1, hour: 9, hours: 1),
         SampleEvent(
             calendar: "saori", title: "サオリと定例", day: 1, hour: 11, hours: 1, location: "8番教室", alarmMinutes: [-10]
         ),
@@ -71,7 +71,7 @@ extension ScreenshotSamples {
         SampleReminder(list: "study", title: "夜の勉強会のおやつ", isCompleted: true),
         SampleReminder(list: "supplies", title: "サオリに物資リストを送る", day: 1),
         SampleReminder(list: "supplies", title: "アツコの救急キット"),
-        SampleReminder(list: "supplies", title: "ミサキの予備マガジン"),
+        SampleReminder(list: "supplies", title: "ミサキ用のスケッチブック"),
         SampleReminder(list: "supplies", title: "映画鑑賞のポップコーン", day: 2, hour: 18)
     ]
 }

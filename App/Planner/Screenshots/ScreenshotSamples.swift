@@ -1,8 +1,6 @@
 #if DEBUG
 import Foundation
 
-/// The calendars, reminders, notes and alarms the App Store screenshots show: Sensei's week with Arona,
-/// Nagisa, Hifumi and Saori. Seeded by `Assets/App Store/capture.sh` and `capture-mac.sh`.
 public struct ScreenshotSamples: Sendable {
     public static let launchArgument = "-FolioScreenshotSamples"
 
@@ -15,15 +13,6 @@ public struct ScreenshotSamples: Sendable {
 
     public static var current: ScreenshotSamples {
         Locale.preferredLanguages.first?.hasPrefix("ja") == true ? .japanese : .english
-    }
-
-    /// Every title the samples use in any language, so a run in one language clears out another's.
-    static var allCalendarTitles: Set<String> {
-        Set([english, japanese].flatMap { $0.calendars.map(\.title) })
-    }
-
-    static var allNoteTitles: Set<String> {
-        Set([english, japanese].flatMap { $0.notes.map(\.title) })
     }
 }
 

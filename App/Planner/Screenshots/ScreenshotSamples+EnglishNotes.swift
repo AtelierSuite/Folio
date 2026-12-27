@@ -26,8 +26,7 @@ extension ScreenshotSamples {
             - Hanako finished the reading already, so she can tutor
             - Keep the Peroro goods out of sight during the exam
 
-            > Vanitas vanitatum, et omnia vanitas.
-            > But we'll study anyway. — Azusa
+            > The garden table is free if the library fills up.
             """,
             minutesAgo: 12
         ),
@@ -41,7 +40,7 @@ extension ScreenshotSamples {
             - [x] Rations for a week
             - [x] Blankets for everyone
             - [ ] First aid kit for Atsuko
-            - [ ] Spare magazines for Misaki
+            - [ ] Sketchbooks for Misaki
             - [ ] Something sweet for Hiyori
             """,
             minutesAgo: 95

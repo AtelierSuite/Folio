@@ -9,12 +9,14 @@ enum WatchScreenshotEvents {
         ProcessInfo.processInfo.arguments.contains(ScreenshotSamples.launchArgument)
     }
 
-    static func events(in interval: DateInterval, calendar: Calendar = .current) -> [CalendarEvent] {
+    static func events(
+        in interval: DateInterval, anchor: Date = .now, calendar: Calendar = .current
+    ) -> [CalendarEvent] {
         let samples = ScreenshotSamples.current
         let colors = Dictionary(
             samples.calendars.map { ($0.key, color(fromHex: $0.colorHex)) }, uniquingKeysWith: { first, _ in first }
         )
-        let monday = ScreenshotSamples.monday(ofWeekContaining: .now, calendar: calendar)
+        let monday = ScreenshotSamples.monday(ofWeekContaining: anchor, calendar: calendar)
         let events = [0, 7].flatMap { weekOffset in
             samples.events.compactMap { sample -> CalendarEvent? in
                 guard let day = calendar.date(byAdding: .day, value: sample.day + weekOffset, to: monday),
