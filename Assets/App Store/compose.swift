@@ -1,535 +1,500 @@
 #!/usr/bin/env swift
 
 import AppKit
+import CryptoKit
 
-let scriptDir = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
+let scriptDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+let root = ProcessInfo.processInfo.environment["SCREENSHOT_ROOT"].map { URL(fileURLWithPath: $0) } ?? scriptDir
 let languages = ["en", "ja"]
-/// The devices named on the command line (`./compose.swift Mac`), or all of them.
-let requestedDevices = Set(CommandLine.arguments.dropFirst())
-
-/// Captures live in `Raw/<device>/<lang>/` and are written to `<device>/<lang>/`. Watch shots need no framing, so
-/// `capture-watch.sh` writes them straight to `Watch/<lang>/`.
-enum Device: String {
-    case iPhone
-    case iPad
-    case mac = "Mac"
-
-    /// 6.5" iPhone, 13" iPad, and the Mac's 16:10.
-    var canvasSize: NSSize {
-        switch self {
-        case .iPhone: NSSize(width: 1242, height: 2688)
-        case .iPad: NSSize(width: 2064, height: 2752)
-        case .mac: NSSize(width: 2880, height: 1800)
-        }
-    }
-
-    var isRequested: Bool { requestedDevices.isEmpty || requestedDevices.contains(rawValue) }
-
-    /// Text and margins are laid out for the iPhone canvas and scaled up by width.
-    var scale: CGFloat { canvasSize.width / Device.iPhone.canvasSize.width }
-
-    func rawDir(_ language: String) -> URL {
-        scriptDir.appendingPathComponent("Raw").appendingPathComponent(rawValue)
-            .appendingPathComponent(language)
-    }
-
-    func outDir(_ language: String) -> URL {
-        scriptDir.appendingPathComponent(rawValue).appendingPathComponent(language)
-    }
-}
-
-struct Copy {
-    let header: String
-}
+let accent = color(0x8D2A47)
+let typeface = Typeface.system
+let frames = ""
+let screenshots: [Device: [Screenshot]] = [
+    .iPhone: [
+        Screenshot("01-week", "See your whole week", "一週間の予定をひと目で"),
+        Screenshot("02-lists", "Check off reminders", "リマインダーをチェック"),
+        Screenshot("03-notes", "Take notes in Markdown", "Markdownでメモ"),
+    ],
+    .iPad: [
+        Screenshot("01-week", "See your whole week", "一週間の予定をひと目で"),
+        Screenshot("02-lists", "Check off reminders", "リマインダーをチェック"),
+        Screenshot("03-notes", "Take notes in Markdown", "Markdownでメモ"),
+    ],
+    .mac: [
+        Screenshot("01-week", "See your whole week", "一週間の予定をひと目で"),
+        Screenshot("02-lists", "Check off reminders", "リマインダーをチェック"),
+        Screenshot("03-notes", "Take notes in Markdown", "Markdownでメモ"),
+    ],
+    .watch: [
+        Screenshot("01-timeline", "Follow your schedule", "予定を時系列で確認"),
+        Screenshot("02-day", "See today’s events", "今日の予定を確認"),
+        Screenshot("03-two-days", "Plan for tomorrow", "明日の予定もまとめて"),
+    ],
+]
 
 struct Screenshot {
     let name: String
-    let icon: Icon
-    /// Keyed by language code. A language without copy is skipped.
-    let copy: [String: Copy]
+    let headline: [String: String]
+
+    init(_ name: String, _ english: String, _ japanese: String) {
+        self.name = name
+        headline = ["en": english, "ja": japanese]
+    }
+}
+
+enum Device: String, CaseIterable {
+    case iPhone, iPhone63 = "iPhone 6.3", iPad, mac = "Mac", watch = "Watch"
+
+    var source: Device { self == .iPhone63 ? .iPhone : self }
+    var canvas: CGSize {
+        switch self {
+        case .iPhone: CGSize(width: 1242, height: 2688)
+        case .iPhone63: CGSize(width: 1206, height: 2622)
+        case .iPad: CGSize(width: 2064, height: 2752)
+        case .mac: CGSize(width: 2880, height: 1800)
+        case .watch: .zero
+        }
+    }
+
+    var scale: CGFloat { canvas.width / 1242 }
+    var band: CGFloat { self == .mac ? 270 : self == .iPad ? 336 : 286 * scale }
+    var fontSize: CGFloat { self == .mac ? 124 : 102 * scale }
+    var textWidth: CGFloat { canvas.width * 0.89 }
+    var shots: [Screenshot] { screenshots[source] ?? [] }
+
+    func rawDir(_ language: String) -> URL {
+        root.appendingPathComponent("Raw/\(source.rawValue)/\(language)")
+    }
+
+    func outDir(_ language: String) -> URL {
+        root.appendingPathComponent("\(rawValue)/\(language)")
+    }
+}
+
+enum Typeface { case system, rounded, serif, compact, pro, archivo }
+
+func require(_ condition: Bool, _ message: String) {
+    if !condition {
+        FileHandle.standardError.write(Data("Screenshot error: \(message)\n".utf8))
+        exit(1)
+    }
 }
 
 func color(_ hex: UInt32) -> NSColor {
-    NSColor(
-        srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
-        green: CGFloat((hex >> 8) & 0xFF) / 255,
-        blue: CGFloat(hex & 0xFF) / 255,
-        alpha: 1
-    )
+    NSColor(srgbRed: CGFloat(hex >> 16) / 255, green: CGFloat((hex >> 8) & 255) / 255,
+            blue: CGFloat(hex & 255) / 255, alpha: 1)
 }
 
-// The app's burgundy accent, deepening toward the bottom.
-let accent = color(0x8D2A47)
-let gradientTop = accent
-let gradientBottom = accent.blended(withFraction: 0.3, of: .black)!
+func shade(_ color: NSColor, by factor: CGFloat) -> NSColor {
+    NSColor(srgbRed: color.redComponent * factor, green: color.greenComponent * factor,
+            blue: color.blueComponent * factor, alpha: 1)
+}
 
-let weekCopy = [
-    "en": Copy(header: "See your whole week at once"),
-    "ja": Copy(header: "今週の予定、全部見える"),
-]
-let listsCopy = [
-    "en": Copy(header: "Tick things off as you go"),
-    "ja": Copy(header: "終わったらチェックするだけ"),
-]
-let notesCopy = [
-    "en": Copy(header: "Jot it down in Markdown"),
-    "ja": Copy(header: "メモはMarkdownでさっと"),
-]
-let alarmsCopy = [
-    "en": Copy(header: "Set alarms right from your calendar"),
-    "ja": Copy(header: "カレンダーからアラームをセット"),
-]
-let notificationsCopy = [
-    "en": Copy(header: "Pick how each calendar alerts you"),
-    "ja": Copy(header: "通知の鳴らし方は自分で決める"),
-]
-let countdownCopy = [
-    "en": Copy(header: "See how long until your next event"),
-    "ja": Copy(header: "次の予定まで、あと何分?"),
-]
+func luminance(_ color: NSColor) -> CGFloat {
+    func linear(_ value: CGFloat) -> CGFloat {
+        value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+    }
+    return 0.2126 * linear(color.redComponent) + 0.7152 * linear(color.greenComponent) + 0.0722 * linear(color.blueComponent)
+}
 
-let iPhoneScreenshots = [
-    Screenshot(name: "01-week", icon: .calendar, copy: weekCopy),
-    Screenshot(name: "02-lists", icon: .reminders, copy: listsCopy),
-    Screenshot(name: "03-notes", icon: .notes, copy: notesCopy),
-    Screenshot(name: "04-alarms", icon: .alarm, copy: alarmsCopy),
-    Screenshot(name: "05-notifications", icon: .bell, copy: notificationsCopy),
-    Screenshot(name: "06-countdown", icon: .timer, copy: countdownCopy),
-]
+let gradientTop: NSColor = {
+    var factor: CGFloat = 1
+    while luminance(shade(accent, by: factor)) > 0.20 { factor -= 0.005 }
+    return shade(accent, by: factor)
+}()
+let gradientBottom = shade(gradientTop, by: 0.69)
 
-// The iPad has no countdown, as Live Activities are off there unless turned on.
-let iPadScreenshots = Array(iPhoneScreenshots.dropLast())
+func latinFont(_ size: CGFloat) -> NSFont {
+    let system = NSFont.systemFont(ofSize: size, weight: .bold)
+    switch typeface {
+    case .system: return system
+    case .compact: return NSFont(name: "SFCompactRounded-Bold", size: size) ?? system
+    case .archivo:
+        guard let font = NSFont(name: "Archivo-Bold", size: size) ?? NSFont(name: "ArchivoRoman-Bold", size: size) else {
+            require(false, "Missing Archivo bold face")
+            return system
+        }
+        return font
+    case .serif, .rounded, .pro:
+        let descriptor = system.fontDescriptor.withDesign(typeface == .serif ? .serif : .rounded)
+        return descriptor.flatMap { NSFont(descriptor: $0, size: size) } ?? system
+    }
+}
 
-let macScreenshots = [
-    Screenshot(
-        name: "01-week",
-        icon: .calendar,
-        copy: [
-            "en": Copy(header: "Your whole week, on your Mac"),
-            "ja": Copy(header: "1週間まるごと、Macで"),
-        ]
-    ),
-    Screenshot(name: "02-lists", icon: .reminders, copy: listsCopy),
-    Screenshot(name: "03-notes", icon: .notes, copy: notesCopy),
-    Screenshot(name: "04-notifications", icon: .bell, copy: notificationsCopy),
-]
-
-// MARK: - Icons
-
-/// A classic app-icon tile above each header: a colored tile with a slight gradient and a white glyph.
-enum Icon {
-    case calendar
-    case reminders
-    case notes
-    case alarm
-    case bell
-    case timer
-
-    var symbolName: String {
-        switch self {
-        case .calendar: "calendar"
-        case .reminders: "checklist"
-        case .notes: "note.text"
-        case .alarm: "alarm.fill"
-        case .bell: "bell.fill"
-        case .timer: "timer"
+func styled(_ text: String, size: CGFloat) -> NSAttributedString {
+    let japaneseName = switch typeface {
+    case .rounded: "TsukuARdGothic-Bold"
+    case .serif: "HiraMinProN-W6"
+    default: "HiraginoSans-W7"
+    }
+    let base = NSFont(name: japaneseName, size: size) ?? NSFont(name: "HiraginoSans-W7", size: size)!
+    let descriptor = base.fontDescriptor.addingAttributes([.featureSettings: [[
+        NSFontDescriptor.FeatureKey.typeIdentifier: kTextSpacingType,
+        .selectorIdentifier: kAltProportionalTextSelector
+    ]]])
+    let japanese = NSFont(descriptor: descriptor, size: size) ?? base
+    let result = NSMutableAttributedString(string: text, attributes: [.font: latinFont(size), .foregroundColor: NSColor.white])
+    for (offset, unit) in text.utf16.enumerated() {
+        switch unit {
+        case 0x3000...0x30FF, 0x3400...0x9FFF, 0xFF00...0xFFEF:
+            result.addAttribute(.font, value: japanese, range: NSRange(location: offset, length: 1))
+        default: break
         }
     }
-
-    var tileColor: NSColor {
-        switch self {
-        case .calendar: color(0xFF3B30)
-        case .reminders: color(0x007AFF)
-        case .notes: color(0xFFB800)
-        case .alarm: color(0xFF9500)
-        case .bell: color(0xFF2D55)
-        case .timer: color(0x34C759)
-        }
-    }
-
-    func draw(in rect: NSRect) {
-        let tile = NSBezierPath(roundedRect: rect, xRadius: rect.width * 0.225, yRadius: rect.width * 0.225)
-        NSGraphicsContext.current?.saveGraphicsState()
-        let shadow = NSShadow()
-        shadow.shadowColor = NSColor.black.withAlphaComponent(0.3)
-        shadow.shadowBlurRadius = rect.width * 0.11
-        shadow.shadowOffset = NSSize(width: 0, height: -rect.width * 0.045)
-        shadow.set()
-        tileColor.setFill()
-        tile.fill()
-        NSGraphicsContext.current?.restoreGraphicsState()
-        // Lit from above: a little lighter at the top and darker at the bottom.
-        NSGradient(
-            starting: tileColor.blended(withFraction: 0.18, of: .white)!,
-            ending: tileColor.blended(withFraction: 0.12, of: .black)!
-        )?.draw(in: tile, angle: -90)
-
-        let configuration = NSImage.SymbolConfiguration(pointSize: rect.width * 0.5, weight: .medium)
-            .applying(NSImage.SymbolConfiguration(paletteColors: [.white]))
-        let glyph = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)!
-            .withSymbolConfiguration(configuration)!
-        NSGraphicsContext.current?.saveGraphicsState()
-        let glyphShadow = NSShadow()
-        glyphShadow.shadowColor = NSColor.black.withAlphaComponent(0.18)
-        glyphShadow.shadowBlurRadius = rect.width * 0.02
-        glyphShadow.shadowOffset = NSSize(width: 0, height: -rect.width * 0.012)
-        glyphShadow.set()
-        glyph.draw(in: NSRect(
-            x: rect.midX - glyph.size.width / 2, y: rect.midY - glyph.size.height / 2,
-            width: glyph.size.width, height: glyph.size.height
-        ))
-        NSGraphicsContext.current?.restoreGraphicsState()
-    }
-
-    /// Draws the tile centered across `canvasWidth`, with its top at `top`.
-    func draw(size: CGFloat, top: CGFloat, canvasWidth: CGFloat) {
-        draw(in: NSRect(x: ((canvasWidth - size) / 2).rounded(), y: (top - size).rounded(), width: size, height: size))
-    }
+    return result
 }
 
-// MARK: - Text
-
-/// SF Pro Display at these sizes. Japanese falls back to Hiragino Sans.
-func displayFont(ofSize size: CGFloat, weight: NSFont.Weight) -> NSFont {
-    NSFont.systemFont(ofSize: size, weight: weight)
-}
-
-/// One line of text at the largest size up to `size` that fits `maxWidth`.
 struct Line {
-    let text: String
-    let attributes: [NSAttributedString.Key: Any]
-    let size: NSSize
+    let line: CTLine
+    let ink: CGRect
 
-    init(_ text: String, size: CGFloat, weight: NSFont.Weight, color: NSColor, maxWidth: CGFloat) {
-        var fontSize = size
-        var font = displayFont(ofSize: fontSize, weight: weight)
-        var attributes: [NSAttributedString.Key: Any] = [:]
-        var lineSize = NSSize.zero
-        while fontSize > 10 {
-            font = displayFont(ofSize: fontSize, weight: weight)
-            attributes = [.font: font, .foregroundColor: color]
-            lineSize = (text as NSString).size(withAttributes: attributes)
-            if lineSize.width <= maxWidth { break }
-            fontSize -= 2
+    init(_ text: String, size: CGFloat) {
+        line = CTLineCreateWithAttributedString(styled(text, size: size))
+        ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+    }
+}
+
+struct TextSet {
+    let lines: [Line]
+    let size: CGFloat
+    let baseline: CGFloat
+
+    init(_ device: Device, _ language: String) {
+        let titles = device.shots.map { $0.headline[language]! }
+        var fontSize = device.fontSize
+        var fitted = titles.map { Line($0, size: fontSize) }
+        while fontSize > 10 && fitted.contains(where: { $0.ink.width > device.textWidth }) {
+            fontSize -= 1
+            fitted = titles.map { Line($0, size: fontSize) }
         }
-        self.text = text
-        self.attributes = attributes
-        self.size = lineSize
-        (inkTop, inkBottom) = Line.inkInsets(of: text, attributes: attributes, size: lineSize)
-    }
-
-    /// How far below the top of the line box the glyphs actually start and end.
-    let inkTop: CGFloat
-    let inkBottom: CGFloat
-
-    /// Centering by font metrics leaves the text looking off, since the line box carries
-    /// space above the capitals and below the baseline. So the line is rendered once and
-    /// the rows its glyphs cover are measured.
-    private static func inkInsets(
-        of text: String, attributes: [NSAttributedString.Key: Any], size: NSSize
-    ) -> (CGFloat, CGFloat) {
-        let width = Int(size.width.rounded(.up))
-        let height = Int(size.height.rounded(.up))
-        guard width > 0, height > 0, let bitmap = NSBitmapImageRep(
-            bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
-            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-            colorSpaceName: .calibratedRGB, bytesPerRow: 0, bitsPerPixel: 0
-        ) else { return (0, size.height) }
-        bitmap.size = NSSize(width: width, height: height)
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
-        var opaque = attributes
-        opaque[.foregroundColor] = NSColor.black
-        (text as NSString).draw(at: .zero, withAttributes: opaque)
-        NSGraphicsContext.restoreGraphicsState()
-
-        // Bitmap rows run top to bottom.
-        let inked = (0..<height).filter { y in
-            (0..<width).contains { x in (bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.1 }
+        size = fontSize
+        lines = fitted
+        let centers = lines.map { $0.ink.midY }
+        let middle = device.canvas.height - device.band / 2
+        baseline = (middle - (centers.min()! + centers.max()!) / 2).rounded()
+        for line in lines {
+            let ink = line.ink.offsetBy(dx: device.canvas.width / 2 - line.ink.midX, dy: baseline)
+            require(ink.width > 0 && ink.height > 0 && ink.width <= device.textWidth, "Invalid headline width")
+            require(ink.minY > device.canvas.height - device.band && ink.maxY < device.canvas.height, "Headline clipped")
+            require(abs(ink.midY - middle) <= device.band * 0.035, "Headline not optically centered")
         }
-        guard let first = inked.first, let last = inked.last else { return (0, size.height) }
-        return (CGFloat(first), CGFloat(last + 1))
     }
 
-    /// Draws the line centered across `canvasWidth`, with the top of its line box at `top`.
-    func draw(top: CGFloat, canvasWidth: CGFloat) {
-        (text as NSString).draw(
-            at: NSPoint(x: (canvasWidth - size.width) / 2, y: top - size.height),
-            withAttributes: attributes
-        )
+    func draw(_ index: Int, device: Device, in context: CGContext) {
+        let line = lines[index]
+        context.textMatrix = .identity
+        context.textPosition = CGPoint(x: (device.canvas.width / 2 - line.ink.midX).rounded(), y: baseline)
+        CTLineDraw(line.line, context)
     }
 }
 
-// MARK: - Device frames
-
-func cgImage(of image: NSImage) -> CGImage {
-    image.cgImage(forProposedRect: nil, context: nil, hints: nil)!
-}
-
-/// Draws `raw` aspect-filled into `rect`.
-func drawFilled(_ raw: CGImage, in rect: CGRect, context: CGContext) {
-    let rawSize = CGSize(width: raw.width, height: raw.height)
-    let scale = max(rect.width / rawSize.width, rect.height / rawSize.height)
-    let drawSize = CGSize(width: rawSize.width * scale, height: rawSize.height * scale)
-    context.draw(raw, in: CGRect(
-        x: rect.midX - drawSize.width / 2,
-        y: rect.midY - drawSize.height / 2,
-        width: drawSize.width,
-        height: drawSize.height
-    ))
-}
-
-let hardwareImage = NSImage(contentsOf: scriptDir.appendingPathComponent("Hardware@2x.png"))!
-let displayImage = NSImage(contentsOf: scriptDir.appendingPathComponent("Display@2x.png"))!
-let hardwareCG = cgImage(of: hardwareImage)
-let displayCG = cgImage(of: displayImage)
-let hardwarePixel = NSSize(width: hardwareCG.width, height: hardwareCG.height)
-let displayPixel = NSSize(width: displayCG.width, height: displayCG.height)
-// The display mask sits centered within the hardware frame.
-let displayOrigin = NSPoint(
-    x: (hardwarePixel.width - displayPixel.width) / 2,
-    y: (hardwarePixel.height - displayPixel.height) / 2
-)
-
-/// The raw capture clipped by the display mask, on a hardware-sized canvas.
-func maskedScreen(raw: NSImage) -> NSImage {
-    let image = NSImage(size: hardwarePixel)
-    image.lockFocus()
-    let ctx = NSGraphicsContext.current!.cgContext
-    let displayRect = CGRect(origin: displayOrigin, size: displayPixel)
-    ctx.clip(to: displayRect, mask: displayCG)
-    drawFilled(cgImage(of: raw), in: displayRect, context: ctx)
-    image.unlockFocus()
+func load(_ url: URL) -> CGImage {
+    guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+          let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+        require(false, "Missing or unreadable \(url.path)")
+        exit(1)
+    }
     return image
 }
 
-/// The iPad bezel, as a fraction of the device's width.
-let iPadBezel: CGFloat = 0.03
-let iPadCornerRadius: CGFloat = 0.05
-/// 13" iPad Pro screen, width over height.
-let iPadScreenAspect: CGFloat = 2064 / 2752
-
-func deviceAspect(_ device: Device) -> CGFloat {
-    switch device {
-    case .iPhone:
-        return hardwarePixel.width / hardwarePixel.height
-    case .iPad, .mac:
-        let screenHeight = (1 - 2 * iPadBezel) / iPadScreenAspect
-        return 1 / (screenHeight + 2 * iPadBezel)
-    }
+func bitmap(_ size: CGSize, alpha: Bool = false) -> CGContext {
+    let mode: CGImageAlphaInfo = alpha ? .premultipliedLast : .noneSkipLast
+    let context = CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8,
+                            bytesPerRow: Int(size.width) * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: mode.rawValue)!
+    context.interpolationQuality = .high
+    return context
 }
 
-/// A plain iPad Pro in black, drawn rather than imaged, with the capture on its screen.
-func drawiPad(raw: NSImage, in rect: NSRect) {
-    let ctx = NSGraphicsContext.current!.cgContext
-    let bezel = rect.width * iPadBezel
-    let outerRadius = rect.width * iPadCornerRadius
-
-    NSGraphicsContext.current?.saveGraphicsState()
-    let shadow = NSShadow()
-    shadow.shadowColor = NSColor.black.withAlphaComponent(0.35)
-    shadow.shadowBlurRadius = 60
-    shadow.shadowOffset = NSSize(width: 0, height: -24)
-    shadow.set()
-    color(0x1C1C1E).setFill()
-    NSBezierPath(roundedRect: rect, xRadius: outerRadius, yRadius: outerRadius).fill()
-    NSGraphicsContext.current?.restoreGraphicsState()
-
-    // A lighter edge, as the aluminium band catches the light.
-    let rim = NSBezierPath(
-        roundedRect: rect.insetBy(dx: 2, dy: 2), xRadius: outerRadius - 2, yRadius: outerRadius - 2
-    )
-    rim.lineWidth = 4
-    color(0x5A5A5E).setStroke()
-    rim.stroke()
-
-    let screenRect = rect.insetBy(dx: bezel, dy: bezel)
-    let screenRadius = max(outerRadius - bezel * 0.8, 0)
-    ctx.saveGState()
-    NSBezierPath(roundedRect: screenRect, xRadius: screenRadius, yRadius: screenRadius).addClip()
-    drawFilled(cgImage(of: raw), in: screenRect, context: ctx)
-    ctx.restoreGState()
+func drawFilled(_ raw: CGImage, in rect: CGRect, context: CGContext) {
+    let scale = max(rect.width / CGFloat(raw.width), rect.height / CGFloat(raw.height))
+    let size = CGSize(width: CGFloat(raw.width) * scale, height: CGFloat(raw.height) * scale)
+    context.draw(raw, in: CGRect(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2,
+                                 width: size.width, height: size.height))
 }
 
-// MARK: - Mac windows
-
-/// A window capture, with the shadow macOS gives a window in front.
-func drawWindow(_ raw: NSImage, in rect: NSRect) {
-    NSGraphicsContext.current?.saveGraphicsState()
-    let shadow = NSShadow()
-    shadow.shadowColor = NSColor.black.withAlphaComponent(0.4)
-    shadow.shadowBlurRadius = 70
-    shadow.shadowOffset = NSSize(width: 0, height: -30)
-    shadow.set()
-    raw.draw(in: rect)
-    NSGraphicsContext.current?.restoreGraphicsState()
+func turnedClockwise(_ image: CGImage) -> CGImage {
+    let context = bitmap(CGSize(width: image.height, height: image.width), alpha: true)
+    context.translateBy(x: 0, y: CGFloat(image.width))
+    context.rotate(by: -.pi / 2)
+    context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+    return context.makeImage()!
 }
 
-/// The icon and header across the top, and the window below them,
-/// with a second window, such as Settings, overlapping its corner.
-func drawMac(copy: Copy, icon: Icon, raw: NSImage, extra: NSImage?, canvasSize: NSSize) {
-    let textWidth = canvasSize.width - 240
-    let header = Line(copy.header, size: 120, weight: .bold, color: .white, maxWidth: textWidth)
-    let iconSize: CGFloat = 170
-    let iconGap: CGFloat = 50
-    let inkHeight = iconSize + iconGap + header.inkBottom - header.inkTop
-    let textBand = inkHeight + 2 * 80
-    let bottomMargin: CGFloat = 100
+let hardware = load(scriptDir.appendingPathComponent(frames + "Hardware@2x.png"))
+let display = load(scriptDir.appendingPathComponent(frames + "Display@2x.png"))
 
-    // Captures are 2560 × 1600, a window of 1280 × 800 points at 2x.
-    let windowHeight = canvasSize.height - textBand - bottomMargin
-    let scale = windowHeight / raw.size.height
-    let windowSize = NSSize(width: raw.size.width * scale, height: windowHeight)
-    var windowRect = NSRect(
-        x: ((canvasSize.width - windowSize.width) / 2).rounded(), y: bottomMargin,
-        width: windowSize.width, height: windowSize.height
-    )
-    let extraSize = extra.map { NSSize(width: $0.size.width * scale, height: $0.size.height * scale) }
-    if let extraSize {
-        // Shifted left to make room for the second window on the right.
-        windowRect.origin.x = ((canvasSize.width - windowSize.width - extraSize.width * 0.45) / 2).rounded()
-    }
-
-    let inkTop = (canvasSize.height + windowRect.maxY + inkHeight) / 2
-    icon.draw(size: iconSize, top: inkTop.rounded(), canvasWidth: canvasSize.width)
-    let headerTop = (inkTop - iconSize - iconGap + header.inkTop).rounded()
-    header.draw(top: headerTop, canvasWidth: canvasSize.width)
-
-    drawWindow(raw, in: windowRect)
-    if let extra, let extraSize {
-        let extraRect = NSRect(
-            x: windowRect.maxX - extraSize.width * 0.55, y: windowRect.minY - bottomMargin * 0.5,
-            width: extraSize.width, height: extraSize.height
-        )
-        drawWindow(extra, in: extraRect)
-    }
+func withShadow(_ context: CGContext, scale: CGFloat, _ draw: () -> Void) {
+    context.saveGState()
+    context.setShadow(offset: CGSize(width: 0, height: -14 * scale), blur: 32 * scale,
+                      color: CGColor(gray: 0, alpha: 0.31))
+    draw()
+    context.restoreGState()
 }
 
-// MARK: - Composition
+func drawPhone(_ device: Device, raw: CGImage, context: CGContext) {
+    let upright = raw.width > raw.height ? turnedClockwise(raw) : raw
+    let scale = min((device.canvas.height - device.band - 92 * device.scale) / CGFloat(hardware.height),
+                    device.canvas.width * 0.89 / CGFloat(hardware.width))
+    let size = CGSize(width: CGFloat(hardware.width) * scale, height: CGFloat(hardware.height) * scale)
+    let rect = CGRect(x: (device.canvas.width - size.width) / 2, y: device.canvas.height - device.band - size.height,
+                      width: size.width, height: size.height)
+    withShadow(context, scale: device.scale) { context.draw(hardware, in: rect) }
+    let screen = rect.insetBy(dx: CGFloat(hardware.width - display.width) * scale / 2,
+                              dy: CGFloat(hardware.height - display.height) * scale / 2)
+    context.saveGState()
+    context.clip(to: screen, mask: display)
+    drawFilled(upright, in: screen, context: context)
+    context.restoreGState()
+}
 
-func compose(_ shot: Screenshot, language: String, device: Device) -> Bool {
-    guard let copy = shot.copy[language] else { return true }
-    let rawURL = device.rawDir(language).appendingPathComponent("\(shot.name).png")
-    guard let raw = NSImage(contentsOf: rawURL) else {
-        print("missing raw capture: \(rawURL.path)")
-        return false
+func drawPad(_ device: Device, raw: CGImage, context: CGContext) {
+    let aspect = CGFloat(raw.height) / CGFloat(raw.width)
+    let available = device.canvas.height - device.band - 90
+    let width = min(device.canvas.width * 0.902, available / (0.94 * aspect + 0.06))
+    let bezel = width * 0.030
+    let height = (width - 2 * bezel) * CGFloat(raw.height) / CGFloat(raw.width) + 2 * bezel
+    let rect = CGRect(x: (device.canvas.width - width) / 2, y: device.canvas.height - device.band - height,
+                      width: width, height: height)
+    require(rect.minY >= 89, "Clipped iPad")
+    let radius = width * 0.05
+    let frame = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+    withShadow(context, scale: 1.35) {
+        context.addPath(frame)
+        context.setFillColor(color(0x1C1C1E).cgColor)
+        context.fillPath()
     }
+    context.addPath(frame)
+    context.setStrokeColor(color(0x69696C).cgColor)
+    context.setLineWidth(4)
+    context.strokePath()
+    let screen = rect.insetBy(dx: bezel, dy: bezel)
+    context.saveGState()
+    context.addPath(CGPath(roundedRect: screen, cornerWidth: radius - bezel, cornerHeight: radius - bezel, transform: nil))
+    context.clip()
+    drawFilled(raw, in: screen, context: context)
+    context.restoreGState()
+}
 
-    let canvasSize = device.canvasSize
-    let s = device.scale
-    let image = NSImage(size: canvasSize)
-    image.lockFocus()
-
-    NSGradient(starting: gradientTop, ending: gradientBottom)?
-        .draw(in: NSRect(origin: .zero, size: canvasSize), angle: -90)
-
-    if device == .mac {
-        let extra = NSImage(contentsOf: device.rawDir(language).appendingPathComponent("\(shot.name)-extra.png"))
-        drawMac(copy: copy, icon: shot.icon, raw: raw, extra: extra, canvasSize: canvasSize)
-        image.unlockFocus()
-        return write(image, canvasSize: canvasSize, shot: shot, language: language, device: device)
+func drawMac(_ device: Device, raw: CGImage, url: URL, context: CGContext) throws {
+    let base = url.deletingPathExtension().path + "-sheet"
+    let main = CGRect(x: 0, y: 0, width: raw.width, height: raw.height)
+    var windows = [(raw, main)]
+    if FileManager.default.fileExists(atPath: base + ".png") || FileManager.default.fileExists(atPath: base + ".txt") {
+        let offset = try String(contentsOfFile: base + ".txt", encoding: .utf8)
+            .split(whereSeparator: \.isWhitespace).compactMap { Double($0) }
+        require(offset.count == 2 || (offset.count == 3 && offset[2] > 0), "Invalid sheet offset for \(url.path)")
+        let sheet = load(URL(fileURLWithPath: base + ".png"))
+        let pointScale = main.width / (offset.count == 3 ? offset[2] : 1440)
+        let panel = CGRect(x: offset[0] * pointScale, y: offset[1] * pointScale,
+                           width: CGFloat(sheet.width), height: CGFloat(sheet.height))
+        require(panel.intersects(main), "A sheet must overlap its parent window")
+        windows.append((sheet, panel))
     }
-
-    // A one-line header. AppKit's origin is bottom-left.
-    let textWidth = canvasSize.width - 96 * s
-    let header = Line(copy.header, size: 84 * s, weight: .bold, color: .white, maxWidth: textWidth)
-    let iconSize = 150 * s
-    let iconGap = 44 * s
-    // From the top of the icon to the bottom of the header's ink.
-    let inkHeight = iconSize + iconGap + header.inkBottom - header.inkTop
-
-    let aspect = deviceAspect(device)
-    var deviceSize: NSSize
-    let deviceBottom: CGFloat
-    let deviceTop: CGFloat
-    switch device {
-    case .iPhone:
-        // The device fills what is left below a band that holds the text.
-        let textPadding = 80 * s
-        let deviceBottomMargin = 80 * s
-        deviceTop = canvasSize.height - inkHeight - 2 * textPadding
-        let availableHeight = deviceTop - deviceBottomMargin
-        deviceSize = NSSize(width: availableHeight * aspect, height: availableHeight)
-        if deviceSize.width > canvasSize.width - 120 * s {
-            deviceSize.width = canvasSize.width - 120 * s
-            deviceSize.height = deviceSize.width / aspect
+    let bounds = windows.reduce(main) { $0.union($1.1) }
+    let scale = min((device.canvas.height - device.band - 114) / bounds.height, (device.canvas.width - 228) / bounds.width)
+    let left = (device.canvas.width - bounds.width * scale) / 2
+    for (index, window) in windows.enumerated() {
+        let source = window.1
+        let rect = CGRect(x: left + (source.minX - bounds.minX) * scale,
+                          y: device.canvas.height - device.band - (source.maxY - bounds.minY) * scale,
+                          width: source.width * scale, height: source.height * scale)
+        require(CGRect(origin: .zero, size: device.canvas).insetBy(dx: 60, dy: 60).contains(rect), "Clipped window")
+        if index != 0 {
+            withShadow(context, scale: 0.8) {
+                context.draw(window.0, in: rect)
+            }
+            continue
         }
-        deviceBottom = deviceTop - deviceSize.height
-    case .iPad, .mac:
-        // The iPad is drawn as wide as the margins allow and runs off the bottom of the
-        // canvas, leaving a band above it for the text.
-        deviceSize = NSSize(width: canvasSize.width - 140 * s, height: (canvasSize.width - 140 * s) / aspect)
-        deviceTop = canvasSize.height - 300 * s - iconSize - iconGap
-        deviceBottom = deviceTop - deviceSize.height
+        let radius = 34 * scale
+        let clip = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        withShadow(context, scale: 1.4) {
+            context.addPath(clip)
+            context.setFillColor(CGColor(gray: 0.965, alpha: 1))
+            context.fillPath()
+        }
+        context.saveGState()
+        context.addPath(clip)
+        context.clip()
+        context.draw(window.0, in: rect)
+        context.restoreGState()
     }
+}
 
-    // The icon and text are centered in the band between the top of the canvas and the device.
-    let inkTop = (canvasSize.height + deviceTop + inkHeight) / 2
-    shot.icon.draw(size: iconSize, top: inkTop.rounded(), canvasWidth: canvasSize.width)
-    let headerTop = (inkTop - iconSize - iconGap + header.inkTop).rounded()
-    header.draw(top: headerTop, canvasWidth: canvasSize.width)
-
-    let deviceRect = NSRect(
-        x: ((canvasSize.width - deviceSize.width) / 2).rounded(),
-        y: deviceBottom.rounded(),
-        width: deviceSize.width,
-        height: deviceSize.height
-    )
-
+func render(_ device: Device, _ raw: CGImage, _ url: URL, text: TextSet, index: Int) throws -> CGImage {
+    let context = bitmap(device.canvas)
+    let gradient = CGGradient(colorsSpace: context.colorSpace!, colors: [gradientTop.cgColor, gradientBottom.cgColor] as CFArray,
+                              locations: [0, 1])!
+    context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: device.canvas.height), end: .zero, options: [])
     switch device {
-    case .iPhone:
-        NSGraphicsContext.current?.saveGraphicsState()
-        let shadow = NSShadow()
-        shadow.shadowColor = NSColor.black.withAlphaComponent(0.35)
-        shadow.shadowBlurRadius = 60
-        shadow.shadowOffset = NSSize(width: 0, height: -24)
-        shadow.set()
-        hardwareImage.draw(in: deviceRect)
-        NSGraphicsContext.current?.restoreGraphicsState()
-        maskedScreen(raw: raw).draw(in: deviceRect)
-    case .iPad, .mac:
-        drawiPad(raw: raw, in: deviceRect)
+    case .iPhone, .iPhone63: drawPhone(device, raw: raw, context: context)
+    case .iPad: drawPad(device, raw: raw, context: context)
+    case .mac: try drawMac(device, raw: raw, url: url, context: context)
+    case .watch: break
     }
-
-    image.unlockFocus()
-    return write(image, canvasSize: canvasSize, shot: shot, language: language, device: device)
+    text.draw(index, device: device, in: context)
+    return context.makeImage()!
 }
 
-/// Rasterizes at exactly the canvas size in pixels and writes it out.
-func write(_ image: NSImage, canvasSize: NSSize, shot: Screenshot, language: String, device: Device) -> Bool {
-    guard let bitmap = NSBitmapImageRep(
-        bitmapDataPlanes: nil,
-        pixelsWide: Int(canvasSize.width), pixelsHigh: Int(canvasSize.height),
-        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-        colorSpaceName: .calibratedRGB, bytesPerRow: 0, bitsPerPixel: 0
-    ) else { return false }
-    bitmap.size = canvasSize
-    NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
-    image.draw(in: NSRect(origin: .zero, size: canvasSize))
-    NSGraphicsContext.restoreGraphicsState()
+func write(_ image: CGImage, to url: URL) throws {
+    let data = NSMutableData()
+    guard let destination = CGImageDestinationCreateWithData(data, "public.png" as CFString, 1, nil) else {
+        require(false, "Cannot create PNG")
+        return
+    }
+    CGImageDestinationAddImage(destination, image, nil)
+    require(CGImageDestinationFinalize(destination), "Cannot encode \(url.path)")
+    try (data as Data).write(to: url, options: .atomic)
+}
 
-    guard let png = bitmap.representation(using: .png, properties: [:]) else { return false }
-    let outDir = device.outDir(language)
-    try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
-    let outURL = outDir.appendingPathComponent("\(shot.name).png")
-    do {
-        try png.write(to: outURL)
-        print("wrote \(outURL.path.replacingOccurrences(of: scriptDir.path + "/", with: ""))")
-        return true
-    } catch {
-        print("failed to write \(outURL.path): \(error)")
-        return false
+func inspect(_ image: CGImage, device: Device, name: String, output: Bool) {
+    let width = image.width
+    let height = image.height
+    if device == .watch {
+        require((width == 422 && height == 514) || (width == 416 && height == 496), "Invalid watch size for \(name)")
+    } else if output {
+        require(width == Int(device.canvas.width) && height == Int(device.canvas.height), "Wrong canvas for \(name)")
+    } else {
+        let ratio = Double(width) / Double(height)
+        switch device {
+        case .iPhone, .iPhone63:
+            require(min(width, height) >= 1125 && abs(min(ratio, 1 / ratio) - 0.46) < 0.012, "Expected a full resolution Pro capture: \(name)")
+        case .iPad:
+            require(width >= 1600 && (0.72...0.78).contains(ratio), "Expected a portrait 13-inch iPad: \(name)")
+        case .mac:
+            require(width >= 1024 && (1.05...2.25).contains(ratio), "Expected a window on Mac: \(name)")
+        case .watch: break
+        }
+    }
+    if output {
+        require([.none, .noneSkipFirst, .noneSkipLast].contains(image.alphaInfo), "Alpha in \(name)")
+        require(image.colorSpace?.model == .rgb, "Expected RGB in \(name)")
     }
 }
 
-var allOK = true
-let sets: [(Device, [Screenshot])] = [(.iPhone, iPhoneScreenshots), (.iPad, iPadScreenshots), (.mac, macScreenshots)]
-for language in languages {
-    for (device, shots) in sets where device.isRequested {
-        for shot in shots {
-            allOK = compose(shot, language: language, device: device) && allOK
+func validate(_ device: Device) {
+    let shots = device.shots
+    require((3...10).contains(shots.count), "Need 3–10 shots per \(device.rawValue) set")
+    require(Set(shots.map(\.name)).count == shots.count, "Duplicate shot ID")
+    for language in languages {
+        let titles = shots.compactMap { $0.headline[language] }
+        require(titles.count == shots.count && Set(titles).count == shots.count, "Missing or duplicate \(language) headline")
+        for (shot, title) in zip(shots, titles) {
+            require(shot.name.range(of: #"^[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*$"#, options: .regularExpression) != nil, "Invalid ID \(shot.name)")
+            require(!title.isEmpty && title.rangeOfCharacter(from: .newlines) == nil && title == title.trimmingCharacters(in: .whitespaces), "Invalid headline \(title)")
+            let hasJapanese = title.range(of: #"[ぁ-ヿ一-龯]"#, options: .regularExpression) != nil
+            require(hasJapanese == (language == "ja"), "Wrong language in \(title)")
+            require(title.count <= (language == "ja" ? 14 : 26), "Headline too long: \(title)")
         }
     }
 }
-exit(allOK ? 0 : 1)
+
+func checkIDs(_ directory: URL, expected: Set<String>, macRaw: Bool = false) throws {
+    let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+    if macRaw {
+        let sheets = files.filter { $0.hasSuffix("-sheet.png") || $0.hasSuffix("-sheet.txt") }
+        for sheet in sheets {
+            let base = String(sheet.dropLast(10))
+            require(expected.contains(base + ".png") && sheets.contains(base + "-sheet.png") && sheets.contains(base + "-sheet.txt"),
+                    "Unmatched sheet in \(directory.path): \(sheet)")
+        }
+    }
+    let actual = Set(files.filter { $0.lowercased().hasSuffix(".png") && !(macRaw && $0.hasSuffix("-sheet.png")) })
+    require(actual == expected, "Mismatched set \(directory.path): \(actual.symmetricDifference(expected).sorted())")
+}
+
+func fingerprint(_ image: CGImage) -> SHA256.Digest {
+    let size = CGSize(width: image.width, height: image.height)
+    let context = bitmap(size, alpha: true)
+    context.draw(image, in: CGRect(origin: .zero, size: size))
+    return SHA256.hash(data: Data(bytes: context.data!, count: context.height * context.bytesPerRow))
+}
+
+func run() throws {
+    let args = CommandLine.arguments.dropFirst()
+    if args.contains("--help") {
+        print("compose.swift [--list | --check | --verify] [device ...]")
+        print("Devices: " + Device.allCases.filter { !$0.shots.isEmpty }.map(\.rawValue).joined(separator: ", "))
+        print("Set SCREENSHOT_ROOT to use a separate folder for inputs and exports.")
+        return
+    }
+    let options = Set(args.filter { $0.hasPrefix("-") })
+    require(options.isSubset(of: ["--list", "--verify", "--check"]) && options.count <= 1, "Use --list, --verify or --check")
+    let requested = args.filter { !$0.hasPrefix("-") }
+    let includeWatch = options.contains("--list") || options.contains("--check")
+        || languages.contains { language in
+            let url = Device.watch.outDir(language)
+            let files = try? FileManager.default.contentsOfDirectory(atPath: url.path)
+            return files?.contains { $0.hasSuffix(".png") } == true
+        }
+    let defaults = Device.allCases.filter { screenshots[$0] != nil && ($0 != .watch || includeWatch) }
+    let devices = requested.isEmpty ? defaults : requested.compactMap(Device.init)
+    require(requested.isEmpty || devices.count == requested.count, "Unknown device")
+    require(!devices.isEmpty, "No devices")
+    if typeface == .archivo {
+        let font = scriptDir.appendingPathComponent("Fonts/Archivo-Bold.ttf")
+        CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil)
+    }
+    let fileManager = FileManager.default
+    for device in devices {
+        validate(device)
+        let expected = Set(device.shots.map { $0.name + ".png" })
+        if options.contains("--list") {
+            for shot in device.shots { print([device.rawValue, shot.name, shot.headline["en"]!, shot.headline["ja"]!].joined(separator: "\t")) }
+            continue
+        }
+        var fingerprints = Set<SHA256.Digest>()
+        for language in languages {
+            let text = device == .watch ? nil : TextSet(device, language)
+            if let text {
+                print("\(device.rawValue) \(language) · \(device.shots.count) shots · \(Int(text.size)) px · baseline \(Int(device.canvas.height - text.baseline))")
+            }
+            if options.contains("--check") { continue }
+            let source = device.rawDir(language)
+            let output = device.outDir(language)
+            if device != .watch { try checkIDs(source, expected: expected, macRaw: device == .mac) }
+            let drafting = !options.contains("--verify") && device != .watch
+            let working = drafting ? root.appendingPathComponent(".compose-\(UUID().uuidString)") : output
+            if drafting { try fileManager.createDirectory(at: working, withIntermediateDirectories: true) }
+            defer {
+                if drafting && working.lastPathComponent.hasPrefix(".compose-") { try? fileManager.removeItem(at: working) }
+            }
+            for (index, shot) in device.shots.enumerated() {
+                try autoreleasepool {
+                    let filename = shot.name + ".png"
+                    let url = (device == .watch ? output : source).appendingPathComponent(filename)
+                    let target = working.appendingPathComponent(filename)
+                    let raw = load(url)
+                    inspect(raw, device: device, name: url.path, output: false)
+                    let sheet = url.deletingPathExtension().path + "-sheet.png"
+                    let content = device == .mac && fileManager.fileExists(atPath: sheet)
+                        ? load(URL(fileURLWithPath: sheet)) : raw
+                    require(fingerprints.insert(fingerprint(content)).inserted, "Repeated capture: \(url.path)")
+                    if drafting, let text {
+                        try write(render(device, raw, url, text: text, index: index), to: target)
+                    }
+                    let finished = load(target)
+                    inspect(finished, device: device, name: target.path, output: true)
+                    if options.contains("--verify"), let text {
+                        let reference = try render(device, raw, url, text: text, index: index)
+                        require(fingerprint(finished) == fingerprint(reference), "Outdated composition: \(target.path)")
+                    }
+                }
+            }
+            try checkIDs(working, expected: expected)
+            if drafting {
+                try fileManager.createDirectory(at: output, withIntermediateDirectories: true)
+                let extras = try fileManager.contentsOfDirectory(atPath: output.path).filter { $0.hasSuffix(".png") && !expected.contains($0) }
+                require(extras.isEmpty, "Move old exports out of \(output.path): \(extras)")
+                for name in expected {
+                    try Data(contentsOf: working.appendingPathComponent(name)).write(to: output.appendingPathComponent(name), options: .atomic)
+                }
+            }
+        }
+    }
+}
+
+do {
+    try run()
+} catch {
+    require(false, error.localizedDescription)
+}
