@@ -7,7 +7,7 @@ import WidgetKit
 final class WatchCalendarModel {
     static func displayTime(_ date: Date) -> Date {
         #if DEBUG && ATELIER_SCREENSHOTS
-        let components = DateComponents(year: 2026, month: 4, day: 6, hour: 9, minute: 41)
+        let components = DateComponents(year: 2026, month: 4, day: 6, hour: 10, minute: 30)
         return Calendar.current.date(from: components) ?? date
         #else
         date
