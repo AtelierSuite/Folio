@@ -2,7 +2,9 @@ import AppIntents
 import Planner
 import SwiftUI
 
+#if !(DEBUG && ATELIER_SCREENSHOTS && (targetEnvironment(simulator) || os(macOS)))
 @main
+#endif
 struct FolioApp: App {
     /// Declared first so the stores below read synced settings when they load.
     @State private var settingsSync = SettingsCloudSync.startedForApp()
@@ -41,9 +43,6 @@ struct FolioApp: App {
     static let mainWindowIdentifier = "main"
 
     init() {
-        #if DEBUG
-        ScreenshotStage.prepareSettings()
-        #endif
         let calendarStore = CalendarStore(reminderNotifications: UserNotificationReminderDismisser())
         _calendarStore = State(initialValue: calendarStore)
         let notificationScheduler = NotificationScheduler()
@@ -239,13 +238,6 @@ struct FolioApp: App {
         if arguments.contains(EventKitDataSource.testReminderAlertLaunchArgument) {
             try? await EventKitDataSource.shared.seedTestAlertReminder()
         }
-        await ScreenshotSampleSeeder.seedIfRequested(
-            arguments: arguments,
-            calendarStore: calendarStore,
-            notesLibrary: notesLibrary,
-            standaloneAlarms: standaloneAlarms,
-            notificationScheduler: notificationScheduler
-        )
         await SleepSampleDataSeeder.seedIfRequested(into: sleepStore, arguments: arguments)
         #endif
     }

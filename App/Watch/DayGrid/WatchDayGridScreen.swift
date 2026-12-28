@@ -15,7 +15,7 @@ struct WatchDayGridScreen: View {
                 days: days,
                 events: events,
                 layout: TimelineLayoutEngine(days: days).layout(events.map { TimelineEntry(event: $0) }),
-                now: context.date
+                now: WatchCalendarModel.displayTime(context.date)
             )
         }
         .task(id: WatchEventsLoadKey(firstDay: firstDay, dayCount: dayCount, revision: model.revision)) {

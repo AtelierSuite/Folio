@@ -29,6 +29,12 @@ struct ReminderListDetailView: View {
             .sheet(isPresented: $isComposing) {
                 ReminderEditorView(initialDate: nil, listIdentifier: list.id)
             }
+            #if DEBUG && ATELIER_SCREENSHOTS && (targetEnvironment(simulator) || os(macOS))
+            .onAppear {
+                reminders = ScreenshotLists.reminders(in: list)
+                hasLoaded = true
+            }
+            #else
             .task(id: loadKey) {
                 let key = loadKey
                 let loaded = await store.reminders(inList: list.id, calendar: key.calendar)
@@ -37,6 +43,7 @@ struct ReminderListDetailView: View {
                 reminders = loaded
                 hasLoaded = true
             }
+            #endif
     }
 
     @ViewBuilder

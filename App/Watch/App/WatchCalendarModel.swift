@@ -5,6 +5,28 @@ import WidgetKit
 @MainActor
 @Observable
 final class WatchCalendarModel {
+    static func displayTime(_ date: Date) -> Date {
+        #if DEBUG && ATELIER_SCREENSHOTS
+        let components = DateComponents(year: 2026, month: 4, day: 6, hour: 10, minute: 30)
+        return Calendar.current.date(from: components) ?? date
+        #else
+        date
+        #endif
+    }
+
+    #if DEBUG && ATELIER_SCREENSHOTS
+    let authorization = CalendarAuthorizationStatus.fullAccess
+    let revision = 0
+    let canReadEvents = true
+
+    func requestAccess() async {}
+    func refreshAuthorization() {}
+
+    func events(for request: WidgetSnapshotRequest, at now: Date) async -> [CalendarEvent] {
+        guard let interval = request.eventInterval else { return [] }
+        return WatchScreenshotEvents.events(in: interval, anchor: Self.displayTime(now))
+    }
+    #else
     private(set) var authorization: CalendarAuthorizationStatus
     /// Goes up whenever the calendars change, so views reload their events.
     private(set) var revision = 0
@@ -71,4 +93,5 @@ final class WatchCalendarModel {
         revision += 1
         WidgetCenter.shared.reloadAllTimelines()
     }
+    #endif
 }

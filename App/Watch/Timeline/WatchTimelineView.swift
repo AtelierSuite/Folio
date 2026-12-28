@@ -8,16 +8,17 @@ struct WatchTimelineView: View {
 
     var body: some View {
         TimelineView(.everyMinute) { context in
-            let agenda = WatchAgenda(events: events, from: context.date, calendar: .current)
+            let date = WatchCalendarModel.displayTime(context.date)
+            let agenda = WatchAgenda(events: events, from: date, calendar: .current)
             Group {
                 if hasLoaded && agenda.isEmpty {
                     WatchTimelineEmptyView()
                 } else {
-                    WatchAgendaList(agenda: agenda, now: context.date)
+                    WatchAgendaList(agenda: agenda, now: date)
                 }
             }
-            .task(id: loadKey(for: context.date)) {
-                await loadEvents(startingOn: context.date)
+            .task(id: loadKey(for: date)) {
+                await loadEvents(startingOn: date)
             }
         }
     }

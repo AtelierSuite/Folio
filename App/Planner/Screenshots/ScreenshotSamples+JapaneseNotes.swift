@@ -26,8 +26,7 @@ extension ScreenshotSamples {
             - ハナコはもう読み終えているので教える側に
             - 試験中はペロロ様グッズをしまっておく
 
-            > Vanitas vanitatum, et omnia vanitas.
-            > それでも、勉強はする。——アズサ
+            > 図書館が満席なら、中庭のテーブルへ。
             """,
             minutesAgo: 12
         ),
@@ -41,7 +40,7 @@ extension ScreenshotSamples {
             - [x] 1週間分の食料
             - [x] みんなの毛布
             - [ ] アツコの救急キット
-            - [ ] ミサキの予備マガジン
+            - [ ] ミサキ用のスケッチブック
             - [ ] ヒヨリに甘いもの
             """,
             minutesAgo: 95

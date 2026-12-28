@@ -1,72 +1,60 @@
 #!/bin/zsh
-# Captures Apple Watch App Store screenshots into Watch/<language>/. They go to the App Store as captured, with no
-# frame or text, so compose.swift leaves them alone.
-# Usage: ./capture-watch.sh [languages...]   (defaults to en ja)
-#
-# Each language gets a freshly erased watch simulator of the harness's own. Folio Mini is launched once per shot with
-# -FolioScreenshotSamples, which shows the same week as the iPhone shots, since EventKit can't add events on watchOS.
-set -e
-
-SCRIPT_DIR=${0:A:h}
-PROJECT_DIR=${SCRIPT_DIR:h:h}/App
-BUNDLE_ID=com.tsubuzaki.Folio.Mini
-DERIVED_DATA=/tmp/folio-screenshots-watch-dd
-LANGUAGES=($@)
-(( $# )) || LANGUAGES=(en ja)
-# 416 × 496, one of the sizes App Store Connect takes for the watch.
-DEVICE_TYPE=com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-46mm
-RUNTIME=com.apple.CoreSimulator.SimRuntime.watchOS-27-2
-SHOTS=(01-timeline 02-day 03-two-days)
-typeset -A MODES=(01-timeline timeline 02-day day 03-two-days twoDays)
-
-# MARK: - Simulator
-
-simulator() {
-  local name="Folio Screenshots Watch" udid
-  udid=$(xcrun simctl list devices available | grep "$name (" | head -1 | grep -oE '[0-9A-F-]{36}' || true)
-  if [[ -z $udid ]]; then
-    udid=$(xcrun simctl create "$name" $DEVICE_TYPE $RUNTIME)
-  fi
-  echo $udid
-}
-
-# Erased, with the language set in the global preferences while it is shut down, as in capture.sh.
-boot() {
-  local locale=$([[ $2 == ja ]] && echo ja_JP || echo en_US)
-  local preferences=~/Library/Developer/CoreSimulator/Devices/$1/data/Library/Preferences/.GlobalPreferences.plist
-  xcrun simctl shutdown $1 2>/dev/null || true
-  xcrun simctl erase $1
-  xcrun simctl boot $1
-  xcrun simctl bootstatus $1 -b >/dev/null
-  xcrun simctl shutdown $1
-  plutil -replace AppleLanguages -json "[\"$2\"]" "$preferences"
-  plutil -replace AppleLocale -string $locale "$preferences"
-  xcrun simctl boot $1
-  xcrun simctl bootstatus $1 -b >/dev/null
-}
-
-# MARK: - Build
-
-xcodebuild build -project "$PROJECT_DIR/Folio.xcodeproj" -scheme FolioMini \
-  -destination "generic/platform=watchOS Simulator" -derivedDataPath $DERIVED_DATA -quiet
-APP=$DERIVED_DATA/Build/Products/Debug-watchsimulator/FolioMini.app
-
-# MARK: - Capture
-
-udid=$(simulator)
-for language in $LANGUAGES; do
-  out_dir="$SCRIPT_DIR/Watch/$language"
-  mkdir -p "$out_dir"
-  boot $udid $language
-  xcrun simctl install $udid $APP
-  for shot in $SHOTS; do
-    xcrun simctl launch --terminate-running-process $udid $BUNDLE_ID \
-      -AppleLanguages "($language)" -AppleLocale $([[ $language == ja ]] && echo ja_JP || echo en_US) \
-      -FolioScreenshotSamples -WatchViewMode $MODES[$shot] >/dev/null
-    # Long enough for the events to load and the timeline to scroll to now.
-    sleep 6
-    xcrun simctl io $udid screenshot --type=png "$out_dir/$shot.png" >/dev/null
-    echo "captured Watch/$language/$shot"
-  done
+set -euo pipefail
+HERE=${0:A:h}
+export DEVICE=Watch
+export SCREENSHOT_ROOT=${SCREENSHOT_ROOT:-$HERE}
+export DERIVED_DATA=${DERIVED_DATA:-/tmp/FolioScreenshotsDD}
+export SCREENSHOT_IDS=$("$HERE/compose.swift" --list Watch | cut -f2 | paste -sd, -)
+if [[ ${1:-} == --help ]]; then
+    print "capture-watch.sh [--simctl] [en] [ja]"
+    print "Use an available 46 mm Watch with a bound T3 session. Set UDID and AGENT_DEVICE."
+    print "With explicit Watch-only authorization, use --simctl with a booted 46 mm Watch UDID."
+    "$HERE/compose.swift" --list Watch
+    exit 0
+fi
+export WATCH_SCREENSHOT_SOURCE=t3
+if [[ ${1:-} == --simctl ]]; then
+    export WATCH_SCREENSHOT_SOURCE=simctl
+    shift
+fi
+if [[ -z ${UDID:-} || ( $WATCH_SCREENSHOT_SOURCE == t3 && ! -x ${AGENT_DEVICE:-} ) ]]; then
+    print -u2 "Missing Watch device session"
+    exit 2
+fi
+if ! xcrun simctl list devices booted | awk -v id="$UDID" '
+    /^-- / { watch = ($2 == "watchOS") }
+    watch && index($0, "(" id ") (Booted)") { found = 1 }
+    END { exit !found }
+'; then
+    print -u2 "Choose a booted Watch simulator by its UDID."
+    exit 2
+fi
+languages=("$@")
+(( $# )) || languages=(en ja)
+for lang in $languages; do
+    [[ $lang == en || $lang == ja ]] || exit 2
 done
-xcrun simctl shutdown $udid
+if [[ ${SKIP_BUILD:-0} != 1 ]]; then
+    "$HERE/prepare-watch.sh"
+fi
+[[ -f "$DERIVED_DATA/isolated-watch-path" ]] || { print -u2 "Run prepare-watch.sh before reusing a build."; exit 2; }
+app=$(<"$DERIVED_DATA/isolated-watch-path")
+id="com.tsubuzaki.AtelierScreenshots.Folio.watchkitapp"
+[[ $app == "$DERIVED_DATA"/Watch.*/Folio.app && $(plutil -extract CFBundleIdentifier raw "$app/Info.plist") == "$id" ]] || exit 1
+[[ $(plutil -extract AtelierScreenshotBuild raw "$app/Info.plist") == true ]] || exit 1
+[[ $(plutil -extract WKWatchOnly raw "$app/Info.plist") == true ]] || exit 1
+codesign --verify --deep "$app"
+inventory=$(xcrun simctl listapps "$UDID")
+if [[ $inventory == *"$id"* ]]; then
+    existing=$(xcrun simctl get_app_container "$UDID" "$id" app)
+    [[ -n $existing && $(plutil -extract AtelierScreenshotBuild raw "$existing/Info.plist") == true ]] || exit 2
+fi
+xcrun simctl install "$UDID" "$app"
+DEVELOPER="$(xcode-select -p)/Platforms/MacOSX.platform/Developer"
+for lang in $languages; do
+    export SCREENSHOT_LANGUAGE=$lang
+    export SCREENSHOT_DIR="$SCREENSHOT_ROOT/Watch/$lang"
+    DYLD_FRAMEWORK_PATH="$DEVELOPER/Library/Frameworks" DYLD_LIBRARY_PATH="$DEVELOPER/usr/lib" \
+        xcrun swift -F "$DEVELOPER/Library/Frameworks" -I "$DEVELOPER/usr/lib" -L "$DEVELOPER/usr/lib" \
+        -lXCTestSwiftSupport "$HERE/Capture/AppStoreScreenshots.swift"
+done

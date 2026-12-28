@@ -1,4 +1,4 @@
-#if DEBUG && targetEnvironment(simulator)
+#if DEBUG && (targetEnvironment(simulator) || (ATELIER_SCREENSHOTS && os(macOS)))
 import Foundation
 import Planner
 import Synchronization
@@ -6,6 +6,12 @@ import Synchronization
 nonisolated final class SchedulingTestSource: CalendarDataSource {
     private let events: Mutex<[CalendarEvent]>
     private let reminders = Mutex<[ReminderItem]>([])
+
+    #if ATELIER_SCREENSHOTS
+    init(screenshot: Void) {
+        events = Mutex([])
+    }
+    #endif
 
     init?() {
         let defaults = UserDefaults.standard
