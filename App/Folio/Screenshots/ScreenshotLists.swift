@@ -4,9 +4,40 @@ import SwiftUI
 
 struct ScreenshotLists: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var showsReminder = ScreenshotStage.requested == .reminders
     private let samples = ScreenshotSamples.current
 
     var body: some View {
+        content
+            .sheet(isPresented: $showsReminder) {
+                if let list = lists.first(where: { $0.id == "study" }),
+                   let item = Self.reminders(in: list).first(where: { $0.priority == 1 }) {
+                    NavigationStack {
+                        ReminderDetailForm(
+                            reminder: item, isCompleted: false, draft: ReminderDraft(item),
+                            earlyAlerts: [], onToggleCompletion: {}
+                        )
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(role: .close) { showsReminder = false }
+                            }
+                        }
+                        .navigationTitle(String(localized: "Title.Details", table: "ReminderEditor"))
+                        #if os(iOS)
+                        .navigationBarTitleDisplayMode(.inline)
+                        #endif
+                    }
+                    #if os(macOS)
+                    .frame(width: 480, height: 350)
+                    #else
+                    .presentationDetents([.medium])
+                    #endif
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if let study = lists.first(where: { $0.id == "study" }) {
             if sizeClass == .compact {
                 NavigationStack { ReminderListDetailView(list: study) }

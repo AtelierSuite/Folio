@@ -251,7 +251,7 @@ def main():
     root = Path(os.environ.get("SCREENSHOT_ROOT", base))
     ids = [row.split("\t")[1] for row in output([base / "compose.swift", "--list", "Mac"]).splitlines()]
     only = set(filter(None, os.getenv("ONLY", "").split(",")))
-    if not 3 <= len(ids) <= 10 or set(ids) != set(SCENES) or not only.issubset(SCENES):
+    if len(ids) != 8 or set(ids) != set(SCENES) or not only.issubset(SCENES):
         raise ValueError("Mac staging does not match compose.swift")
     with MacSession(APP, args.build) as session:
         for lang in args.languages or ["en", "ja"]:
@@ -272,12 +272,22 @@ def main():
 
 
 APP = "Folio"
-def tab(name):
-    return lambda text, folder: (["-FolioScreenshotStage", name], None, "main")
 
 
-SCENES = {"01-week": tab("week"), "02-lists": tab("lists"), "03-notes": tab("notes")}
+def tab(name, mode="main"):
+    return lambda text, folder: (["-FolioScreenshotStage", name], None, mode)
 
+
+SCENES = {
+    "01-week": tab("week"),
+    "02-lists": tab("lists"),
+    "03-notes": tab("notes"),
+    "04-day": tab("day"),
+    "05-month": tab("month"),
+    "06-event": tab("event", "sheet"),
+    "07-reminders": tab("reminders", "sheet"),
+    "08-notebook": tab("notebook")
+}
 
 
 if __name__ == "__main__":

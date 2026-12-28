@@ -5,6 +5,11 @@ enum ScreenshotStage: String {
     case week
     case lists
     case notes
+    case day
+    case month
+    case event
+    case reminders
+    case notebook
 
     static var requested: ScreenshotStage? {
         #if ATELIER_SCREENSHOTS && (targetEnvironment(simulator) || os(macOS))
@@ -18,9 +23,9 @@ enum ScreenshotStage: String {
 
     var tab: AppTab {
         switch self {
-        case .week: .calendar
-        case .lists: .lists
-        case .notes: .notes
+        case .week, .day, .month, .event: .calendar
+        case .lists, .reminders: .lists
+        case .notes, .notebook: .notes
         }
     }
 }
